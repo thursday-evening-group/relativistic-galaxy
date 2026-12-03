@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.DS_Store
+# LaTeX by-products
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.toc
+# video renders, recordings and generated pictures
+out/
+*.mp4
+*.wav
+*.aifc
+video/audio/
+video/assets/
+crosschecks/out/
+# large data, rebuilt by galaxy_model.py
+galaxy_snapshot.npz

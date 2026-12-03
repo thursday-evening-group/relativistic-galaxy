@@ -1,0 +1,638 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,angles,quotes,calc}
+\usepackage[font=small,labelfont=bf,skip=8pt]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+
+\definecolor{accent}{HTML}{8A4208}
+\definecolor{restblue}{HTML}{5A6D93}
+\definecolor{notebg}{HTML}{F4EFE8}
+
+% ---- breathing room
+\setstretch{1.13}
+\setlength{\parskip}{5pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{13pt plus 3pt minus 2pt}%
+  \setlength{\belowdisplayskip}{13pt plus 3pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{8pt plus 3pt}%
+  \setlength{\belowdisplayshortskip}{10pt plus 3pt}}
+\setlength{\textfloatsep}{24pt plus 4pt minus 4pt}
+\setlength{\floatsep}{20pt plus 4pt minus 4pt}
+\setlength{\intextsep}{20pt plus 4pt minus 4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=4pt,topsep=6pt}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\vhat}{\hat{\mathbf v}}
+\newcommand{\nhat}{\hat{\mathbf n}}
+\newcommand{\vecO}{\mathbf{O}}
+\newcommand{\vecX}{\mathbf{X}}
+
+% a shaded box for proposals that are not yet built
+\newsavebox{\propbox}
+\newenvironment{proposal}[1]{\par\smallskip\noindent\begin{lrbox}{\propbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{4pt}\vspace{3pt}\textbf{Proposal: #1.}\ }{\vspace{3pt}\end{minipage}\end{lrbox}\colorbox{notebg}{\usebox{\propbox}}\par\smallskip}
+
+\title{\textbf{The Relativistic Galaxy}\\[6pt]
+\large A schmear to accompany the interactive demonstration}
+\date{November 2026, revised 1 December 2026 \textperiodcentered{} Draft for discussion}
+\author{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\begin{abstract}\noindent
+The demonstration shows a galaxy of a million stars, modelled on Andromeda, as a camera would record it from a spaceship moving at relativistic speed. The stars never move. Everything the camera sees changes all the same: the galaxy's position in the sky, its size, its colour and its brightness. This schmear derives every number the demonstration displays, explains how the synthetic galaxy is built and how the picture is drawn, and sets out the design of the finished demonstration. The central result extends the one at the heart of the Relativistic Blackbody Star:
+\begin{center}
+\emph{A moving observer sees the whole sky squeezed toward the direction of motion.}\\[4pt]
+Each star appears in its aberrated direction,\\ as a blackbody at $DT$, with its flux multiplied by $D^2$.
+\end{center}
+Here $D$ is the same relativistic Doppler factor as in the star demonstration. Two ways of computing the picture, one working in the galaxy's frame with aberration and one in the observer's frame with light-travel delays, are shown to agree exactly. The second is now a demonstration of its own, the Relativistic Galaxy Fly-By, with its own schmear; the two demonstrations share a layout and conventions, and their pictures agree pixel for pixel (Section~\ref{sec:companion}).
+\end{abstract}
+
+\begin{center}\small
+Companion topic: \href{https://pgcramer.github.io/relativistic-star/}{The Relativistic Blackbody Star}\qquad More topics: \url{https://pgcramer.github.io/}\\
+Demonstration and video: links to be added on publication
+\end{center}
+
+\noindent\colorbox{notebg}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\small\vspace{3pt}
+\textbf{Status of this draft.} The demonstration exists as a look test. Its interface was revised on 1 December 2026 to match its companion, the Relativistic Galaxy Fly-By. Sections~\ref{sec:shows}--\ref{sec:render} describe it as built, and every number in them has been computed from its code or from the Python reference module that accompanies this draft. Section~\ref{sec:ui} describes the design of the finished demonstration; items not yet built are set in shaded boxes like this one, and Section~\ref{sec:decisions} lists the decisions still to be made.\vspace{3pt}
+\end{minipage}}
+
+%======================================================================
+\section{What the demonstration shows}
+\label{sec:shows}
+
+The Relativistic Blackbody Star followed one star. This demonstration follows a whole galaxy: a synthetic Andromeda of a million point sources, each a blackbody with its own temperature. The camera rides on a spaceship, and the galaxy stays at rest. The ship can hover 765\,kpc away, where Earth sees Andromeda, or fly past, toward, away from or straight through it.
+
+The display has the same layout as its companion, the Relativistic Galaxy Fly-By: the motion, viewpoint, effects and view controls on the left; the camera view in the middle, with the flight controls beneath it; and the detector band, image controls, readouts and presets on the right. Table~\ref{tab:controls} lists the controls. Velocities are in units of $c$, and as before the speed is set through the rapidity $\eta$, with $v=\tanh\eta$ and $\gamma=\cosh\eta$.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}llp{2.9cm}p{6.3cm}@{}}
+\toprule
+Control & Symbol & Range & Meaning \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Motion}} \\
+rapidity & $\eta$ & 0--5 & speed $v=\tanh\eta$, up to $v=0.99991$ \\
+direction & $\theta$ & 0--180$^\circ$ & angle between the velocity and the direction toward the galaxy's centre; $0^\circ$ is head-on approach \\
+Penrose--Terrell & & on/off & the ship moves along the disc's axis and the galaxy is held abeam, at a fixed ship-frame distance (Section~\ref{sec:pt}) \\
+\multicolumn{4}{@{}l}{\emph{Viewpoint}} \\
+distance & $r$ & 3.2\,kpc--2\,Mpc & observer's distance from the galaxy's centre (shown in light-years) \\
+inclination, azimuth & & $0$--$180^\circ$, $\pm180^\circ$ & observer's direction from the centre; $0^\circ$ inclination is face-on \\
+\multicolumn{4}{@{}l}{\emph{Effects}} \\
+Doppler shift & & on/off & colour and brightness changes; off shows aberration alone, which already contains the light-travel delay and the Lorentz contraction \\
+\multicolumn{4}{@{}l}{\emph{View}} \\
+aim & & galaxy / ahead & point the camera at the galaxy's apparent centre, or along the direction of motion \\
+field of view & & 0.5--$240^\circ$ & full width of the camera image; ``Fit'' frames the disc \\
+\multicolumn{4}{@{}l}{\emph{Flight} (beneath the camera view)} \\
+Play, Start & & & fly along the velocity; return to where the flight began \\
+flight pace & & $10^4$--$10^8$ yr per s & galaxy-frame time that passes per second of animation \\
+\multicolumn{4}{@{}l}{\emph{Detector band and image}} \\
+detector band & $\lambda_{\min},\lambda_{\max}$ & 1\,nm--100\,$\mu$m & five named bands, or any range by the two sliders; visible light (380--750\,nm) by default \\
+$\log_{10}$ exposure & $E$ & $10^{-10}$--$10^{30}$ & camera exposure, relative to the galaxy at rest in the chosen band (Section~\ref{sec:exposure}) \\
+brightness stretch & $s$ & linear, or 1--1000 & softening of the asinh display stretch (Section~\ref{sec:tone}); 25 by default \\
+halo & & on/off & scattered light around bright regions; off by default \\
+auto exposure & & on/off & set the exposure from the brightest stars in view \\
+\bottomrule
+\end{tabular}
+\caption{Controls. Dragging the camera image changes inclination and azimuth; scrolling changes the field of view. Reset, after the presets, restores every control to its starting value.}
+\label{tab:controls}
+\end{table}
+
+The Play button moves the ship along its velocity, and Start brings it back. Two clocks run in the readouts: the galaxy-frame time $t$ and the ship's own clock $\tau=t/\gamma$. Because the stars are fixed in the galaxy's frame, nothing else needs to be updated as the ship moves: each frame is computed from scratch from the ship's position and velocity at that instant.
+
+Figure~\ref{fig:gallery} shows eight views from the look test, one for each preset. They are the subject of the rest of this schmear.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_earth.jpg}\caption{At rest}\end{subfigure}\hfill
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_approach.jpg}\caption{Approaching, $\eta=2$}\end{subfigure}\hfill
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_recede.jpg}\caption{Receding, $\eta=2$}\end{subfigure}\hfill
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_flyby.jpg}\caption{Passing by, $\eta=2$}\end{subfigure}\\[6pt]
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_above.jpg}\caption{From above, at rest}\end{subfigure}\hfill
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_dive.jpg}\caption{Diving, $\eta=1.5$}\end{subfigure}\hfill
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_pt.jpg}\caption{Penrose--Terrell}\end{subfigure}\hfill
+\begin{subfigure}{0.245\linewidth}\includegraphics[width=\linewidth]{figs/g_xray.jpg}\caption{X-rays, $\eta=4$}\end{subfigure}
+\caption{The eight presets. (a) The galaxy from Earth's direction at 765\,kpc, field $4.6^\circ$. (b) The same place, flying straight at the centre: the galaxy shrinks by $D=7.39$ and turns blue-white. (c) Flying straight away, field $30^\circ$: the galaxy grows by the same factor, and only its young stars remain visible, shifted to orange. (d) Passing 90\,kpc from the centre, camera aimed ahead, field $60^\circ$: a galaxy that lies abeam appears only $15.4^\circ$ from straight ahead. (e) Face-on from 150\,kpc, showing the 10\,kpc ring and the two arms. (f) Diving toward the centre from 45\,kpc, field $150^\circ$. (g) Moving along the disc's axis at $\eta=2$, with the galaxy seen abeam and the Doppler shift off: a disc that would look edge-on from rest appears nearly face-on (Section~\ref{sec:pt}). (h) Approaching at $\eta=4$ in the 1--10\,nm band, false colour, auto exposure. Panels (a)--(g) are in visible light. Exposures differ between panels; Section~\ref{sec:brightness} gives the brightness changes. Halo off.}
+\label{fig:gallery}
+\end{figure}
+
+%======================================================================
+\section{How fast is fast?}
+\label{sec:howfast}
+
+Andromeda is already moving toward us, but slowly. Hubble measurements of its proper motion show that it approaches the Milky Way's centre at $109\pm4$\,km\,s$^{-1}$, on a nearly head-on orbit~\cite{vdmarel}: $0.04\%$ of the speed of light. Whether the two galaxies will merge is less certain than once thought; recent simulations put the chance at about one half over the next ten billion years~\cite{sawala}. At that speed, relativistic effects on Andromeda's appearance are a few parts in ten thousand.
+
+A spaceship would have to do far better. The light we see left Andromeda about 2.5 million years ago; the most precise distance, from Cepheid variables observed by the Hubble Space Telescope, is $761\pm11$\,kpc~\cite{li}, and the demonstration uses 765\,kpc. Suppose the ship accelerates at a constant $1\,g$ (as felt on board) for half the distance, turns round and decelerates for the other half. For constant proper acceleration $a$ from rest, the distance covered after on-board time $\tau$ is
+\begin{equation}
+x=\frac{c^2}{a}\Bigl[\cosh\frac{a\tau}{c}-1\Bigr],\qquad \eta=\frac{a\tau}{c},
+\label{eq:hyper}
+\end{equation}
+so the rapidity grows in proportion to the ship's own time. Setting $x$ to half of 765\,kpc gives a trip of 28.6 years on board, while 2.495 million years pass in the galaxy's frame. Halfway, the ship reaches $\eta=14.76$, with $\gamma=1.29\times10^{6}$. The demonstration's rapidity slider stops at $\eta=5$, where $\gamma=74$; even that is well beyond anything a real vehicle could reach, and as in the star demonstration the result is a thought experiment.
+
+The physics, by contrast, is well established. James Bradley discovered the aberration of starlight in the 1720s, caused by nothing faster than Earth's orbital speed of 30\,km\,s$^{-1}$. The view from a relativistic ship has its own history (Section~\ref{sec:starbow}).
+
+%======================================================================
+\section{Two frames, one picture}
+\label{sec:method}
+
+\subsection{Working in the galaxy's frame}
+
+Place the galaxy at rest, with its centre at the origin. The ship is at position $\vecO$ and moves with velocity $\beta\vhat$. A star at position $\vecX$ lies at distance $r=|\vecX-\vecO|$ in the direction
+\begin{equation}
+\nhat=\frac{\vecX-\vecO}{r},\qquad \mu\equiv\nhat\cdot\vhat=\cos\psi ,
+\end{equation}
+where $\psi$ is the star's angle from the direction of motion, measured in the galaxy's frame (Fig.~\ref{fig:geometry}). Because the star does not move, the light reaching the ship now left the star a time $r$ ago (with $c=1$) and travelled along $-\nhat$. Nothing about the star's past needs to be known.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \coordinate (O) at (0,0);
+  \draw[->, very thick, restblue] (O) -- (3.0,0) node[right] {$\beta\vhat$};
+  \coordinate (X) at ($(O)+(62:4.4)$);
+  \coordinate (Xp) at ($(O)+(34:3.8)$);
+  \draw[dashed, gray] (O) -- (X);
+  \draw[->, thick] (O) -- ($(O)+(62:1.6)$) node[above left=-2pt] {$\nhat$};
+  \draw[->, thick, accent] (O) -- ($(O)+(34:1.9)$) node[below right=-1pt] {$\nhat'$};
+  \draw[dotted, accent, thick] ($(O)+(34:1.9)$) -- (Xp);
+  \shade[ball color=orange!60!yellow] (X) circle (0.18);
+  \node[above right] at (X) {star at $\vecX$ (rest frame)};
+  \fill[accent!70] (Xp) circle (0.07);
+  \node[right, accent, xshift=2pt] at (Xp) {where it appears};
+  \coordinate (E) at (3,0);
+  \draw[thick] (1.25,0) arc[start angle=0, end angle=62, radius=1.25];
+  \node at (50:1.55) {$\psi$};
+  \draw[thick, accent] (0.75,0) arc[start angle=0, end angle=34, radius=0.75];
+  \node[accent] at (14:1.02) {$\psi'$};
+  \draw[thick, fill=white] (-0.3,-0.2) rectangle (0.0,0.2);
+  \node[below=10pt] at (O) {ship at $\vecO$};
+\end{tikzpicture}
+\caption{Geometry in the galaxy's frame. The star lies in direction $\nhat$, at angle $\psi$ from the ship's velocity. The ship's camera sees it in direction $\nhat'$, at the smaller angle $\psi'$.}
+\label{fig:geometry}
+\end{figure}
+
+\subsection{Aberration and the Doppler factor}
+
+The photon has four-momentum $k^\mu=\omega\,(1,-\nhat)$ in the galaxy's frame. The ship's four-velocity is $u^\mu=\gamma\,(1,\beta\vhat)$, so the frequency the ship measures is
+\begin{equation}
+\omega'=-k_\mu u^\mu=\gamma\,\omega\,(1+\beta\mu).
+\end{equation}
+The star emits at frequency $\omega$ in its own frame, which here is the galaxy's frame, so the ship receives the light with Doppler factor
+\begin{equation}
+\boxed{\ D=\gamma\,(1+\beta\cos\psi)\ }
+\label{eq:Dgal}
+\end{equation}
+Boosting the spatial part of $k^\mu$ gives the direction in which the ship's camera sees the star. The component of $-k$ along $\vhat$ becomes $\gamma\omega(\mu+\beta)$, the perpendicular part is unchanged, and dividing by $\omega'$ gives
+\begin{equation}
+\boxed{\ \nhat'=\frac{\nhat+\bigl[(\gamma-1)\,\mu+\gamma\beta\bigr]\vhat}{D},\qquad \cos\psi'=\frac{\cos\psi+\beta}{1+\beta\cos\psi}\ }
+\label{eq:aberr}
+\end{equation}
+This is the aberration formula. Every star is seen closer to the direction of motion than it really is, by an amount that grows with speed. Equations~\eqref{eq:Dgal} and~\eqref{eq:aberr} are the whole of the kinematics. The demonstration applies them to each of its million stars in every frame.
+
+Two further forms are useful. Writing $D$ in terms of the \emph{apparent} angle gives
+\begin{equation}
+D=\frac{1}{\gamma\,(1-\beta\cos\psi')},
+\label{eq:Dapp}
+\end{equation}
+and in rapidity form, $\tan(\psi'/2)=e^{-\eta}\tan(\psi/2)$. The perpendicular component of the direction is unchanged by the boost, so $\sin\psi'=\sin\psi/D$, and differentiating gives
+\begin{equation}
+\frac{\dd\psi'}{\dd\psi}=\frac{1}{D},\qquad \frac{\dd\Omega'}{\dd\Omega}=\frac{1}{D^2}.
+\label{eq:solid}
+\end{equation}
+Small features of the sky are shrunk by $D$ in every direction. Where $D>1$, ahead of the ship, the sky is compressed; where $D<1$, behind, it is stretched. Head-on, the galaxy of Fig.~\ref{fig:gallery}(b) appears $7.39$ times smaller than from rest; receding, in panel (c), $7.39$ times larger.
+
+\subsection{\texorpdfstring{The same $D$ as the star demonstration}{The same D as the star demonstration}}
+\label{sec:sameD}
+
+Equation~\eqref{eq:Dapp} is exactly the Doppler factor of the Relativistic Blackbody Star, $D=1/[\gamma(1-v\cos\theta)]$, with $\theta=\psi'$. In the ship's frame the star moves with velocity $-\beta\vhat$, and the angle between that velocity and the direction from the star toward the ship is the apparent angle $\psi'$. The star demonstration's angle was always measured in the camera's frame. The two demonstrations therefore share one formula: \emph{the Doppler factor of a star depends only on where the camera sees it.} Figure~\ref{fig:aberration}(b) is the star demonstration's Fig.~2, read as a map of the ship's sky.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/aberration.pdf}
+\caption{(a) Aberration: apparent angle $\psi'$ against true angle $\psi$, both measured from the direction of motion. Dots mark stars that lie exactly abeam ($\psi=90^\circ$); they appear at $\arccos\beta$. (b) Doppler factor against apparent angle, Eq.~\eqref{eq:Dapp}. Dots mark the boundary between blueshift and redshift, at the star demonstration's zero-shift angle $\theta_0=\arccos\tanh(\eta/2)$.}
+\label{fig:aberration}
+\end{figure}
+
+\subsection{The latency method}
+\label{sec:latency}
+
+An unpublished manuscript~\cite{cramer} describes a different route to the same picture, working entirely in the observer's frame and replacing aberration with light-travel delay (latency). In the ship's frame the galaxy moves with velocity $-\beta\vhat$, and at the ship's time $t=0$ it is Lorentz contracted along $\vhat$:
+\begin{equation}
+\mathbf r_0=(\vecX-\vecO)-\Bigl(1-\frac1\gamma\Bigr)\bigl[\vhat\cdot(\vecX-\vecO)\bigr]\vhat .
+\end{equation}
+A star at $\mathbf r_0$ moving with velocity $\mathbf v=-\beta\vhat$ emits the light that reaches the ship at $t=0$ at the time $t_e$ that solves $|\mathbf r_0+\mathbf v t_e|=-t_e$. Squaring gives a quadratic whose causal root is
+\begin{equation}
+t_e=\gamma^2\Bigl[d-\sqrt{d^2+r_0^2/\gamma^2}\,\Bigr],\qquad d=\mathbf r_0\cdot\mathbf v,
+\label{eq:te}
+\end{equation}
+which is Eq.~(16) of the manuscript with $t=0$. The emission point $\mathbf r_e=\mathbf r_0+\mathbf v t_e$ is where the camera sees the star, and the star demonstration's formula, with $\mathbf P=\mathbf r_e$ and $\mathbf V=-\beta\vhat$, gives its Doppler factor.
+
+The two methods must agree, and a short argument shows why. Emission and reception are two events joined by a light ray. In the galaxy's frame they are separated by $\Delta x^\mu=(r,\,-r\nhat)$, a null four-vector parallel to the photon's four-momentum $k^\mu$. A Lorentz boost therefore treats $\Delta x^\mu$ exactly as it treats $k^\mu$: its time component is multiplied by $D$ and its direction is aberrated. In the ship's frame the emission point lies in direction $\nhat'$ at distance
+\begin{equation}
+|\mathbf r_e|=D\,r .
+\label{eq:re}
+\end{equation}
+Solving the light-cone quadratic and applying aberration are one calculation done in two frames. Both include Lorentz contraction and light-travel delay exactly, and so both reproduce the Penrose--Terrell result that contraction is invisible~\cite{penrose,terrell}; neither may be added a second time.
+
+Equation~\eqref{eq:re} also gives the manuscript's three-dimensional ``apparent position'' view a simple form. The emission points are the true positions, rotated into their aberrated directions and with every distance scaled by its own $D$. An approaching galaxy is stretched along the line of sight by $D$ (by $e^{\eta}=7.39$ head-on at $\eta=2$, and by $\sqrt{1.999/0.001}=44.7$ at $v=0.999$), and a receding one is flattened by the same factor. The camera records only directions, so this stretching never appears in the image directly; it appears in the brightness (Section~\ref{sec:onestar}).
+
+\subsection{A numerical check}
+
+The Python reference module computes every star both ways. Table~\ref{tab:check} gives the largest discrepancies over all million stars for six viewpoints, including one inside the disc at $\eta=4$, where $D$ ranges over a factor of 2800.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Viewpoint & $\eta$ & range of $D$ & direction (rad) & $D$ (relative) & $|\mathbf r_e|/Dr$ \\
+\midrule
+from Earth, approaching & 2 & 7.378--7.389 & $5\times10^{-16}$ & $1\times10^{-14}$ & $2\times10^{-15}$ \\
+from Earth, receding & 2 & 0.1353--0.1461 & $2\times10^{-14}$ & $1\times10^{-14}$ & $1\times10^{-14}$ \\
+passing by at 90\,kpc & 2 & 1.517--6.040 & $6\times10^{-16}$ & $6\times10^{-15}$ & $9\times10^{-16}$ \\
+diving through the disc & 1.5 & 1.319--4.482 & $6\times10^{-16}$ & $4\times10^{-15}$ & $1\times10^{-15}$ \\
+inside the disc, oblique & 4 & 0.0194--54.60 & $5\times10^{-13}$ & $8\times10^{-13}$ & $3\times10^{-13}$ \\
+from Earth, slow & 0.01 & 1.009--1.010 & $6\times10^{-16}$ & $7\times10^{-16}$ & $9\times10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\caption{Largest differences between the galaxy-frame method, Eqs.~\eqref{eq:Dgal} and~\eqref{eq:aberr}, and the latency method, Eq.~\eqref{eq:te}, over all $10^6$ stars, in double precision. Columns: angle between the two apparent directions; relative difference in $D$; departure of the emission distance from Eq.~\eqref{eq:re}.}
+\label{tab:check}
+\end{table}
+
+\subsection{Penrose--Terrell rotation}
+\label{sec:pt}
+
+The Penrose--Terrell switch sets up the classic demonstration that contraction is invisible~\cite{penrose,terrell}. The ship moves along the disc's axis, and the viewpoint is placed so that the galaxy's centre is seen exactly abeam, $\psi'=90^\circ$. By Eq.~\eqref{eq:aberr} its true angle from the motion is then $\psi=90^\circ+\arcsin\beta$, so the ship actually sees the disc from $\arccos\beta$ off its axis: $15.4^\circ$ at $\eta=2$. A disc whose axis lies along the motion, seen abeam, would look edge-on to a resting camera; the moving camera sees it nearly face-on, turned by $\arcsin\beta=74.6^\circ$ (the readout ``apparent rotation''), and not squashed (Fig.~\ref{fig:gallery}g). The distance slider then sets the ship-frame distance $Dr=r/\gamma$, so changing only the rapidity turns the disc in place. The preset switches the Doppler shift off, so that only the geometry changes.
+
+\subsection{Which method for which job}
+
+For this demonstration the galaxy-frame method is the natural engine. The star positions never change, so each frame costs one aberration and one Doppler factor per star, with no square roots beyond normalising $\nhat$. The view depends only on the ship's position and velocity at the moment of observation, so a ship that accelerates or turns needs no special treatment.
+
+The latency method comes into its own when the light sources move relative to one another, so that no single rest frame exists: a relativistic jet, or a star cluster whose members move at different speeds. It also produces the three-dimensional apparent-position view directly, and that view is a good teaching tool.
+
+\subsection{The companion demonstration}
+\label{sec:companion}
+
+The latency method is now built as a demonstration of its own, the \emph{Relativistic Galaxy Fly-By}, described in its own schmear. It works entirely in the observer's frame: the same synthetic galaxy flies past a resting observer, and switches separate the Lorentz contraction, the light-travel delay and the Doppler shift, which the galaxy-frame method cannot separate. It also has the three-dimensional apparent-position view. The two demonstrations are kept separate, because they answer different questions: the Fly-By explains \emph{why} the picture looks as it does, one effect at a time, on the observer's clock; this one lets the ship go anywhere, along any path, including through the galaxy.
+
+Both demonstrations end in the observer's frame, so they must draw the same picture. A Fly-By view at observer time $t$, for a galaxy passing at closest distance $b$, is the galaxy-frame view from $\vecO=(-\gamma vt,0,-b)$ relative to the centre, in the Fly-By's axes, with velocity $-v\hat{\mathbf x}$. Five cases were compared, with all $10^6$ stars: at rest; the Fly-By's fly-by seen at $25^\circ$; its Penrose--Terrell case; its ``faster than light'' moment, $t=0$; and its crescent, $\eta=5$ seen abeam from 50\,000 light-years. Star by star, in double precision, the apparent directions agree to between $4\times10^{-16}$ and $2.5\times10^{-12}$\,rad, the Doppler factors to $3\times10^{-12}$ and the emission distances, Eq.~\eqref{eq:re}, to $3\times10^{-12}$. The pictures, drawn on the graphics processor at the same pointing, field and exposure, agree to a pixel correlation of 1.0000 in all five cases, with equal mean levels.
+
+The comparison found one flaw, in this demonstration's single-precision arithmetic at the highest speeds (Section~\ref{sec:numerics}), and it has been fixed. Since 1 December 2026 the two pages also share their interface conventions: the same layout, the same exposure reference and automatic exposure, the same brightness stretch and the same drawing of bright stars. Readouts that give the same quantity carry the same name in both.
+
+%======================================================================
+\section{The ship's sky}
+\label{sec:sky}
+
+\subsection{Crowding toward the front}
+
+Setting $\psi=90^\circ$ in Eq.~\eqref{eq:aberr} gives $\cos\psi'=\beta$. Every star in the forward half of the real sky is seen within an angle $\arccos\beta$ of straight ahead: $40.4^\circ$ at $\eta=1$, $15.4^\circ$ at $\eta=2$ and $5.7^\circ$ at $\eta=3$. The other half of the sky is spread over everything else. The ``Passing by'' view, Fig.~\ref{fig:gallery}(d), shows the effect on Andromeda: the galaxy lies abeam, $90^\circ$ from the direction of motion, but the camera sees it $15.4^\circ$ ahead.
+
+\subsection{Blue ahead, red behind}
+\label{sec:boundary}
+
+Setting $D=1$ in Eq.~\eqref{eq:Dapp} gives the boundary between blueshifted and redshifted stars. It lies at the apparent angle
+\begin{equation}
+\cos\psi'_0=\tanh\frac{\eta}{2},
+\end{equation}
+which is the star demonstration's zero-shift angle $\theta_0$: $40.4^\circ$ at $\eta=2$. In the galaxy's frame the same boundary lies at $\cos\psi_0=-\tanh(\eta/2)$, or $139.6^\circ$ at $\eta=2$. Stars well behind the ship are therefore still seen blueshifted, crowded into the forward cone. A galaxy $139.6^\circ$ from the direction of motion appears $40.4^\circ$ ahead in its rest-frame colours: the galaxy counterpart of the star demonstration's ``No net shift'' preset. The boundary at $\eta$ coincides with the half-sky angle at $\eta/2$, because $\arccos\tanh(\eta/2)$ is both.
+
+\subsection{The myth of the starbow}
+\label{sec:starbow}
+
+In 1962 Eugen S\"anger predicted that a fast enough ship would see dark patches ahead and behind, separated by a ring of rainbow colours~\cite{sanger}. Frederik Pohl called the ring a ``starbow'' and made it the title image of a novella. In 1979 McKinley and Doherty computed the view properly, treating the stars of Earth's sky as blackbodies at their own temperatures, and concluded that ``a starbow does not appear''~\cite{mckinley}. S\"anger had assumed that every star emits at one wavelength. A blackbody spectrum shifts as a whole, and it never runs out of light at the short-wavelength end.
+
+Figure~\ref{fig:sky} repeats the calculation for a sky of identical Sun-like stars. Ahead there is a single blue-white patch, which tends toward the limiting colour of the star demonstration (Section~\ref{sec:limit}), not toward violet. Around it lies a thin rim of reddened stars, and behind it darkness. There is no ring.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/sky.pdf}
+\caption{A sky of 2500 identical Sun-like stars, uniformly scattered, seen from a ship at three speeds. Each panel shows the whole sky in an equidistant projection about the direction of motion: the centre is straight ahead, the grey circle is $90^\circ$ and the rim is $180^\circ$. Colours come from the star demonstration's camera model at $DT$, and dot sizes grow with the visible flux. The dashed circle marks the blueshift--redshift boundary of Section~\ref{sec:boundary}.}
+\label{fig:sky}
+\end{figure}
+
+%======================================================================
+\section{Brightness}
+\label{sec:brightness}
+
+\subsection{One star}
+\label{sec:onestar}
+
+A star of radius $R$ and temperature $T$, at rest at distance $r$, gives a flux per unit wavelength $\pi(R/r)^2B_\lambda(\lambda;T)$ at a resting camera. For the moving camera, two things change. The intensity along each ray becomes $B_\lambda(\lambda;DT)$, by the occupation-number argument of the star schmear (see also Rybicki and Lightman~\cite{rl}, \S4.9): a blackbody stays a blackbody. And the star's apparent solid angle shrinks by $D^2$, by Eq.~\eqref{eq:solid}. The camera therefore collects
+\begin{equation}
+\boxed{\ F_\lambda=\frac{\pi R^2}{r^2}\,\frac{1}{D^2}\,B_\lambda(\lambda;DT)\ }
+\label{eq:Fstar}
+\end{equation}
+Integrated over wavelength, $B_\lambda$ at $DT$ contributes $D^4$, so the bolometric flux is $D^2$ times its value at rest. In the star schmear the angular size was held fixed, and the boost was $D^4$; here the star's distance in the galaxy frame is fixed instead, and the angular size shrinks. Expressed in the observer-frame emission distance of Eq.~\eqref{eq:re}, the factor $D^2/r^2$ becomes $D^4/r_e^2$. That is how the stretched and flattened coordinates of the latency method show up in the image: as brightness.
+
+\subsection{A patch of sky: surface brightness}
+
+A galaxy is resolved, so what matters for the picture is its brightness per unit solid angle. Consider the stars behind a small patch of the ship's sky. They share almost the same $D$. Each one's flux has grown by $D^2$, and by Eq.~\eqref{eq:solid} they are packed into a solid angle $D^2$ times smaller. The surface brightness therefore grows as $D^4$ bolometrically: the same law as the star demonstration's disc of fixed angular size. The two results are one fact, the invariance of $I_\nu/\nu^3$, applied to a single star and to a field of stars.
+
+The demonstration's images show surface brightness. At rest it does not change with distance, so the galaxy fills less of the frame from farther away without growing dimmer. In motion, a galaxy straight ahead at $\eta=2$ is $e^{8}=2981$ times brighter bolometrically.
+
+\subsection{A mixed population}
+
+The galaxy is not one blackbody but a mixture, and each part responds to the Doppler shift in its own way. Figure~\ref{fig:populations} shows the visible-band surface brightness, and the share of visible light from each component, for a ship flying straight toward or away from the galaxy from Earth's position.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/populations.pdf}
+\caption{The synthetic galaxy seen head-on from Earth's position, approaching ($\eta>0$) or receding ($\eta<0$). (a) Visible-band surface brightness relative to rest, against the bolometric $D^4$. (b) Share of the visible light supplied by each component. Computed from all $10^6$ stars with Eq.~\eqref{eq:Fstar}.}
+\label{fig:populations}
+\end{figure}
+
+\paragraph{Approaching.} The visible band slides onto the Rayleigh--Jeans tail of every component, as it did for the star. At $\eta=2$ the visible surface brightness rises by a factor of 348, against 2981 bolometrically; most of the extra energy leaves in the ultraviolet. The components' colours converge as well: at $\eta=4$ the galaxy as a whole renders as $(140,190,255)$, within one step of the star demonstration's limiting colour $(139,189,255)$ (Section~\ref{sec:limit}). Bulge and arms, yellow and blue at rest, become the same pale blue, which is why panel (b) of Fig.~\ref{fig:gallery} looks so uniform.
+
+\paragraph{Receding.} Here the visible band moves onto the Wien side of the spectrum, where brightness falls steeply with temperature, and the galaxy's components separate. At rest the young stars supply 14\% of the visible light. At $\eta=1$ they supply 88\%, and from $\eta=2$ onward essentially all of it: the old disc and bulge, at 4300--5100\,K, are shifted to 580--700\,K and vanish from visible light. Seen at $D=0.135$, the young stars' 9000--28\,000\,K becomes 1200--3800\,K, an orange glow that traces the 10\,kpc ring and the arms alone (Fig.~\ref{fig:gallery}c). The visible surface brightness falls to $5\times10^{-6}$ of its rest value at $\eta=2$, against $3.4\times10^{-4}$ bolometrically. Switching to the thermal-infrared band brings the old stars back.
+
+\subsection{A limiting colour}
+\label{sec:limit}
+
+The star schmear showed that, once the visible band lies on the Rayleigh--Jeans tail, the camera's three channels stand in the fixed ratio $R:G:B=0.257:0.507:1$, which renders as $(139,189,255)$. This holds for every blackbody, so it holds for any mixture of them. No part of an approaching galaxy, however fast the ship, can look bluer.
+
+%======================================================================
+\section{The synthetic Andromeda}
+\label{sec:model}
+
+\subsection{Why synthetic}
+
+Andromeda's stars cannot be catalogued one by one the way Gaia catalogues the Milky Way's. The demonstration instead builds a galaxy from its main stellar components, with sizes, shapes and colours chosen to resemble Andromeda's: an old, yellow bulge; a large exponential disc; a ring of star formation about 10\,kpc from the centre, offset from the nucleus, and two segmented spiral arms, both seen clearly in Spitzer infrared images~\cite{gordon}; a faint halo with globular clusters; and the two bright satellite ellipticals M32 and NGC~205. The model is impressionistic. It aims to look like Andromeda and to have a realistic mix of temperatures, not to fit any survey.
+
+\subsection{Points as populations}
+
+Each of the $10^6$ points stands for a population of stars at one temperature $T$, with a luminosity weight $L$. Since a blackbody of radius $R$ has $L\propto R^2T^4$, each point stores an effective area $A=\pi R^2\propto L/T^4$, and Eq.~\eqref{eq:Fstar} gives its flux. Within each component the weights are scaled so that the component supplies its chosen share of the galaxy's bolometric light. A small fraction of points in the bulge and disc are cool giants with larger weights, and the young population's weights follow a steep power law, so that a few bright associations dominate, as in real star-forming regions. Table~\ref{tab:model} summarises the components.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lrrrp{6.1cm}@{}}
+\toprule
+Component & points & light & visible & structure; temperatures \\
+\midrule
+bulge & 255\,000 & 34.9\% & 31.4\% & Hernquist profile, scale 0.85\,kpc, axes $1:0.9:0.72$; 4000--4700\,K, cooler inside, 4\% giants \\
+nucleus & 10\,000 & 1.2\% & 1.2\% & Plummer sphere, 12\,pc; 4300--4800\,K \\
+old disc & 440\,000 & 40.7\% & 45.6\% & exponential, scale length 5\,kpc, to 28\,kpc; weak two-armed pattern; scale height 0.22--0.9\,kpc, warped beyond 17\,kpc; 4400--6500\,K \\
+young population & 160\,000 & 16.5\% & 14.1\% & 2200 OB associations: 45\% in the offset 10\,kpc ring, 47\% along two logarithmic arms of pitch $9^\circ$, 8\% in a 1.6\,kpc inner ring; 9000--28\,000\,K, with yellow stars and red supergiants \\
+stellar halo & 40\,000 & 2.4\% & 3.0\% & density $\propto r^{-3.5}$, to 60\,kpc; 4700--5600\,K \\
+globular clusters & 10\,800 & 0.8\% & 1.0\% & 360 clusters of 30 points, density $\propto r^{-3.6}$; 4600--5900\,K \\
+M32 & 40\,000 & 2.4\% & 2.5\% & Plummer sphere, 0.11\,kpc, in front of the disc; 4300--4800\,K \\
+NGC 205 & 44\,200 & 1.2\% & 1.3\% & Plummer spheroid, 0.8\,kpc, behind the disc; 4500--5000\,K \\
+\bottomrule
+\end{tabular}
+\caption{Components of the synthetic galaxy. ``Light'' is the share of bolometric light and ``visible'' the share of visible light at rest, both computed from the points. Temperature ranges are the 5th to 95th percentiles.}
+\label{tab:model}
+\end{table}
+
+\subsection{Placement}
+
+The disc lies in the $x$--$y$ plane with its centre at the origin, and distances are in kiloparsecs. Earth's direction is at inclination $77^\circ$ (close to edge-on, as Andromeda appears) and azimuth $-90^\circ$. M32 sits about 4.6\,kpc from the centre in projection, a little in front of the disc, and NGC~205 about 8\,kpc away on the other side, behind it, roughly where they appear in photographs. The camera is rolled by $35^\circ$ to give the familiar diagonal orientation.
+
+All random numbers come from a small seeded generator (\texttt{mulberry32}, seed 31), so the galaxy is identical every time the page loads, and the Python reference module can reproduce it point for point. Building the galaxy takes about a second; phones use 600\,000 points.
+
+\subsection{What is left out}
+
+\begin{itemize}
+\item \textbf{Gas and dust.} Real photographs of Andromeda are dominated by dark dust lanes on the near side of the disc. The model has none; Section~\ref{sec:ui} proposes how to add them without giving up point sources.
+\item \textbf{Everything else in the sky.} The foreground stars of the Milky Way, background galaxies and the cosmic microwave background are not drawn. Two readouts give the microwave background's temperature, taking it to be at rest with the galaxy: $e^{\eta}T_{\mathrm{CMB}}$ in the hottest direction, and $DT_{\mathrm{CMB}}$ behind the galaxy's centre, with $T_{\mathrm{CMB}}=2.7255$\,K. At $\eta=2$ the microwave background ahead of the ship would appear at 20\,K, still invisible; at the midpoint of the $1\,g$ trip of Section~\ref{sec:howfast}, it would appear at $7\times10^{6}$\,K, and the sky ahead would glow in X-rays.
+\item \textbf{The galaxy's rotation.} Stars at 10\,kpc orbit at about 250\,km\,s$^{-1}$, once every 250 million years, and that motion would change their Doppler factors by less than 0.1\%. Light crosses the galaxy in about 130\,000 years. Even a coast from Earth to Andromeda at $\eta=2$, which takes 2.59 million years in the galaxy's frame, would turn the 10\,kpc ring by under $4^\circ$. Holding the stars fixed is an excellent approximation.
+\end{itemize}
+
+%======================================================================
+\section{Drawing the picture}
+\label{sec:render}
+
+\subsection{The camera}
+
+The camera uses an equidistant (fisheye) projection: a star seen at angle $\psi'$ from the view axis lands at radius proportional to $\psi'$ from the centre of the image. Narrow fields look like an ordinary telescope image, and wide fields up to $240^\circ$ remain usable, which matters when the sky crowds forward. In this projection a pixel at radius $\psi'$ covers a solid angle smaller than a central pixel by the factor $\sin\psi'/\psi'$, and the renderer divides by it, so that pixel values are surface brightness everywhere in the frame.
+
+\subsection{The algorithm}
+
+Each frame is drawn in three passes on the graphics processor (WebGL~2).
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Stars.} For every star, a vertex shader carries out, in order:
+  \begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item the direction $\nhat$ and squared distance $r^2$ from the ship;
+  \item $D$ from Eq.~\eqref{eq:Dgal} and $\nhat'$ from Eq.~\eqref{eq:aberr};
+  \item the angle from the view axis and the fisheye screen position;
+  \item $\ln F_c=\ln A-\ln(r^2+r_s^2)-2\ln D+\ln I_c(\ln T+\ln D)-\ln(\sin\psi'/\psi')+K$ for the three channels $c$, where $I_c$ is the channel's band integral of $B_\lambda$, read from a lookup table, and $K$ combines exposure, reference and pixel scale;
+  \item culling of stars outside the frame or dimmer than $e^{-26}$ of a full-scale pixel.
+  \end{enumerate}
+  Each surviving star is drawn as a Gaussian spot of standard deviation 0.8 pixels, and spots are added together in a floating-point image. A star's spot is drawn on a square of at least 5 pixels, made larger for a brighter star (up to 63 pixels) so that the Gaussian is never cut off: a heavily overexposed star blooms into a disc, as in a photograph, rather than showing as a small square. The softening $r_s=30$\,pc keeps a star from becoming arbitrarily bright when the ship passes very close to it; with a million points each standing for a population, a single point should never dominate the picture.
+\item \textbf{Halo.} The image is halved in size five times, and the four smallest levels, weighted 0.16, 0.24, 0.28 and 0.32, are added back at 6\% of their brightness. This imitates the light scattered by real optics around bright regions, the counterpart of the star demonstration's Moffat halo. Pixels entering the halo are capped at 50 times full scale, so that a saturated nucleus does not flood the frame. The halo is off by default.
+\item \textbf{Display.} The brightness stretch and sRGB encoding (Section~\ref{sec:tone}), with half a step of random dither to avoid banding in faint regions.
+\end{enumerate}
+
+The band integrals are those of the star demonstration: Simpson's rule in $\ln\lambda$ with 48 intervals over each third of the band, computed in logarithms. To keep the shader fast, they are tabulated at 2048 values of $\ln T$ from 1\,K to $10^9$\,K and interpolated linearly. Against the exact integrals, the table is accurate to 0.13\% in the visible band between 300\,K and $3\times10^6$\,K, and to 1\% in the X-ray band; the median error is a few parts per million. The table is rebuilt whenever the band changes.
+
+\subsection{Exposure}
+\label{sec:exposure}
+
+As in the star demonstration, exposure 1 is tied to a reference. Here it is the galaxy itself, at rest and seen face-on: the surface brightness of the brightest 1\,kpc square, in the brightest channel of the chosen band, just reaches full scale. The reference is recomputed whenever the band changes, so exposure 1 shows the galaxy at rest well exposed in any band; at rest, the X-ray reference is $10^{-20.5}$ times the visible one. Because the images show surface brightness, the reference does not depend on distance. The companion Fly-By uses the same reference, so an exposure means the same in both. (Until December 2026 the reference was the galaxy seen from Earth's direction, $0.07$ decades brighter, and could be held at the visible band.)
+
+With auto exposure on, the exposure is set every frame so that the brightest stars in view reach 1.5 times full scale: a fixed sample of one star in fifty is projected on the processor, in double precision, and the 99.9th percentile of their brightness sets the level. The ``Approaching, in X-rays'' preset uses it, because the exposure it needs, near $10^{-25}$, lies far beyond the slider's range: approaching at $\eta=4$, the galaxy is roughly $10^{25}$ times brighter in X-rays than at rest.
+
+\subsection{The brightness stretch}
+\label{sec:tone}
+
+A galaxy spans a far larger range of surface brightness than a single star: the nucleus is thousands of times brighter than the outer disc. A linear display shows either one or the other. The demonstration therefore applies the arcsinh stretch that Lupton and collaborators introduced for colour images of galaxies~\cite{lupton}. With $I$ the mean of the three channels and $s$ the softening,
+\begin{equation}
+(R,G,B)\ \to\ (R,G,B)\,\frac{\operatorname{asinh}(sI)}{I\,\operatorname{asinh}s}.
+\end{equation}
+Faint regions are scaled almost linearly and bright ones almost logarithmically, and all three channels are scaled by the same factor, so every pixel keeps its hue. Full scale ($I=1$) is unchanged. Pixels that still exceed 1 are scaled down as a whole, which is the star demonstration's hue-preserving saturation. The default softening is $s=25$; setting the stretch to ``linear'' turns it off.
+
+\subsection{Numerical notes}
+\label{sec:numerics}
+
+\begin{itemize}
+\item \textbf{Single precision.} The graphics processor works in 32-bit floating point, and the formulas are written so that it never subtracts nearly equal numbers. Computed directly, $D=\gamma(1+\beta\mu)$ loses its accuracy for stars nearly behind the ship at high speed, where $\mu\approx-1$ and $1+\beta\mu$ is tiny: at $\eta=5$, seen abeam, $D$ was off by up to $1.4\times10^{-3}$, directions by $1.4\times10^{-3}$\,rad and fluxes, deep in the Wien tail, by up to a factor of 3. The shader therefore uses $1+\mu=|\nhat+\vhat|^2/2$, takes $1-\beta=2/(e^{2\eta}+1)$ from the processor, forms $1+\beta\mu=(1-\beta)+\beta(1+\mu)$, and builds the aberrated direction from its components along and across $\vhat$, $[(1+\mu)-(1-\beta)]/(1+\beta\mu)$ and $(\nhat-\mu\vhat)/D$. The errors in the same case fall to $5\times10^{-7}$ in $D$, $6\times10^{-4}$ in $\ln F$ and $1.3\times10^{-5}$\,rad. The cross-check with the Fly-By found the problem (Section~\ref{sec:companion}).
+\item \textbf{Logarithms throughout.} Fluxes are carried as logarithms until the last step, as in the star demonstration, and are limited to $e^{60}$ before being added. Where the browser lacks 32-bit blending, a 16-bit image is used, with the limit lowered to $e^{10}$.
+\item \textbf{Galaxy-frame time.} The ship advances by $\beta\,\Delta t$ in each animation step, where $\Delta t$ is the galaxy-frame time set by the flight pace, and its clock by $\Delta t/\gamma$.
+\end{itemize}
+
+%======================================================================
+\section{Design of the demonstration}
+\label{sec:ui}
+
+\subsection{The look test}
+
+Figure~\ref{fig:ui} shows the look test. It keeps the star demonstration's visual language (the same fonts, colours, slider styles and readout table, with the camera view in a 3:2 frame) and, since December 2026, the layout of the companion Fly-By. Eight presets (Table~\ref{tab:presets}) set up the views of Fig.~\ref{fig:gallery}; like the Fly-By's, they set the motion, viewpoint, pointing and exposure and leave the band, halo and pace alone unless they name them, and a separate Reset button restores everything. The readouts are listed in Table~\ref{tab:readouts}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figs/ui.jpg}
+\caption{The look test in a desktop browser (upper part of the page), at the ``Passing by'' preset. The galaxy lies abeam, $90^\circ$ from the direction of motion, and is seen $15.41^\circ$ from it; the light now arriving set out 1.104 million light-years away, $\gamma$ times the distance of closest approach.}
+\label{fig:ui}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lp{9.0cm}@{}}
+\toprule
+Readout & Meaning \\
+\midrule
+speed $v$, $\gamma$ & from the rapidity \\
+seen at $\theta$ & the galaxy's centre as seen, from the direction of motion ($\psi'$) \\
+truly at, galaxy frame & the same angle in the galaxy's frame ($\psi$) \\
+look-back time, light set out at & ship-frame time and distance to where the centre's light now arriving set out, $Dr$, Eq.~\eqref{eq:re} \\
+distance from centre, galaxy frame & $r$ \\
+Doppler factor $D$ & at the centre, Eq.~\eqref{eq:Dgal} \\
+Sun-like star seen at & $D\times5778$\,K \\
+CMB, hottest direction; behind the centre & $e^{\eta}T_{\mathrm{CMB}}$ and $DT_{\mathrm{CMB}}$ (Section~\ref{sec:model}) \\
+surface brightness & bolometric factor $D^4$ \\
+apparent rotation & $\psi-\psi'$ \\
+galaxy-frame time, your clock & time since the flight began, $t$ and $\tau=t/\gamma$ \\
+\bottomrule
+\end{tabular}
+\caption{Readouts. Rows that give the same quantity as one of the Fly-By's carry its name. ``Truly at, galaxy frame'' is not the Fly-By's ``truly at'', which is where the centre is at that moment in the observer's frame.}
+\label{tab:readouts}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lp{9.6cm}@{}}
+\toprule
+Preset & Setting \\
+\midrule
+At rest & 765\,kpc from Earth's direction, inclination $77^\circ$, field $4.6^\circ$ \\
+Approaching, $\eta=2$ & head-on toward the centre; exposure $10^{-2.2}$ \\
+Receding, $\eta=2$ & straight away; field $30^\circ$, exposure $10^{5.2}$ \\
+Passing by, $\eta=2$ & 90\,kpc from the centre, $\theta=90^\circ$, camera aimed ahead, field $60^\circ$ \\
+From above, at rest & 150\,kpc, inclination $12^\circ$, field $22^\circ$ \\
+Dive through the disc & from 45\,kpc toward the centre at $\eta=1.5$, aimed ahead, field $150^\circ$; starts flying at 20\,000 years per second \\
+Approaching, in X-rays & head-on at $\eta=4$, 1--10\,nm band, auto exposure; the band lasts until the next preset \\
+Penrose--Terrell & $\eta=2$, Penrose--Terrell switch on, 80\,kpc in the ship's frame, Doppler shift off, field fitted \\
+\bottomrule
+\end{tabular}
+\caption{Presets. ``At rest'' and ``Penrose--Terrell'' share their names with presets of the Fly-By.}
+\label{tab:presets}
+\end{table}
+
+\subsection{Proposed for the finished demonstration}
+
+\begin{proposal}{dust lanes}
+Model dust as a smooth, thin exponential disc in the galaxy's frame and dim each star by $e^{-\tau}$, with the optical depth $\tau$ integrated along the line from the star to the ship. The stars remain point sources; the dust only absorbs. The physics has a twist worth showing: dust is at rest in the galaxy's frame, so it absorbs at the galaxy-frame wavelength $D\lambda_{\mathrm{obs}}$, not at the wavelength the camera records. Approaching at $\eta=2$, the camera's visible light left the galaxy at 2.8--5.5\,$\mu$m, where dust is nearly transparent, and the dust lanes disappear. Receding, it left at 51--102\,nm, where dust is opaque and neutral hydrogen absorbs everything shorter than 91.2\,nm. A smooth disc keeps the column density analytic, so the cost per star stays small.
+\end{proposal}
+
+\begin{proposal}{apparent-position view}
+A second, smaller panel showing the emission points $\mathbf r_e=Dr\,\nhat'$ in three dimensions, as in the manuscript~\cite{cramer}: the galaxy stretched along the line of sight when approaching and flattened when receding, with the camera's line of sight drawn in. It explains, better than any equation, why the image itself is not stretched and where the brightness changes come from. Both methods are already in the reference code, so the panel doubles as a live check.
+
+\noindent\emph{Update, December 2026:} this view now exists as the 3D view of the companion Fly-By demonstration (Section~\ref{sec:companion}).
+\end{proposal}
+
+\begin{proposal}{sky map}
+A small whole-sky map in the projection of Fig.~\ref{fig:sky}, centred on the direction of motion, marking the galaxy's true and apparent positions, the camera's field and the blueshift--redshift boundary. It would make aberration visible even when the camera is zoomed in on the galaxy.
+\end{proposal}
+
+\begin{proposal}{spectrum panel}
+The star demonstration's spectrum plot, showing the galaxy's integrated spectrum (a sum of Planck curves at $DT_i$) at rest and as observed, with the detector band shaded. It would show directly why the receding galaxy keeps only its young stars.
+\end{proposal}
+
+\begin{proposal}{journey mode}
+A ``Journey to Andromeda'' button: a $1\,g$ flight from Earth's position to the centre, turning round halfway (Section~\ref{sec:howfast}), with Eq.~\eqref{eq:hyper} driving the rapidity and readouts for both clocks (28.6 years on board, 2.5 million in the galaxy's frame). It needs rapidities up to 15 and an automatic exposure, because the brightness ahead changes by many orders of magnitude. The same path would drive the offline renderer for the video.
+\end{proposal}
+
+\begin{proposal}{video}
+The galaxy builder has been ported to Python with the same random-number generator (\texttt{galaxy\_model.py}, written for the Fly-By), and the browser and Python versions agree point for point. The video toolkit's dashboard and scene modules can now render the galaxy offline at high resolution.
+\end{proposal}
+
+\subsection{Decisions to make}
+\label{sec:decisions}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Name.} ``Relativistic Galaxy'' (the project's name) or ``Relativistic Andromeda'' (the look test's title) for the page, the video and the site folder.
+\item \textbf{Dust.} Add the dust lanes of the first proposal, accepting the extra physics in the schmear, or keep the demonstration strictly stars-only.
+\item \textbf{Rapidity range.} Keep $\eta\le5$, or extend toward 15 for the journey mode; the latter brings the cosmic microwave background into the X-ray band ahead (Section~\ref{sec:model}), which would then have to be modelled or explicitly left out.
+\item \textbf{Which proposals.} Which of the panels above belong in the first public version, and which can wait.
+\item \textbf{The manuscript.} How much of the latency method and the apparent-position view the schmear should carry, and whether it should cite the manuscript or present the method on its own.
+\end{enumerate}
+
+Settled on 1 December 2026: the two demonstrations stay separate, each with its own schmear, and share their layout and conventions.
+
+%======================================================================
+\section{Things to try}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Approach.} Press ``Approaching, $\eta=2$''. The galaxy shrinks by a factor of 7.39 and turns pale blue all over, bulge and arms alike. Raise $\eta$ to 5: the colour stops changing, at the limiting colour of Section~\ref{sec:limit}.
+\item \textbf{Recede.} Press ``Receding, $\eta=2$''. The galaxy is 7.39 times larger, and only the ring and arms remain, glowing orange. Switch to the thermal-infrared band to bring back the bulge and the old disc.
+\item \textbf{Abeam, but ahead.} Press ``Passing by''. The galaxy is $90^\circ$ from the direction of motion, yet it appears $15.4^\circ$ ahead; compare ``seen at $\theta$'' with ``truly at, galaxy frame'' in the readouts. Press ``aim at the galaxy'' to centre it.
+\item \textbf{Behind you, at rest colour.} From Earth's position, set $\eta=2$ and the direction to $139.6^\circ$. The ship is moving mostly away from the galaxy, but it appears $40.4^\circ$ from straight ahead, with $D=1$ and its rest-frame colours.
+\item \textbf{Dive.} Press ``Dive through the disc'' and watch the galaxy's centre race ahead of the disc as the ship falls inward. Pause, and drag the view to look sideways and back.
+\item \textbf{X-rays.} Press ``Approaching, in X-rays''. At $\eta=4$ the galaxy's 4000--28\,000\,K stars appear at 220\,000--1\,500\,000\,K, and its light peaks in the soft X-ray band. The auto exposure, about $10^{-25}$, shows how much brighter the galaxy is than at rest in the same band.
+\item \textbf{Penrose--Terrell.} Press ``Penrose--Terrell'' and drag the rapidity. The galaxy stays abeam and at the same ship-frame distance, and the disc turns: edge-on at rest, nearly face-on at $\eta=2$, with the ``apparent rotation'' readout at $\arcsin\beta$.
+\item \textbf{Surface brightness.} At rest, change only the distance. The galaxy fills less of the frame but does not grow dimmer.
+\end{enumerate}
+
+%======================================================================
+\section{Exercises}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Starting from $\cos\psi'=(\cos\psi+\beta)/(1+\beta\cos\psi)$, show that $\tan(\psi'/2)=e^{-\eta}\tan(\psi/2)$.
+\item Use $\sin\psi'=\sin\psi/D$ to show that $\dd\psi'/\dd\psi=1/D$ in every direction, and hence that $\dd\Omega'/\dd\Omega=1/D^2$.
+\item Show that the forward half of the sky is seen within $\arccos\beta$ of straight ahead. At what speed does it fit inside a $1^\circ$ cone?
+\item Show that the bolometric surface brightness of a patch of sky scales as $D^4$, and identify the two factors of $D^2$.
+\item Derive Eq.~\eqref{eq:hyper}, and use it to find the on-board duration of a $1\,g$ trip to Andromeda that turns round halfway, the galaxy-frame duration, and the largest rapidity.
+\item Coasting at $\eta=2$ from Earth's position to Andromeda's centre, how much time passes in the galaxy's frame, and on the ship?
+\item Receding at $\eta=2$, at what galaxy-frame wavelengths was the light emitted that the camera records as visible? Approaching? Why does this matter for dust?
+\end{enumerate}
+
+\paragraph{Answers.}
+(1)~Use $\tan(\psi/2)=\sqrt{(1-\cos\psi)/(1+\cos\psi)}$ and $\sqrt{(1-\beta)/(1+\beta)}=e^{-\eta}$.
+(2)~Differentiate $\sin\psi'=\sin\psi/D$ with $D=\gamma(1+\beta\cos\psi)$ and simplify with $\cos\psi'$ from Eq.~\eqref{eq:aberr}; then $\dd\Omega'=\sin\psi'\,\dd\psi'\,\dd\phi=\dd\Omega/D^2$.
+(3)~$\beta=\cos1^\circ=0.99985$, so $\eta=4.74$.
+(4)~Each star's flux grows by $D^2$ (intensity $D^4$ over a solid angle $D^{-2}$), and the stars are packed into a solid angle $D^{2}$ times smaller.
+(5)~28.6 years; 2.495 million years; $\eta=14.76$, so $\gamma=1.29\times10^6$.
+(6)~2.59 million years, and $2.59/\cosh2=0.688$ million years on the ship.
+(7)~51--102\,nm receding and 2.8--5.5\,$\mu$m approaching. Dust absorbs strongly in the ultraviolet and hardly at all in the mid-infrared, so a receding ship would see the dust lanes darken and an approaching one would see through them.
+
+%======================================================================
+\section*{Appendix: equations and code}
+
+\noindent\begin{minipage}{\linewidth}
+The browser version is the look test, \texttt{relativistic\_andromeda.html}. The Python reference module, \texttt{relgal\_core.py}, uses the star demonstration's Planck and band-integral functions unchanged, and its cross-check script, \texttt{crosscheck.py}, produced Table~\ref{tab:check}. The comparison with the Fly-By of Section~\ref{sec:companion} was made with the scripts \texttt{xcheck\_stars.py}, \texttt{xcheck\_images.py}, \texttt{xcheck\_f32fix.py} and \texttt{xcheck\_web.py}.
+
+\vspace{8pt}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Equation & Function (Python / browser) \\
+\midrule
+aberration and $D$ & \eqref{eq:Dgal}, \eqref{eq:aberr} & \texttt{aberrate} / \texttt{aberrate}, vertex shader \\
+latency method & \eqref{eq:te} & \texttt{latency\_method} / --- \\
+channel lookup table & Section~\ref{sec:render} & \texttt{build\_lut} / \texttt{buildLut} \\
+star fluxes & \eqref{eq:Fstar} & \texttt{ln\_star\_channels} / vertex shader \\
+galaxy model & Section~\ref{sec:model} & snapshot of the browser's / \texttt{buildGalaxy} \\
+exposure reference & Section~\ref{sec:exposure} & --- / \texttt{referenceFor} \\
+auto exposure & Section~\ref{sec:exposure} & --- / \texttt{sampleStats} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\begin{thebibliography}{99}
+\bibitem{cramer} P.~G. Cramer, ``A new method for calculating the apparent shape of relativistically moving objects,'' manuscript (14 November 2024).
+\bibitem{vdmarel} R.~P. van der Marel \emph{et al.}, ``The M31 velocity vector. II. Radial orbit toward the Milky Way and implied Local Group mass,'' \emph{Astrophys.\ J.} \textbf{753}, 8 (2012); arXiv:1205.6864.
+\bibitem{sawala} T.~Sawala \emph{et al.}, ``No certainty of a Milky Way--Andromeda collision,'' \emph{Nature Astronomy} (2025); arXiv:2408.00064.
+\bibitem{li} S.~Li, A.~G. Riess, M.~P. Busch, S.~Casertano, L.~M. Macri and W.~Yuan, ``A sub-2\% distance to M31 from photometrically homogeneous near-infrared Cepheid period-luminosity relations measured with the Hubble Space Telescope,'' \emph{Astrophys.\ J.} \textbf{920}, 84 (2021); arXiv:2107.08029.
+\bibitem{gordon} K.~D. Gordon \emph{et al.}, ``Spitzer/MIPS infrared imaging of M31: further evidence for a spiral/ring composite structure,'' \emph{Astrophys.\ J. Lett.} \textbf{638}, L87 (2006); arXiv:astro-ph/0601314.
+\bibitem{sanger} E.~S\"anger, ``Some optical and kinematical effects in interstellar astronautics,'' \emph{J.\ Br.\ Interplanet.\ Soc.} \textbf{18}, 273--277 (1962).
+\bibitem{mckinley} J.~M. McKinley and P.~Doherty, ``In search of the `starbow': the appearance of the starfield from a relativistic spaceship,'' \emph{Am.\ J. Phys.} \textbf{47}, 309--315 (1979).
+\bibitem{lupton} R.~Lupton, M.~R. Blanton, G.~Fekete, D.~W. Hogg, W.~O'Mullane, A.~Szalay and N.~Wherry, ``Preparing red-green-blue images from CCD data,'' \emph{Publ.\ Astron.\ Soc.\ Pac.} \textbf{116}, 133--137 (2004); arXiv:astro-ph/0312483.
+\bibitem{rl} G.~B. Rybicki and A.~P. Lightman, \emph{Radiative Processes in Astrophysics} (Wiley, New York, 1979), Chapter~4.
+\bibitem{penrose} R.~Penrose, ``The apparent shape of a relativistically moving sphere,'' \emph{Proc.\ Cambridge Philos.\ Soc.} \textbf{55}, 137--139 (1959).
+\bibitem{terrell} J.~Terrell, ``Invisibility of the Lorentz contraction,'' \emph{Phys.\ Rev.} \textbf{116}, 1041--1045 (1959).
+\end{thebibliography}
+
+\end{document}

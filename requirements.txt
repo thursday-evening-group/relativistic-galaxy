@@ -1,0 +1,7 @@
+# the Python reference demo
+numpy
+matplotlib
+# the video toolkit and cross-checks also use
+scipy
+pillow
+playwright   # headless Chrome, for the cross-checks against the web pages and the browser captures

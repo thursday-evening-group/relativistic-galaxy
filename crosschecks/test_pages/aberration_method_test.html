@@ -1,0 +1,1053 @@
+<title>Relativistic Andromeda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: the same observatory console as the star demonstration and the Relativistic Galaxy Fly-By, whose layout this page shares.
+   IDEA: a ship's observation desk: flight settings on the left, the camera and its flight controls in the middle, instruments on the right.
+   PICTURE: the camera view itself, with Play, Start and the flight pace beneath it.
+   COLOUR and TYPE: the family's palette (solar amber accent, night-sky viewport); Spectral, Public Sans, IBM Plex Mono.
+   LAYOUT: controls | view and timeline | band, image, readouts, presets; two columns, then one (view first) on narrow screens. */
+:root {
+  --bg: #f2f3f6; --panel: #ffffff; --fg: #171c27; --muted: #586174; --line: #d8dce5;
+  --accent: #b0560c; --sky: #02030a; --tag: #9aa3b5;
+  --m0: #3466c2; --m1: #3f9a43; --m2: #d0453a;
+  --font-display: "Spectral", Georgia, "Times New Roman", serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0e14; --panel: #131823; --fg: #e3e6ee; --muted: #8e97a9; --line: #262d3b;
+    --accent: #f1a24c; --sky: #000000; --m0: #6f97e8; --m1: #6cc46f; --m2: #ec7a6f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0e14; --panel: #131823; --fg: #e3e6ee; --muted: #8e97a9; --line: #262d3b;
+  --accent: #f1a24c; --sky: #000000; --m0: #6f97e8; --m1: #6cc46f; --m2: #ec7a6f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px; overflow-x: clip;
+}
+.wrap { max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--muted); max-width: 80ch; }
+
+.app { display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.controls, .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.controls.panel { gap: 18px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+legend { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; }
+.ctl label { font-size: 0.86rem; }
+.ctl output { font-family: var(--font-data); font-size: 0.8rem; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ctl input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; accent-color: var(--accent); }
+.hint { font-size: 0.76rem; color: var(--muted); margin-top: -4px; }
+.checks { display: flex; flex-direction: column; gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-size: 0.86rem; cursor: pointer; }
+.checks input { accent-color: var(--accent); margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+button {
+  font: inherit; font-size: 0.82rem; color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.play { min-width: 5.5em; font-weight: 500; }
+button.reset { font-weight: 600; border-color: var(--muted); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font-size: 0.8rem; padding: 4px 9px; }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.presets button { font-size: 0.8rem; padding: 6px 6px; }
+
+.main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.viewport { position: relative; width: 100%; aspect-ratio: 3 / 2; background: var(--sky); border-radius: 10px; overflow: hidden; }
+.viewport canvas { width: 100%; height: 100%; display: block; }
+.viewport { touch-action: none; cursor: grab; } .viewport.dragging { cursor: grabbing; }
+.viewport .tag { position: absolute; left: 12px; top: 10px; right: 12px; pointer-events: none; font-family: var(--font-data); font-size: 0.72rem; color: var(--tag); letter-spacing: 0.04em; }
+.viewport .tag.bottom { top: auto; bottom: 10px; text-align: right; }
+.viewport .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-family: var(--font-data); font-size: 0.82rem; color: var(--tag); }
+.viewport .msg[hidden] { display: none; }
+
+.timeline { position: relative; height: 66px; }
+.timeline canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.timeline input { position: absolute; left: 0; right: 0; top: 22px; width: 100%; margin: 0; height: 22px; background: transparent; accent-color: var(--accent); }
+.jump { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.jump .pace { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 0.82rem; color: var(--muted); }
+.jump .pace input { width: 120px; accent-color: var(--accent); }
+.jump .pace output { font-family: var(--font-data); font-size: 0.8rem; color: var(--fg); min-width: 3.2em; }
+.caption { font-size: 0.78rem; color: var(--muted); max-width: 110ch; }
+.caption b { font-weight: 500; }
+.k0 { color: var(--m0); } .k1 { color: var(--m1); } .k2 { color: var(--m2); }
+.note { font-size: 0.82rem; color: var(--accent); min-height: 1.2em; }
+
+dl.info { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+dl.info dt { font-size: 0.84rem; color: var(--muted); }
+dl.info dd { margin: 0; font-family: var(--font-data); font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+dl.info dd.key { color: var(--accent); font-weight: 500; }
+sup { font-size: 0.72em; line-height: 0; }
+
+.notes { color: var(--muted); font-size: 0.86rem; max-width: 88ch; }
+.notes h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; color: var(--fg); margin: 6px 0 6px; }
+.notes p { margin: 0 0 8px; }
+.notes code { font-family: var(--font-data); font-size: 0.84rem; color: var(--fg); }
+
+@media (max-width: 1280px) {
+  .app { grid-template-columns: 280px minmax(0, 1fr); }
+  .side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .main { order: -2; } .side { order: -1; }
+  header h1 { font-size: 1.5rem; }
+  .jump .pace { margin-left: 0; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Relativistic Andromeda</h1>
+    <p>A synthetic Andromeda galaxy of about a million point sources, seen by an observer moving at relativistic speed. Every star keeps its place in the galaxy's rest frame; your motion moves each one's apparent position forward (aberration), shifts its colour (a blackbody at T is seen at DT), and changes its brightness. Drag the view to fly around the galaxy, or press Play to travel.</p>
+  </header>
+
+  <div class="app">
+    <section class="panel controls" aria-label="Controls">
+      <fieldset>
+        <legend>Motion</legend>
+        <div class="ctl"><label for="eta">rapidity η</label><output id="outEta" for="eta"></output>
+          <input id="eta" type="range" min="0" max="5" step="any"></div>
+        <div class="ctl"><label for="theta">direction θ</label><output id="outTheta" for="theta"></output>
+          <input id="theta" type="range" min="0" max="180" step="any"></div>
+        <div class="hint">0° = toward the galaxy's centre, 90° = past it, 180° = away</div>
+        <div class="checks">
+          <label><input id="pt" type="checkbox"> Penrose–Terrell: move along the galaxy's axis, keeping it in view abeam</label>
+        </div>
+        <div class="hint" id="ptHint" hidden>As in the Wolfram demonstration: the galaxy is seen at 90° from the direction of motion, at a fixed ship-frame distance. Change only the rapidity and watch the disc turn.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Viewpoint</legend>
+        <div class="ctl"><label for="logDist">distance from centre</label><output id="outDist" for="logDist"></output>
+          <input id="logDist" type="range" min="0.5" max="3.3" step="any"></div>
+        <div class="ctl"><label for="incl">inclination</label><output id="outIncl" for="incl"></output>
+          <input id="incl" type="range" min="0" max="180" step="any"></div>
+        <div class="ctl"><label for="az">azimuth</label><output id="outAz" for="az"></output>
+          <input id="az" type="range" min="-180" max="180" step="any"></div>
+        <div class="hint">0° inclination is face-on; Andromeda is seen from Earth at 77°</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Effects</legend>
+        <div class="checks">
+          <label><input id="doppler" type="checkbox" checked> Doppler shift (colour and brightness)</label>
+        </div>
+        <div class="hint">Aberration, which already contains the light-travel delay and the Lorentz contraction, is always on.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>View</legend>
+        <div class="seg" role="group" aria-label="Camera pointing">
+          <button type="button" id="aimGalaxy" aria-pressed="true">aim at the galaxy</button>
+          <button type="button" id="aimMotion" aria-pressed="false">aim ahead</button>
+          <button type="button" id="aimBehind" aria-pressed="false">aim behind</button>
+        </div>
+        <div class="ctl"><label for="logFov">field of view</label><output id="outFov" for="logFov"></output>
+          <input id="logFov" type="range" min="-0.30103" max="2.38021" step="any"></div>
+        <div class="row"><button type="button" id="fit">Fit</button></div>
+      </fieldset>
+    </section>
+
+    <div class="main">
+      <section class="viewport" id="viewport" aria-label="Camera view">
+        <canvas id="sky" tabindex="0" aria-label="Simulated camera image of the galaxy. Drag to change the viewpoint; scroll to change the field of view."></canvas>
+        <div class="tag" id="tag"></div>
+        <div class="tag bottom" id="tag2"></div>
+        <div class="msg" id="msg">Building the galaxy…</div>
+      </section>
+      <div class="jump">
+        <button type="button" class="play" id="play" aria-pressed="false">Play</button>
+        <button type="button" id="rewind">Start</button>
+        <span class="pace"><label for="rate">flight pace</label><input id="rate" type="range" min="1" max="5" step="any"><output id="outRate" for="rate"></output></span>
+      </div>
+      <div class="caption">Play flies the ship along its direction of motion; Start takes it back to where the flight began. Each point stands for a population of stars with one temperature. The bulge and old disc are cool and yellow, the 10 kpc ring and spiral arms hold young blue stars, and the halo carries globular clusters and the satellites M32 and NGC 205. There is no gas or dust. The camera uses an equidistant fisheye projection, so wide fields stay undistorted at the centre; brightness is surface brightness, so it does not change with distance at rest.</div>
+    </div>
+
+    <div class="side">
+      <section class="panel">
+        <fieldset>
+          <legend>Detector band</legend>
+          <div class="seg" id="bandButtons" role="group" aria-label="Detector band">
+            <button type="button" data-band="X-ray">X-ray</button>
+            <button type="button" data-band="UV">UV</button>
+            <button type="button" data-band="Visible">Visible</button>
+            <button type="button" data-band="Near-IR">Near-IR</button>
+            <button type="button" data-band="Thermal IR">Thermal IR</button>
+          </div>
+          <div class="ctl"><label for="logLmin">shortest wavelength</label><output id="outLmin" for="logLmin"></output>
+            <input id="logLmin" type="range" min="0" max="5" step="any"></div>
+          <div class="ctl"><label for="logLmax">longest wavelength</label><output id="outLmax" for="logLmax"></output>
+            <input id="logLmax" type="range" min="0" max="5" step="any"></div>
+        </fieldset>
+        <fieldset style="margin-top:14px">
+          <legend>Image</legend>
+          <div class="ctl"><label for="logE">log<sub>10</sub> exposure</label><output id="outE" for="logE"></output>
+            <input id="logE" type="range" min="-40" max="40" step="any"></div>
+          <div class="ctl"><label for="logS">brightness stretch (0 = linear)</label><output id="outS" for="logS"></output>
+            <input id="logS" type="range" min="0" max="3" step="any"></div>
+          <div class="checks">
+            <label><input id="halo" type="checkbox"> halo</label>
+            <label><input id="auto" type="checkbox"> auto exposure</label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="panel" aria-label="Readouts">
+        <dl class="info" id="info"></dl>
+      </section>
+      <section class="panel">
+        <fieldset>
+          <legend>Try</legend>
+          <div class="presets" id="presets"></div>
+        </fieldset>
+      </section>
+    </div>
+  </div>
+
+  <section class="notes">
+    <h2>How it is computed</h2>
+    <p>Everything is worked out in the galaxy's rest frame, where the stars stand still. For a star in direction <code>n</code> from you, and your velocity <code>β v̂</code>, the Doppler factor is <code>D = γ(1 + β n·v̂)</code>, the same D as in the star demo, and the star is seen in direction <code>n′ = [n + ((γ − 1)(n·v̂) + γβ) v̂] / D</code>, crowded toward the direction of motion. Light-travel delays and Lorentz contraction are already included in this transformation and are not added again.</p>
+    <p>A star at rest-frame distance r has its solid angle reduced by D², so its bolometric flux scales as D²/r². Its colour comes from the same three-channel Planck integrals as the star demo, evaluated at DT. Per unit solid angle the galaxy's surface brightness then scales as D⁴ bolometrically, the star demo's D⁴ at fixed angular size. Because the stars do not move, your path can bend or speed up without changing the method.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  // ================= physics (same as the star demo) =================
+  const H = 6.62607015e-34, C = 299792458, KB = 1.380649e-23;
+  const LN_2HC2 = Math.log(2 * H * C * C), LN10 = Math.LN10;
+  const T_SUN = 5778, T_CMB = 2.7255, KPC_LY = 3261.56;
+  const KYR_PER_KPC = 3.26156;   // light travel time across 1 kpc
+
+  function lnPlanck(lam, T) {
+    const x = H * C / (lam * KB * T);
+    const lnEm1 = x > 30 ? x + Math.log1p(-Math.exp(-x)) : Math.log(Math.expm1(x));
+    return LN_2HC2 - 5 * Math.log(lam) - lnEm1;
+  }
+  function logSumExp(a) {
+    let m = -Infinity; for (const v of a) if (v > m) m = v;
+    if (!Number.isFinite(m)) return m;
+    let s = 0; for (const v of a) s += Math.exp(v - m);
+    return m + Math.log(s);
+  }
+  const VISIBLE = [380e-9, 750e-9];
+  const BANDS = {
+    "X-ray": [1e-9, 10e-9], "UV": [10e-9, 380e-9], "Visible": VISIBLE,
+    "Near-IR": [750e-9, 2.5e-6], "Thermal IR": [2.5e-6, 25e-6],
+  };
+  const subBandEdges = (lo, hi) => { const r = Math.cbrt(hi / lo); return [lo, lo * r, lo * r * r, hi]; };
+  const NS = 48;
+  function lnBandIntegral(a, b, T) {
+    const ua = Math.log(a), h = (Math.log(b) - ua) / NS, terms = new Array(NS + 1);
+    for (let i = 0; i <= NS; i++) {
+      const u = ua + i * h, w = (i === 0 || i === NS) ? 1 : (i % 2 ? 4 : 2);
+      terms[i] = lnPlanck(Math.exp(u), T) + u + Math.log(w * h / 3);
+    }
+    return logSumExp(terms);
+  }
+
+  // Lookup table: ln of the band integral in the R, G, B channels (long, middle, short thirds) versus ln T
+  const LUT_N = 2048, LUT_LNT0 = 0, LUT_LNT1 = Math.log(1e9), LUT_STEP = (LUT_LNT1 - LUT_LNT0) / (LUT_N - 1);
+  function buildLut(band) {
+    const e = subBandEdges(band[0], band[1]), out = new Float32Array(LUT_N * 4);
+    for (let i = 0; i < LUT_N; i++) {
+      const T = Math.exp(LUT_LNT0 + i * LUT_STEP);
+      for (let k = 0; k < 3; k++) { const ch = 2 - k; out[4 * i + k] = lnBandIntegral(e[ch], e[ch + 1], T); }
+    }
+    return out;
+  }
+
+  // ================= vectors =================
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const norm = a => mul(a, 1 / len(a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const DEG = Math.PI / 180;
+
+  // aberration of a look direction n for observer velocity beta * vhat (galaxy frame -> observer frame)
+  function aberrate(n, vhat, beta, gamma) {
+    const mu = dot(n, vhat), D = gamma * (1 + beta * mu);
+    return { n: mul(add(n, mul(vhat, (gamma - 1) * mu + gamma * beta)), 1 / D), D };
+  }
+
+  // camera basis looking along f, with "up" taken from a hint and then rolled
+  const ROLL = 35 * DEG;
+  function cameraBasis(f, roll = ROLL) {
+    let hint = [0, 0, 1];
+    if (Math.abs(dot(hint, f)) > 0.995) hint = [0, 1, 0];
+    const up0 = norm(sub(hint, mul(f, dot(hint, f))));
+    const right0 = norm(cross(f, up0));
+    const c = Math.cos(roll), s = Math.sin(roll);
+    return { f, right: add(mul(right0, c), mul(up0, s)), up: add(mul(right0, -s), mul(up0, c)), right0, up0 };
+  }
+  const dirFromAngles = (incl, az) => [Math.sin(incl) * Math.cos(az), Math.sin(incl) * Math.sin(az), Math.cos(incl)];
+
+  // ================= the galaxy (kpc, galaxy rest frame, disc in the x-y plane) =================
+  function buildGalaxy(N) {
+    let seed = 31;
+    const rnd = () => {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    const gauss = () => { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+    const laplace = () => (rnd() < 0.5 ? 1 : -1) * -Math.log(1 - rnd());
+    const iso = () => { const z = 2 * rnd() - 1, p = 2 * Math.PI * rnd(), s = Math.sqrt(1 - z * z); return [s * Math.cos(p), s * Math.sin(p), z]; };
+    const pareto = (alpha, lo, hi) => { for (;;) { const L = lo * Math.pow(1 - rnd(), -1 / alpha); if (L <= hi) return L; } };
+    const lognorm = s => Math.exp(s * gauss());
+    const plummer = a => { for (;;) { const u = rnd(); const r = a / Math.sqrt(Math.pow(u, -2 / 3) - 1); if (r < 20 * a) return r; } };
+
+    const pos = new Float32Array(4 * N), lnT = new Float32Array(N), L = new Float64Array(N);
+    let n = 0;
+    const parts = [], mark = name => parts.push({ name, end: n });
+    const put = (x, y, z, T, lum) => { if (n >= N) return; pos[4 * n] = x; pos[4 * n + 1] = y; pos[4 * n + 2] = z; lnT[n] = Math.log(T); L[n] = lum; n++; };
+    // each component carries a share of the galaxy's bolometric light
+    const component = (count, share, gen) => {
+      const start = n; for (let i = 0; i < count; i++) gen();
+      let s = 0; for (let i = start; i < n; i++) s += L[i];
+      for (let i = start; i < n; i++) L[i] *= share / s;
+    };
+    const frac = f => Math.round(f * N);
+    const clampT = (T, lo, hi) => Math.min(hi, Math.max(lo, T));
+
+    // satellites are placed relative to the view from Earth
+    const earth = cameraBasis(norm(mul(dirFromAngles(77 * DEG, -90 * DEG), -1)), 0);
+
+    // bulge: Hernquist profile, flattened, old and metal rich (slightly redder inside)
+    component(frac(0.255), 0.36, () => {
+      let r; do { const s = Math.sqrt(rnd()); r = 0.85 * s / (1 - s); } while (r > 10);
+      const d = iso(), giant = rnd() < 0.04;
+      let T = 4380 + 200 * gauss() - 180 * Math.exp(-r / 0.5);
+      if (giant) T = 3700 + 400 * rnd();
+      put(r * d[0], 0.9 * r * d[1], 0.72 * r * d[2], clampT(T, 3400, 5400), lognorm(0.35) * (giant ? 12 : 1));
+    });
+    mark("bulge");
+    // nucleus
+    component(frac(0.01), 0.012, () => {
+      const r = plummer(0.012), d = iso();
+      put(r * d[0], r * d[1], 0.8 * r * d[2], clampT(4550 + 150 * gauss(), 4000, 5200), lognorm(0.3));
+    });
+    mark("nucleus");
+    // old disc: exponential, weak two-armed modulation, flaring and a slight outer warp
+    const PITCH = Math.tan(9 * DEG);
+    const armPhase = R => Math.log(R / 4.5) / PITCH;
+    component(frac(0.44), 0.42, () => {
+      let R, phi;
+      for (;;) {
+        R = -5.0 * Math.log(rnd() * rnd());
+        if (R > 28) continue;
+        phi = 2 * Math.PI * rnd();
+        const arm = 1 + 0.28 * Math.cos(2 * (phi - armPhase(Math.max(R, 1))));
+        const inner = R < 2.5 ? 0.35 + 0.65 * R / 2.5 : 1;
+        if (rnd() * 1.28 < arm * inner) break;
+      }
+      let z = laplace() * (0.22 + 0.025 * R);
+      if (R > 17) z += 0.7 * (R - 17) / 10 * Math.sin(phi + 0.6);
+      const giant = rnd() < 0.03;
+      let T = 4300 + 2200 * Math.pow(rnd(), 1.7) + 350 * (R / 20);
+      if (giant) T = 3600 + 500 * rnd();
+      put(R * Math.cos(phi), R * Math.sin(phi), z, clampT(T, 3300, 8000), lognorm(0.4) * (giant ? 10 : 1));
+    });
+    mark("old disc");
+    // young population: OB associations along the 10 kpc ring, two spiral arms and an inner ring
+    const NCL = 2200, cl = [];
+    for (let i = 0; i < NCL; i++) {
+      const u = rnd(); let x, y;
+      if (u < 0.45) {
+        const phi = 2 * Math.PI * rnd(), R = 10.2 + 0.9 * gauss();
+        x = R * Math.cos(phi) + 0.6; y = 0.92 * R * Math.sin(phi) - 0.4;
+        if (rnd() > 0.45 + 0.55 * (0.5 + 0.5 * Math.cos(phi - 0.8))) { i--; continue; }
+      } else if (u < 0.92) {
+        const t = 2.8 * Math.PI * rnd(), R = 4.5 * Math.exp(PITCH * t), phi = t + (rnd() < 0.5 ? 0 : Math.PI);
+        x = R * Math.cos(phi) + 0.45 * gauss(); y = R * Math.sin(phi) + 0.45 * gauss();
+        if (R > 17) { i--; continue; }
+      } else {
+        const phi = 2 * Math.PI * rnd(), R = 1.6 + 0.18 * gauss();
+        x = R * Math.cos(phi) + 0.25; y = 0.8 * R * Math.sin(phi);
+      }
+      cl.push({ x, y, size: 0.05 * lognorm(0.7), w: pareto(1.2, 1, 80) });
+    }
+    const cum = new Float64Array(NCL); let acc = 0;
+    cl.forEach((c, i) => { acc += c.w; cum[i] = acc; });
+    const pickCluster = () => {
+      const t = rnd() * acc; let lo = 0, hi = NCL - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < t) lo = mid + 1; else hi = mid; }
+      return cl[lo];
+    };
+    component(frac(0.16), 0.17, () => {
+      const c = pickCluster(), field = rnd() < 0.3, s = field ? 0.7 : c.size;
+      const x = c.x + s * gauss(), y = c.y + s * gauss(), z = 0.06 * gauss();
+      const u = rnd(); let T, boost = 1;
+      if (u < 0.66) T = 9000 * Math.pow(28000 / 9000, rnd());
+      else if (u < 0.92) T = 6500 + 2500 * rnd();
+      else { T = 3450 + 500 * rnd(); boost = 3; }
+      put(x, y, z, T, pareto(1.7, 1, 400) * boost);
+    });
+    mark("young population");
+    // stellar halo: metal-poor giants, density falling as r^-3.5
+    component(frac(0.04), 0.025, () => {
+      let r; do { r = 2 * Math.pow(1 - rnd(), -2); } while (r > 60);
+      const d = iso();
+      put(r * d[0], r * d[1], 0.8 * r * d[2], 4700 + 900 * rnd(), lognorm(0.5));
+    });
+    mark("stellar halo");
+    // globular clusters
+    {
+      const NGC = 360, PER = Math.max(4, Math.round(frac(0.0108) / NGC)), start = n;
+      for (let g = 0; g < NGC; g++) {
+        let r; do { r = 1.5 * Math.pow(1 - rnd(), -1 / 1.6); } while (r > 35);
+        const d = iso(), cx = r * d[0], cy = r * d[1], cz = 0.85 * r * d[2], lum = lognorm(0.7), T0 = 5200 + 350 * gauss();
+        for (let k = 0; k < PER; k++) {
+          const rr = plummer(0.004), q = iso();
+          put(cx + rr * q[0], cy + rr * q[1], cz + rr * q[2], clampT(T0 + 200 * gauss(), 4300, 6500), lum * lognorm(0.3));
+        }
+      }
+      let s = 0; for (let i = start; i < n; i++) s += L[i];
+      for (let i = start; i < n; i++) L[i] *= 0.008 / s;
+    }
+    mark("globular clusters");
+    // satellite ellipticals: M32 just off the near side, NGC 205 (M110) on the far side
+    const sat = (count, share, centre, a, axes, angle, Tm) => component(count, share, () => {
+      const r = plummer(a), q = iso();
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const ex = add(mul(earth.right0, ca), mul(earth.up0, sa)), ey = add(mul(earth.right0, -sa), mul(earth.up0, ca));
+      const p = add(centre, add(add(mul(ex, r * q[0] * axes[0]), mul(ey, r * q[1] * axes[1])), mul(earth.f, r * q[2] * axes[2])));
+      put(p[0], p[1], p[2], clampT(Tm + 180 * gauss(), 3900, 5600), lognorm(0.35));
+    });
+    const P32 = add(add(mul(earth.right0, 1.5), mul(earth.up0, -4.4)), mul(earth.f, -3));
+    const P205 = add(add(mul(earth.right0, -2.6), mul(earth.up0, 7.6)), mul(earth.f, 12));
+    sat(frac(0.04), 0.025, P32, 0.11, [1, 0.78, 0.9], 0.3, 4550);
+    mark("M32");
+    sat(N - n, 0.012, P205, 0.8, [1, 0.55, 0.8], -0.6, 4750);
+    mark("NGC 205");
+
+    // ln A = ln(pi R^2) in arbitrary units: L is proportional to R^2 T^4
+    for (let i = 0; i < n; i++) pos[4 * i + 3] = Math.log(L[i]) - 4 * lnT[i] + 4 * Math.log(5000) + Math.log(1e6);
+    return { pos, lnT, count: n, parts };
+  }
+
+  // ================= controls =================
+  const DEFAULTS = {
+    eta: 0, theta: 0, rate: 2.5,
+    logDist: Math.log10(765), incl: 77, az: -90, logFov: Math.log10(4.6),
+    logLmin: Math.log10(380), logLmax: Math.log10(750), logE: 0, logS: Math.log10(25),
+  };
+  // as the Fly-By: halo off, stretch 25, exposure 1 = the brightest 1 kpc square of the galaxy at rest seen face-on, in this band
+  const DEFAULT_CHECKS = { auto: false, halo: false, pt: false, doppler: true };
+  const sliders = Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, $(k)]));
+  const checks = { auto: $("auto"), halo: $("halo"), pt: $("pt"), doppler: $("doppler") };
+  const val = k => Number(sliders[k].value);
+  const bandVals = name => ({ logLmin: Math.log10(BANDS[name][0] * 1e9), logLmax: Math.log10(BANDS[name][1] * 1e9) });
+
+  // presets set the motion, viewpoint, pointing and exposure; like the Fly-By's, they leave the band, halo and pace alone
+  // unless they name them. Reset restores everything.
+  const PRESETS = {
+    "At rest": {},
+    "Approaching, η = 2": { eta: 2, theta: 0, logE: -2.2 },
+    "Receding, η = 2": { eta: 2, theta: 180, logE: 5.2, logFov: Math.log10(30) },
+    "Passing by, η = 2": { eta: 2, theta: 90, logDist: Math.log10(90), incl: 60, az: -90, logFov: Math.log10(60), logE: -0.8, aim: "motion" },
+    "From above, at rest": { logDist: Math.log10(150), incl: 12, az: -90, logFov: Math.log10(22) },
+    "Dive through the disc": { eta: 1.5, theta: 0, logDist: Math.log10(45), incl: 32, az: -70, logFov: Math.log10(150), logE: -1, aim: "motion", rate: 1.3, play: true },
+    "Approaching, in X-rays": { eta: 4, theta: 0, aim: "galaxy", fit: true, ...bandVals("X-ray"), checks: { auto: true } },   // about 10^26 brighter than at rest
+    "Penrose–Terrell": { eta: 2, logDist: Math.log10(80), az: -90, aim: "galaxy", fit: true, checks: { pt: true, doppler: false } },
+  };
+
+  // ================= state =================
+  const st = {
+    O: [0, 0, 0], vhat: [0, 0, 0], aim: "galaxy", playing: false,
+    tGal: 0, tau: 0, start: null, band: VISIBLE.slice(), lnRef: 0, galaxy: null, autoE: null,
+  };
+
+  // Penrose–Terrell mode: the ship moves along the disc's axis (+z) and the galaxy's centre is seen abeam
+  // (psi' = 90 deg), so its true angle from the motion is 90 deg + arcsin(beta) and the viewpoint's
+  // inclination is arccos(beta). The distance slider then sets the ship-frame distance D r = r / gamma.
+  const ptOn = () => checks.pt.checked;
+  function observerFromSliders() {
+    if (ptOn()) {
+      const { beta, gamma } = kinematics(), incl = Math.acos(beta);
+      sliders.incl.value = incl / DEG;
+      st.O = mul(dirFromAngles(incl, val("az") * DEG), gamma * 10 ** val("logDist"));
+      return;
+    }
+    st.O = mul(dirFromAngles(val("incl") * DEG, val("az") * DEG), 10 ** val("logDist"));
+  }
+  function updatePtUi() {
+    const on = ptOn();
+    sliders.theta.disabled = on; sliders.incl.disabled = on;
+    $("ptHint").hidden = !on;
+  }
+  function slidersFromObserver() {
+    const r = len(st.O), d = mul(st.O, 1 / r);
+    sliders.logDist.value = Math.log10(Math.min(Math.max(r, 10 ** 0.5), 10 ** 3.3));
+    sliders.incl.value = Math.acos(Math.max(-1, Math.min(1, d[2]))) / DEG;
+    sliders.az.value = Math.atan2(d[1], d[0]) / DEG;
+  }
+  // velocity direction: theta measured from the direction toward the centre, tilted along the rest view's horizontal
+  function velocityFromSliders() {
+    if (ptOn()) {
+      st.vhat = [0, 0, 1];
+      sliders.theta.value = 90 + Math.asin(kinematics().beta) / DEG;
+      return;
+    }
+    const toC = norm(mul(st.O, -1)), b = cameraBasis(toC, 0), th = val("theta") * DEG;
+    st.vhat = norm(add(mul(toC, Math.cos(th)), mul(b.right0, Math.sin(th))));
+  }
+  function kinematics() {
+    const eta = val("eta");
+    return { beta: Math.tanh(eta), gamma: Math.cosh(eta) };
+  }
+
+  // ================= WebGL =================
+  const canvas = $("sky"), msg = $("msg");
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  const fail = text => { msg.textContent = text; msg.hidden = false; };
+  if (!gl) { fail("This page needs WebGL 2, which this browser does not provide."); return; }
+  const extCBF = gl.getExtension("EXT_color_buffer_float");
+  const extFB = gl.getExtension("EXT_float_blend");
+  if (!extCBF) { fail("This page needs floating-point render targets (EXT_color_buffer_float), which this browser does not provide."); return; }
+  const ACC32 = !!extFB;
+  const MAX_POINT = Math.min(63, gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]);
+
+  function shader(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}, nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < nu; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+    return { p, u };
+  }
+
+  const STAR_VS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec4 aPos;   // xyz in kpc, w = ln(pi R^2)
+  layout(location = 1) in float aLnT;
+  uniform vec3 uObs, uVhat, uRight, uUp, uFwd;
+  uniform float uBeta, uGamma, uOneMinusBeta, uHalfFov, uAspect, uLnK, uSoft2, uSigma, uMaxPoint, uMaxLn, uDoppler;
+  uniform highp sampler2D uLut;
+  uniform float uLutLnT0, uLutStep;
+  uniform int uLutN;
+  out vec3 vFlux;
+  out float vSize;
+  vec3 lut(float lnT) {
+    float x = clamp((lnT - uLutLnT0) / uLutStep, 0.0, float(uLutN - 1) - 0.001);
+    int i = int(floor(x));
+    return mix(texelFetch(uLut, ivec2(i, 0), 0).rgb, texelFetch(uLut, ivec2(i + 1, 0), 0).rgb, x - float(i));
+  }
+  void main() {
+    vec3 d = aPos.xyz - uObs;
+    float r2 = dot(d, d);
+    vec3 n = d * inversesqrt(r2);
+    // Written to avoid cancellation, so that single precision stays accurate at high speed when n is
+    // nearly -vhat (1 + beta mu is then tiny): 1 + mu = |n + vhat|^2 / 2, and 1 - beta comes from the CPU.
+    vec3 s1 = n + uVhat;
+    float onePlusMu = 0.5 * dot(s1, s1);
+    float mu = onePlusMu - 1.0;
+    float q = uOneMinusBeta + uBeta * onePlusMu;                 // 1 + beta mu
+    float D = uGamma * q;                                        // Doppler factor
+    vec3 np = ((onePlusMu - uOneMinusBeta) / q) * uVhat + (n - mu * uVhat) / D;   // aberrated direction
+    float cx = dot(np, uRight), cy = dot(np, uUp), cz = dot(np, uFwd);
+    float rho = length(vec2(cx, cy));
+    float psi = atan(rho, cz);                                   // angle from the view axis
+    vec2 dir = rho > 1e-12 ? vec2(cx, cy) / rho : vec2(0.0);
+    vec2 ndc = dir * (psi / uHalfFov);
+    ndc.y *= uAspect;
+    float lnD = log(D);
+    float sinc = psi > 1e-4 ? sin(psi) / psi : 1.0;              // pixel solid angle of the fisheye
+    float lnBase = aPos.w - log(r2 + uSoft2) - 2.0 * lnD - log(max(sinc, 1e-3)) + uLnK;
+    vec3 lnF = lnBase + lut(aLnT + uDoppler * lnD);             // uDoppler = 0: geometry only, flux A / (D r)^2
+    float m = max(lnF.r, max(lnF.g, lnF.b));
+    bool off = m < -26.0 || abs(ndc.x) > 1.02 || abs(ndc.y) > 1.02;
+    // a bright star is drawn on a larger sprite, so that it can bloom as in a photograph (as in the Fly-By)
+    float rad = uSigma * sqrt(2.0 * max(m + 8.5, 0.0));
+    float size = clamp(2.0 * ceil(rad) + 1.0, 5.0, uMaxPoint);
+    gl_Position = off ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(ndc, 0.0, 1.0);
+    gl_PointSize = off ? 0.0 : size;
+    vSize = size;
+    vFlux = exp(min(lnF, vec3(uMaxLn)));
+  }`;
+  const STAR_FS = `#version 300 es
+  precision highp float;
+  in vec3 vFlux;
+  in float vSize;
+  uniform float uSigma;
+  out vec4 o;
+  void main() {
+    vec2 p = (gl_PointCoord - 0.5) * vSize;
+    o = vec4(vFlux * exp(-dot(p, p) / (2.0 * uSigma * uSigma)), 1.0);
+  }`;
+  const QUAD_VS = `#version 300 es
+  void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+  const DOWN0_FS = `#version 300 es
+  precision highp float;
+  uniform highp sampler2D uSrc;
+  out vec4 o;
+  void main() {
+    ivec2 s = textureSize(uSrc, 0) - 1, p = ivec2(gl_FragCoord.xy) * 2;
+    vec3 a = texelFetch(uSrc, min(p, s), 0).rgb + texelFetch(uSrc, min(p + ivec2(1, 0), s), 0).rgb
+           + texelFetch(uSrc, min(p + ivec2(0, 1), s), 0).rgb + texelFetch(uSrc, min(p + ivec2(1, 1), s), 0).rgb;
+    o = vec4(min(a * 0.25, vec3(50.0)), 1.0);    // limit the glow around badly saturated pixels (as in the Fly-By)
+  }`;
+  const DOWN_FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D uSrc;
+  uniform vec2 uDst;
+  out vec4 o;
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uDst, t = 1.0 / vec2(textureSize(uSrc, 0));
+    vec3 a = texture(uSrc, uv + t * vec2(-1.0, -1.0)).rgb + texture(uSrc, uv + t * vec2(1.0, -1.0)).rgb
+           + texture(uSrc, uv + t * vec2(-1.0, 1.0)).rgb + texture(uSrc, uv + t * vec2(1.0, 1.0)).rgb;
+    o = vec4(a * 0.25, 1.0);
+  }`;
+  const COMP_FS = `#version 300 es
+  precision highp float;
+  uniform highp sampler2D uCore;
+  uniform sampler2D uL2, uL3, uL4, uL5;
+  uniform vec2 uSize;
+  uniform float uHalo, uStretch;
+  out vec4 o;
+  vec3 srgb(vec3 x) { return mix(12.92 * x, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x)); }
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uSize;
+    vec3 c = texelFetch(uCore, ivec2(gl_FragCoord.xy), 0).rgb;
+    vec3 h = 0.16 * texture(uL2, uv).rgb + 0.24 * texture(uL3, uv).rgb + 0.28 * texture(uL4, uv).rgb + 0.32 * texture(uL5, uv).rgb;
+    c = min(c + uHalo * h, vec3(1.0e6));
+    float I = (c.r + c.g + c.b) / 3.0;
+    if (uStretch > 1e-3 && I > 0.0) c *= asinh(uStretch * I) / (asinh(uStretch) * I);   // asinh stretch, hue kept
+    float m = max(c.r, max(c.g, c.b));
+    if (m > 1.0) c /= m;                                         // saturate without changing hue
+    float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    o = vec4(clamp(srgb(max(c, 0.0)) + dither / 255.0, 0.0, 1.0), 1.0);
+  }`;
+
+  let progStar, progDown0, progDown, progComp;
+  try {
+    progStar = program(STAR_VS, STAR_FS);
+    progDown0 = program(QUAD_VS, DOWN0_FS);
+    progDown = program(QUAD_VS, DOWN_FS);
+    progComp = program(QUAD_VS, COMP_FS);
+  } catch (e) { fail("The graphics shaders did not compile: " + e.message); return; }
+  const emptyVao = gl.createVertexArray();
+
+  // star buffers are filled after the galaxy is built
+  const starVao = gl.createVertexArray();
+  let starCount = 0;
+  function uploadGalaxy(g) {
+    gl.bindVertexArray(starVao);
+    const b0 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, g.pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    const b1 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, g.lnT, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    starCount = g.count;
+  }
+
+  const lutTex = gl.createTexture();
+  function uploadLut(data) {
+    gl.bindTexture(gl.TEXTURE_2D, lutTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, LUT_N, 1, 0, gl.RGBA, gl.FLOAT, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
+  // render targets
+  let W = 0, Hh = 0, targets = null;
+  function makeTarget(w, h, internal, type, filter) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, gl.RGBA, type, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { tex, fb, w, h };
+  }
+  function freeTargets() {
+    if (!targets) return;
+    for (const t of [targets.acc, ...targets.levels]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect(), s = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = Math.max(16, Math.round(r.width * s)), h = Math.max(16, Math.round(r.height * s));
+    if (w === W && h === Hh && targets) return;
+    W = w; Hh = h; canvas.width = w; canvas.height = h;
+    freeTargets();
+    const acc = ACC32 ? makeTarget(w, h, gl.RGBA32F, gl.FLOAT, gl.NEAREST) : makeTarget(w, h, gl.RGBA16F, gl.HALF_FLOAT, gl.NEAREST);
+    const levels = [];
+    let lw = w, lh = h;
+    for (let k = 1; k <= 5; k++) {
+      lw = Math.max(1, Math.ceil(lw / 2)); lh = Math.max(1, Math.ceil(lh / 2));
+      levels.push(makeTarget(lw, lh, gl.RGBA16F, gl.HALF_FLOAT, gl.LINEAR));
+    }
+    targets = { acc, levels };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  const SIGMA = 0.8;
+
+  // the view as the observer sees it: camera basis in the observer frame
+  function view() {
+    const { beta, gamma } = kinematics();
+    const toC = norm(mul(st.O, -1));
+    const ac = aberrate(toC, st.vhat, beta, gamma);
+    const f = st.aim === "motion" ? st.vhat : st.aim === "behind" ? mul(st.vhat, -1) : ac.n;
+    return { beta, gamma, toC, centre: ac, cam: (window.__camOverride ? window.__camOverride(f) : cameraBasis(f)) };
+  }
+
+  function render() {
+    if (!targets || !starCount) return;
+    const v = view(), half = 0.5 * 10 ** val("logFov") * DEG;
+    const pixAng = 2 * half / W;
+    if (checks.auto.checked) {                  // as the Fly-By: the 99.9th percentile of the stars in view at 1.5
+      const top = percentile(sampleStats(v, half), 99.9);
+      st.autoE = Number.isFinite(top) ? (Math.log(1.5) - top) / LN10 : val("logE");
+    } else st.autoE = null;
+    const E = st.autoE !== null ? st.autoE : val("logE");
+    const lnK = E * LN10 - st.lnRef - Math.log(2 * Math.PI * SIGMA * SIGMA) - 2 * Math.log(pixAng);
+
+    // 1. accumulate starlight
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.acc.fb);
+    gl.viewport(0, 0, W, Hh);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.blendEquation(gl.FUNC_ADD);
+    gl.useProgram(progStar.p);
+    const u = progStar.u;
+    gl.uniform3fv(u.uObs, st.O); gl.uniform3fv(u.uVhat, st.vhat);
+    gl.uniform3fv(u.uRight, v.cam.right); gl.uniform3fv(u.uUp, v.cam.up); gl.uniform3fv(u.uFwd, v.cam.f);
+    gl.uniform1f(u.uBeta, v.beta); gl.uniform1f(u.uGamma, v.gamma);
+    gl.uniform1f(u.uOneMinusBeta, 2 / (Math.exp(2 * val("eta")) + 1));   // 1 - tanh(eta), without cancellation
+    gl.uniform1f(u.uHalfFov, half); gl.uniform1f(u.uAspect, W / Hh);
+    gl.uniform1f(u.uLnK, lnK); gl.uniform1f(u.uSoft2, 0.03 * 0.03);
+    gl.uniform1f(u.uSigma, SIGMA); gl.uniform1f(u.uMaxPoint, MAX_POINT);
+    gl.uniform1f(u.uMaxLn, ACC32 ? 60 : 10);
+    gl.uniform1f(u.uDoppler, checks.doppler.checked ? 1 : 0);
+    gl.uniform1f(u.uLutLnT0, LUT_LNT0); gl.uniform1f(u.uLutStep, LUT_STEP); gl.uniform1i(u.uLutN, LUT_N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lutTex); gl.uniform1i(u.uLut, 0);
+    gl.bindVertexArray(starVao);
+    gl.drawArrays(gl.POINTS, 0, starCount);
+    gl.disable(gl.BLEND);
+
+    // 2. downsample chain for the halo
+    gl.bindVertexArray(emptyVao);
+    let src = targets.acc;
+    targets.levels.forEach((t, k) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, t.w, t.h);
+      const p = k === 0 ? progDown0 : progDown;
+      gl.useProgram(p.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform1i(p.u.uSrc, 0);
+      if (k > 0) gl.uniform2f(p.u.uDst, t.w, t.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      src = t;
+    });
+
+    // 3. composite, stretch and encode
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh);
+    gl.useProgram(progComp.p);
+    const c = progComp.u, L = targets.levels;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, targets.acc.tex); gl.uniform1i(c.uCore, 0);
+    [["uL2", 1], ["uL3", 2], ["uL4", 3], ["uL5", 4]].forEach(([name, k], i) => {
+      gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, L[k].tex); gl.uniform1i(c[name], 1 + i);
+    });
+    gl.uniform2f(c.uSize, W, Hh);
+    gl.uniform1f(c.uHalo, checks.halo.checked ? 0.06 : 0);
+    gl.uniform1f(c.uStretch, val("logS") > 0.001 ? 10 ** val("logS") : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+  }
+
+  // ================= exposure reference and auto exposure (as the Fly-By) =================
+  // exposure 1: the brightest 1 kpc square of the galaxy at rest, seen face-on, in its brightest channel, in this band
+  let lutBand = null;
+  function lutLookup(lut, lnTv, k) {
+    const x = Math.min(Math.max((lnTv - LUT_LNT0) / LUT_STEP, 0), LUT_N - 1.001), i = Math.floor(x), f = x - i;
+    return lut[4 * i + k] * (1 - f) + lut[4 * i + 4 + k] * f;
+  }
+  function referenceFor(lut) {
+    const g = st.galaxy, NB = 128, sums = new Float64Array(NB * NB * 3);
+    let top = -Infinity;
+    for (let i = 0; i < g.count; i++) for (let k = 0; k < 3; k++) top = Math.max(top, g.pos[4 * i + 3] + lutLookup(lut, g.lnT[i], k));
+    for (let i = 0; i < g.count; i++) {
+      const bx = Math.floor(g.pos[4 * i]) + 64, by = Math.floor(g.pos[4 * i + 1]) + 64;
+      if (bx < 0 || by < 0 || bx >= NB || by >= NB) continue;
+      for (let k = 0; k < 3; k++) sums[3 * (by * NB + bx) + k] += Math.exp(g.pos[4 * i + 3] + lutLookup(lut, g.lnT[i], k) - top);
+    }
+    let best = 0; for (const s of sums) if (s > best) best = s;
+    return top + Math.log(best);
+  }
+  function updateReference() { st.lnRef = referenceFor(lutBand); }
+  // a fixed sample of 1 in 50 stars, in double precision and the shader's cancellation-free forms:
+  // each one's ln brightness at exposure 1, in its brightest channel, per pixel (without the sprite's spread)
+  function sampleStats(v, half) {
+    const g = st.galaxy, out = [], pixAng = 2 * half / W, dop = checks.doppler.checked;
+    const vh = st.vhat, b = v.beta, omb = 2 / (Math.exp(2 * val("eta")) + 1);
+    for (let i = 0; i < g.count; i += 50) {
+      const d = [g.pos[4 * i] - st.O[0], g.pos[4 * i + 1] - st.O[1], g.pos[4 * i + 2] - st.O[2]], r2 = dot(d, d), n = mul(d, 1 / Math.sqrt(r2));
+      const s1 = add(n, vh), onePlusMu = 0.5 * dot(s1, s1), mu = onePlusMu - 1, q = omb + b * onePlusMu, D = v.gamma * q;
+      const np = add(mul(vh, (onePlusMu - omb) / q), mul(sub(n, mul(vh, mu)), 1 / D));
+      const cx = dot(np, v.cam.right), cy = dot(np, v.cam.up), cz = dot(np, v.cam.f), rho = Math.hypot(cx, cy), psi = Math.atan2(rho, cz);
+      const nx = rho > 0 ? cx / rho * psi / half : 0, ny = rho > 0 ? cy / rho * psi / half * (W / Hh) : 0;
+      if (Math.abs(nx) > 1.005 || Math.abs(ny) > 1.005) continue;
+      const sinc = psi > 1e-4 ? Math.sin(psi) / psi : 1, lnD = Math.log(D), lnT = g.lnT[i] + (dop ? lnD : 0);
+      let m = -Infinity; for (let ch = 0; ch < 3; ch++) m = Math.max(m, lutLookup(lutBand, lnT, ch));
+      out.push(g.pos[4 * i + 3] - Math.log(r2 + 0.03 * 0.03) - 2 * lnD - Math.log(Math.max(sinc, 1e-3)) + m - st.lnRef - 2 * Math.log(pixAng));
+    }
+    return out;
+  }
+  const percentile = (a, q) => { if (!a.length) return NaN; const s = Float64Array.from(a).sort(); const x = q / 100 * (s.length - 1), i = Math.floor(x); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (x - i); };
+
+  // ================= formatting =================
+  const minus = s => s.replace(/-/g, "−");
+  function fmtLog10(Lg, sig, negative = false) {
+    let e = Math.floor(Lg), m = Number(Math.pow(10, Lg - e).toFixed(sig - 1));
+    if (m >= 10) { m /= 10; e += 1; }
+    const sign = negative ? "−" : "";
+    if (e >= -4 && e < 6) {
+      let s = (m * Math.pow(10, e)).toFixed(Math.max(sig - 1 - e, 0));
+      if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+      return sign + s;
+    }
+    const ms = m.toFixed(sig - 1).replace(/0+$/, "").replace(/\.$/, "");
+    return `${sign}${ms}&thinsp;×&thinsp;10<sup>${minus(String(e))}</sup>`;
+  }
+  const fmt = (x, sig) => (x === 0 || !Number.isFinite(x)) ? String(x) : fmtLog10(Math.log10(Math.abs(x)), sig, x < 0);
+  const fmtWavelength = lam => { const nm = lam * 1e9; return nm < 1000 ? `${fmt(nm, 3)} nm` : `${fmt(nm / 1000, 3)} µm`; };
+  const fmtDist = kpc => kpc >= 1000 ? `${fmt(kpc / 1000, 3)} Mpc` : `${fmt(kpc, 3)} kpc`;
+  const fmtYears = kyr => {
+    const y = kyr * 1000;
+    if (y < 1) return "0 yr";
+    if (y < 1e6) return `${fmt(y, 3)} yr`;
+    if (y < 1e9) return `${fmt(y / 1e6, 4)} Myr`;
+    return `${fmt(y / 1e9, 4)} Gyr`;
+  };
+  const fmtLy = x => { const a = Math.abs(x); return a >= 1e6 ? `${fmt(x / 1e6, 4)} Mly` : a >= 1e3 ? `${fmt(x / 1e3, 4)} kly` : `${fmt(x, 4)} ly`; };
+  const fmtYr = x => { const a = Math.abs(x); return a >= 1e6 ? `${fmt(x / 1e6, 4)} Myr` : a >= 1e3 ? `${fmt(x / 1e3, 4)} kyr` : `${fmt(x, 4)} yr`; };
+  const fmtKpc = kpc => fmtLy(kpc * KPC_LY);
+  const fmtAngle = deg => deg >= 1 ? `${deg.toFixed(deg >= 10 ? 1 : 2)}°` : `${(deg * 60).toFixed(1)}′`;
+
+  // ================= readouts =================
+  // Rows shared with the Fly-By carry its names. "seen at θ" is the angle between the centre as seen and the direction
+  // of motion; "light set out at" and "look-back time" are the ship-frame distance and time to where the centre's light
+  // now arriving set out (D r); the two clocks time the flight.
+  const ROWS = ["speed v", "γ", "seen at θ", "truly at, galaxy frame", "look-back time", "distance from centre, galaxy frame",
+                "light set out at", "Doppler factor D", "Sun-like star seen at", "CMB, hottest direction", "CMB behind the centre",
+                "surface brightness", "apparent rotation", "galaxy-frame time", "your clock"];
+  const KEY = new Set(["Doppler factor D", "Sun-like star seen at", "seen at θ", "apparent rotation"]);
+  $("info").innerHTML = ROWS.map((r, i) => `<dt>${r}</dt><dd id="r${i}"${KEY.has(r) ? ' class="key"' : ""}></dd>`).join("");
+  const bandName = band => Object.keys(BANDS).find(k => Math.abs(Math.log10(BANDS[k][0] / band[0])) < 0.003 && Math.abs(Math.log10(BANDS[k][1] / band[1])) < 0.003);
+  function updateReadouts() {
+    const v = view(), { beta, gamma } = v, eta = val("eta");
+    const band = st.band;
+    $("outEta").innerHTML = `v = ${beta.toFixed(5)} c`;
+    $("outTheta").innerHTML = `${val("theta").toFixed(1)}°`;
+    $("outRate").innerHTML = `${fmtYr(1000 * 10 ** val("rate"))}/s`;
+    $("outDist").innerHTML = fmtKpc(10 ** val("logDist")) + (ptOn() ? ", ship frame" : "");
+    $("outIncl").innerHTML = `${val("incl").toFixed(1)}°`;
+    $("outAz").innerHTML = `${minus(val("az").toFixed(1))}°`;
+    $("outFov").innerHTML = `${fmt(10 ** val("logFov"), 3)}°`;
+    $("outLmin").innerHTML = fmtWavelength(band[0]);
+    $("outLmax").innerHTML = fmtWavelength(band[1]);
+    $("outE").innerHTML = `E = 10<sup>${minus(val("logE").toFixed(1))}</sup>`;
+    $("outS").innerHTML = val("logS") < 0.001 ? "linear" : `asinh ${fmt(10 ** val("logS"), 2)}`;
+
+    const D = v.centre.D, r = len(st.O), ang = a => Math.acos(Math.max(-1, Math.min(1, a))) / DEG;
+    const rows = { "speed v": `${beta.toFixed(6)} c`, "γ": fmt(gamma, 5), "distance from centre, galaxy frame": fmtKpc(r),
+      "light set out at": fmtKpc(D * r), "look-back time": fmtYr(D * r * KPC_LY), "Doppler factor D": fmt(D, 5),
+      "Sun-like star seen at": `${fmt(D * T_SUN, 5)} K`, "CMB, hottest direction": `${fmt(T_CMB * Math.exp(eta), 4)} K`,
+      "CMB behind the centre": `${fmt(D * T_CMB, 4)} K`, "surface brightness": `× ${fmt(D ** 4, 4)}`,
+      "galaxy-frame time": fmtYr(1000 * st.tGal), "your clock": fmtYr(1000 * st.tau) };
+    if (beta > 0) {
+      const th = ang(dot(v.toC, st.vhat)), thp = ang(dot(v.centre.n, st.vhat));
+      Object.assign(rows, { "seen at θ": `${thp.toFixed(2)}°`, "truly at, galaxy frame": `${th.toFixed(2)}°`, "apparent rotation": `${(th - thp).toFixed(2)}°` });
+    } else Object.assign(rows, { "seen at θ": "—", "truly at, galaxy frame": "—", "apparent rotation": "0°" });
+    ROWS.forEach((name, i) => { $(`r${i}`).innerHTML = rows[name]; });
+
+    document.querySelectorAll("[data-band]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.band === bandName(band))));
+    $("aimGalaxy").setAttribute("aria-pressed", st.aim === "galaxy" ? "true" : "false");
+    $("aimMotion").setAttribute("aria-pressed", st.aim === "motion" ? "true" : "false");
+    $("aimBehind").setAttribute("aria-pressed", st.aim === "behind" ? "true" : "false");
+    $("play").textContent = st.playing ? "Pause" : "Play";
+    $("play").setAttribute("aria-pressed", st.playing ? "true" : "false");
+
+    const name = bandName(band), falseColour = band[0] < 379e-9 || band[1] > 751e-9;
+    $("tag").innerHTML = `camera · ${name || `${fmtWavelength(band[0])}–${fmtWavelength(band[1])}`}${falseColour ? " (false colour)" : ""}` +
+      `${checks.doppler.checked ? "" : " · no Doppler shift"} · field ${fmt(10 ** val("logFov"), 3)}°` +
+      (st.autoE !== null ? ` · auto exposure 10<sup>${minus(st.autoE.toFixed(1))}</sup>` : "");
+  }
+
+  // ================= scheduling =================
+  let pending = false, lastT = null;
+  function requestFrame() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+  function frame(t) {
+    pending = false;
+    if (st.playing) {
+      const dt = lastT === null ? 0 : Math.min((t - lastT) / 1000, 0.1);
+      lastT = t;
+      const { beta, gamma } = kinematics(), dtk = dt * 10 ** val("rate");   // galaxy-frame kyr
+      st.O = add(st.O, mul(st.vhat, beta * dtk / KYR_PER_KPC));
+      st.tGal += dtk; st.tau += dtk / gamma;
+      slidersFromObserver();
+      if (len(st.O) > 3000) togglePlay(false);
+    } else lastT = null;
+    resize();
+    render();
+    updateReadouts();
+    if (st.playing) requestFrame();
+  }
+  function togglePlay(on) {
+    st.playing = on === undefined ? !st.playing : on;
+    if (st.playing && ptOn()) { checks.pt.checked = false; updatePtUi(); slidersFromObserver(); }
+    if (st.playing && !st.start) st.start = { O: st.O.slice(), vhat: st.vhat.slice() };
+    lastT = null; requestFrame();
+  }
+
+  // ================= field of view =================
+  function fitFov() {
+    const v = view(), pts = [[0, 0, 0]];
+    for (let k = 0; k < 48; k++) { const p = 2 * Math.PI * k / 48; pts.push([21 * Math.cos(p), 21 * Math.sin(p), 0]); }
+    let maxPsi = 0;
+    for (const p of pts) {
+      const d = sub(p, st.O), r = len(d); if (r < 1e-6) continue;
+      const a = aberrate(mul(d, 1 / r), st.vhat, v.beta, v.gamma);
+      maxPsi = Math.max(maxPsi, Math.acos(Math.max(-1, Math.min(1, dot(a.n, v.cam.f)))));
+    }
+    const fov = Math.min(Math.max(2.15 * maxPsi / DEG, 10 ** -0.3), 10 ** 2.38);
+    sliders.logFov.value = Math.log10(fov);
+  }
+
+  // ================= wiring =================
+  function setBandFromSliders() {
+    st.band = [10 ** val("logLmin") * 1e-9, 10 ** val("logLmax") * 1e-9];
+    lutBand = buildLut(st.band);
+    uploadLut(lutBand);
+    updateReference();
+  }
+  function constrainBand(moved) {
+    const lo = val("logLmin"), hi = val("logLmax"), gap = 0.05;
+    if (hi >= lo + gap) return;
+    if (moved === "logLmin") { if (lo + gap <= 5) sliders.logLmax.value = lo + gap; else sliders.logLmin.value = hi - gap; }
+    else { if (hi - gap >= 0) sliders.logLmin.value = hi - gap; else sliders.logLmax.value = lo + gap; }
+  }
+
+  function setUp(values, chk, aim) {
+    for (const [k, v] of Object.entries(values)) sliders[k].value = v;
+    for (const [k, v] of Object.entries(chk)) checks[k].checked = v;
+    updatePtUi();
+    st.aim = aim; st.playing = false; st.start = null; st.tGal = 0; st.tau = 0;
+    observerFromSliders(); velocityFromSliders();
+    const bandChanged = Math.abs(10 ** val("logLmin") * 1e-9 / st.band[0] - 1) > 1e-6 || Math.abs(10 ** val("logLmax") * 1e-9 / st.band[1] - 1) > 1e-6;
+    if (bandChanged || !lutBand) setBandFromSliders();
+  }
+  function applyPreset(p) {
+    const { checks: c = {}, aim = "galaxy", fit = false, play = false, ...rest } = p;
+    const keep = ["logLmin", "logLmax", "rate"];             // the band and pace stay unless the preset names them
+    const values = Object.fromEntries(Object.keys(DEFAULTS).filter(k => !keep.includes(k)).map(k => [k, DEFAULTS[k]]));
+    // a band chosen by a preset lasts until the next preset; a band chosen by hand stays
+    if ("logLmin" in rest) st.presetBand = true;
+    else if (st.presetBand) { Object.assign(values, bandVals("Visible")); st.presetBand = false; }
+    setUp({ ...values, ...rest }, { pt: false, doppler: true, auto: false, ...c }, aim);
+    if (fit) fitFov();
+    if (play) togglePlay(true); else requestFrame();
+  }
+  function reset() { st.presetBand = false; setUp(DEFAULTS, DEFAULT_CHECKS, "galaxy"); requestFrame(); }
+  $("presets").innerHTML = Object.keys(PRESETS).map(n => `<button type="button" data-preset="${n}">${n}</button>`).join("") +
+    `<button type="button" class="reset" id="reset">Reset</button>`;
+
+  Object.entries(sliders).forEach(([k, s]) => s.addEventListener("input", () => {
+    if (k === "logLmin" || k === "logLmax") { st.presetBand = false; constrainBand(k); setBandFromSliders(); }
+    if (k === "logDist" || k === "incl" || k === "az") { observerFromSliders(); velocityFromSliders(); }
+    if (k === "theta") velocityFromSliders();
+    if (k === "eta" && ptOn()) { observerFromSliders(); velocityFromSliders(); }
+    requestFrame();
+  }));
+  checks.pt.addEventListener("change", () => {
+    updatePtUi();
+    if (ptOn()) { observerFromSliders(); velocityFromSliders(); fitFov(); }
+    else slidersFromObserver();     // keep the ship where it is; the sliders return to galaxy-frame distance
+    requestFrame();
+  });
+  checks.doppler.addEventListener("change", requestFrame);
+  checks.auto.addEventListener("change", requestFrame);
+  checks.halo.addEventListener("change", requestFrame);
+  $("reset").addEventListener("click", reset);
+  $("play").addEventListener("click", () => togglePlay());
+  $("rewind").addEventListener("click", () => {
+    if (st.start) { st.O = st.start.O.slice(); st.vhat = st.start.vhat.slice(); slidersFromObserver(); }
+    st.start = null; st.tGal = 0; st.tau = 0; st.playing = false; requestFrame();
+  });
+  $("aimGalaxy").addEventListener("click", () => { st.aim = "galaxy"; requestFrame(); });
+  $("aimMotion").addEventListener("click", () => { st.aim = "motion"; requestFrame(); });
+  $("aimBehind").addEventListener("click", () => { st.aim = "behind"; requestFrame(); });
+  $("fit").addEventListener("click", () => { fitFov(); requestFrame(); });
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => applyPreset(PRESETS[b.dataset.preset])));
+  document.querySelectorAll("[data-band]").forEach(b => b.addEventListener("click", () => {
+    st.presetBand = false;
+    for (const [k, v] of Object.entries(bandVals(b.dataset.band))) sliders[k].value = v;
+    setBandFromSliders(); requestFrame();
+  }));
+
+  // drag to orbit, wheel to zoom
+  const vp = $("viewport");
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); vp.classList.add("dragging"); });
+  canvas.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+    let az = val("az") - dx * 0.3; if (az > 180) az -= 360; if (az < -180) az += 360;
+    sliders.az.value = az;
+    sliders.incl.value = Math.min(179.9, Math.max(0.1, val("incl") - dy * 0.3));
+    observerFromSliders(); velocityFromSliders(); requestFrame();
+  });
+  const endDrag = () => { drag = null; vp.classList.remove("dragging"); };
+  canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    sliders.logFov.value = Math.min(2.38, Math.max(-0.3, val("logFov") + e.deltaY * 0.0012));
+    requestFrame();
+  }, { passive: false });
+  new ResizeObserver(requestFrame).observe(canvas);
+
+  // ================= start =================
+  setTimeout(() => {
+    const t0 = performance.now();
+    const N = window.matchMedia("(max-width: 600px)").matches ? 600000 : 1000000;
+    st.galaxy = buildGalaxy(N);
+    uploadGalaxy(st.galaxy);
+    msg.hidden = true;
+    $("tag2").textContent = `${st.galaxy.count.toLocaleString("en-US")} point sources · drag to orbit · scroll to zoom`;
+    window.__galaxyBuildMs = performance.now() - t0;
+    reset();
+    window.__xc = { st, sliders, checks, render, resize, view, updateReference, setBandFromSliders, applyPreset, reset, PRESETS, referenceFor, buildLut, BANDS, sampleStats, updateReadouts, get W() { return W; }, get H() { return Hh; }, ready: true };
+  }, 30);
+})();
+</script>

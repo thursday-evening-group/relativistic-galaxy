@@ -1,0 +1,576 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,angles,quotes,calc,positioning}
+\usepackage[font=small,labelfont=bf,skip=8pt]{caption}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+
+\definecolor{accent}{HTML}{8A4208}
+\definecolor{restblue}{HTML}{5A6D93}
+\definecolor{notebg}{HTML}{F4EFE8}
+\definecolor{wire}{HTML}{586174}
+\definecolor{wirefill}{HTML}{EEF0F4}
+
+% ---- breathing room
+\setstretch{1.13}
+\setlength{\parskip}{5pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{13pt plus 3pt minus 2pt}%
+  \setlength{\belowdisplayskip}{13pt plus 3pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{8pt plus 3pt}%
+  \setlength{\belowdisplayshortskip}{10pt plus 3pt}}
+\setlength{\textfloatsep}{24pt plus 4pt minus 4pt}
+\setlength{\floatsep}{20pt plus 4pt minus 4pt}
+\setlength{\intextsep}{20pt plus 4pt minus 4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=4pt,topsep=6pt}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\vecv}{\mathbf v}
+\newcommand{\vecp}{\mathbf p}
+\newcommand{\vecr}{\mathbf r}
+\newcommand{\xhat}{\hat{\mathbf x}}
+\newcommand{\zhat}{\hat{\mathbf z}}
+
+\newsavebox{\notebox}
+\newenvironment{note}[1]{\par\smallskip\noindent\begin{lrbox}{\notebox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{4pt}\vspace{3pt}\textbf{#1}\ }{\vspace{3pt}\end{minipage}\end{lrbox}\colorbox{notebg}{\usebox{\notebox}}\par\smallskip}
+
+\title{\textbf{Relativistic Galaxy Fly-By}\\[6pt]
+\large A schmear for an observer-frame demonstration}
+\date{6 November 2026, revised 1 December 2026 \textperiodcentered{} Draft, with decisions recorded}
+\author{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\begin{abstract}\noindent
+A galaxy flies past an observer at relativistic speed. The companion demonstration computes what the observer sees by working in the galaxy's frame and transforming the light. This one never leaves the observer's frame. It follows the emission-time method of an unpublished manuscript and its Wolfram prototype: the galaxy is Lorentz contracted, it moves, and for every star the demonstration finds the moment at which the light now arriving was emitted. The central idea fits in one line:
+\begin{center}
+\emph{The camera sees each star where it was when its light set out.}
+\end{center}
+Since light from different stars sets out at different times, the picture is assembled from many moments. Two effects, contraction and light-travel delay, determine the shape, and the Doppler factor of the star demonstration determines the colour and brightness. The demonstration lets the user switch each effect on and off. It exists in two versions, a Python reference and a web page that draws all million stars on the graphics processor, and this draft describes both.
+\end{abstract}
+
+\noindent\colorbox{notebg}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\small\vspace{3pt}
+\textbf{Status of this draft.} Two versions of the demonstration are built, with the galaxy alone, as decided on 6 November 2026 (Section~\ref{sec:decisions}): the Python reference, \texttt{relativistic\_galaxy\_flyby.py}, and, since 1 December 2026, the web version, \texttt{relativistic\_galaxy\_flyby.html}, with the same controls, telescope view and 3D view. Sections~\ref{sec:frame}--\ref{sec:light} set out the physics, Section~\ref{sec:controls} describes the controls, and Section~\ref{sec:algorithm} how each version computes a frame and how the web version was checked against the reference. Every number and figure has been computed with the Python reference code, which reproduces the manuscript's Eq.~(16) and agrees with the companion's galaxy-frame code to about $10^{-14}$.\vspace{3pt}
+\end{minipage}}
+
+%======================================================================
+\section{Why a second demonstration}
+\label{sec:why}
+
+What an observer sees is, by definition, measured in the observer's own rest frame. The companion demonstration~\cite{companion} computes it indirectly. It works in the galaxy's frame, where the stars stand still, and carries the light into the observer's frame with the aberration formula. The pictures are correct, but the reasons for them are hidden in a single transformation: Lorentz contraction and light-travel delay are both ``included automatically'' and cannot be seen separately.
+
+This demonstration takes the other route, the one laid out in the manuscript~\cite{cramer} and built into its Wolfram prototype~\cite{prototype}. The observer is at rest. The galaxy moves, and in the observer's frame it is contracted along its motion. Light from each star takes time to arrive, so the camera records each star at an earlier position, and the demonstration computes that position directly. Every step is a statement about the observer's own measurements, and each effect can be turned off to see what it contributes. Table~\ref{tab:compare} sets the two demonstrations side by side.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}p{3.6cm}p{4.9cm}p{5.2cm}@{}}
+\toprule
+& Companion (galaxy frame) & This demonstration (observer frame) \\
+\midrule
+what moves & the observer's ship & the galaxy \\
+how the picture is found & aberration of each star's direction & each star's position when its light set out \\
+contraction and delay & hidden inside aberration & explicit, and separately switchable \\
+central variable & where the ship is & the observer's clock \\
+second view & none & the apparent positions in three dimensions \\
+best for & flights, acceleration, wide skies & why things look as they do \\
+\bottomrule
+\end{tabular}
+\caption{The two demonstrations. They produce identical camera images for the same physical situation.}
+\label{tab:compare}
+\end{table}
+
+The camera images agree exactly. Section~3.4 of the companion schmear proves it, and its cross-check found the two methods equal for all $10^6$ stars to $10^{-12}$ or better. The two web pages were also compared directly, at the same pointing, field and exposure, in five situations from this demonstration: their pictures agree to a pixel correlation of 1.0000 (Section~3.8 of the companion schmear). Since 1 December 2026 the companion also shares this demonstration's layout and image conventions, and readouts that give the same quantity carry the same name in both. The value of the second demonstration is therefore not a different answer but a different explanation, and some phenomena that are awkward to show in the galaxy's frame become natural here: apparent motion faster than light, the compression of the approach into a short time, and the separate roles of contraction and delay.
+
+%======================================================================
+\section{The observer's frame}
+\label{sec:frame}
+
+\subsection{The scene}
+
+The observer, a camera, sits at rest at the origin, and the units have $c=1$. The galaxy's centre moves in a straight line at speed $v$, passing the observer at closest distance $b$ (Fig.~\ref{fig:geometry}):
+\begin{equation}
+\vecr_c(t)=b\,\zhat+v\,t\,\xhat .
+\label{eq:path}
+\end{equation}
+The observer's clock reads $t=0$ when the centre is at closest approach. As in the star demonstration, the speed is set through the rapidity $\eta$, with $v=\tanh\eta$ and $\gamma=\cosh\eta$. The demonstration works in light-years and years, so that $c=1$\,ly/yr and a look-back time in years equals a distance in light-years; this draft's worked examples are still given in kiloparsecs (1\,kpc $=3262$\,ly).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.05]
+  \coordinate (O) at (0,0);
+  \draw[dashed, gray] (-6.2,3) -- (3.4,3) node[right, black] {path};
+  \draw[<->, gray] (0.25,0.05) -- (0.25,2.95) node[midway, right] {$b$};
+  \coordinate (E) at (-4.2,3);
+  \coordinate (C) at (1.6,3);
+  \draw[->, thick, accent] (E) -- ($(E)!0.93!(O)$) node[pos=0.55, left=2pt] {light};
+  \shade[ball color=orange!50!yellow] (E) circle (0.2);
+  \node[above=5pt] at (E) {seen here (emission, $t_e$)};
+  \fill[gray!55] (C) circle (0.2);
+  \node[above=5pt] at (C) {now ($t$)};
+  \draw[->, very thick, restblue] ($(C)+(0.3,0)$) -- ($(C)+(1.5,0)$) node[above] {$\vecv$};
+  \coordinate (Vt) at ($(E)+(1.5,0)$);
+  \pic[draw, thick, "$\theta$", angle eccentricity=1.45, angle radius=0.75cm] {angle = O--E--Vt};
+  \draw[thick, fill=white] (-0.25,-0.3) rectangle (0.25,0.1);
+  \node[below=7pt] at (O) {observer, at rest};
+\end{tikzpicture}
+\caption{The scene in the observer's frame. The light reaching the observer at time $t$ left the galaxy's centre at the earlier time $t_e$, when the centre was farther back along its path. The camera sees the centre in that direction, at angle $\theta$ from the direction of motion, measured as in the star demonstration.}
+\label{fig:geometry}
+\end{figure}
+
+\subsection{The galaxy in the observer's frame}
+
+The galaxy is built in its own rest frame, where a star has offset $\boldsymbol\rho$ from the centre. In the observer's frame the galaxy is contracted along its motion, and at time $t$ the star is at
+\begin{equation}
+\vecp(t)=\vecr_c(t)+\boldsymbol\rho-\Bigl(1-\frac1\gamma\Bigr)(\boldsymbol\rho\cdot\xhat)\,\xhat ,
+\label{eq:contract}
+\end{equation}
+which is the manuscript's Eq.~(1). This is a statement about positions measured at one instant of the observer's time, which is exactly what a set of rulers at rest beside the path would record.
+
+\subsection{When the light set out}
+
+The light that reaches the observer at time $t$ left the star at an earlier time $t_e=t-\Delta$, when the star was at $\vecp-\vecv\Delta$. Light covers that distance in the time $\Delta$, so
+\begin{equation}
+|\vecp-\vecv\Delta|=\Delta .
+\label{eq:cone}
+\end{equation}
+Squaring gives a quadratic in $\Delta$. Its left side minus its right side, as a function of $\Delta$, is positive at $\Delta=0$ (unless the star is at the observer) and grows more slowly than $\Delta$ for large $\Delta$, because $v<1$. There is therefore always exactly one positive root, so every star has exactly one emission time: no ambiguity ever arises, as the prototype's root filter assumes. Written in terms of the position at $t=0$, the root is the manuscript's Eq.~(16). For computing, the equivalent form
+\begin{equation}
+\Delta=\frac{p^2}{\vecv\cdot\vecp+\sqrt{(\vecv\cdot\vecp)^2+p^2/\gamma^2}}
+\label{eq:delta}
+\end{equation}
+is better: when $\vecv\cdot\vecp>0$ it involves no subtraction of nearly equal numbers, and when $\vecv\cdot\vecp<0$ the rationalised form $\Delta=\bigl[\sqrt{(\vecv\cdot\vecp)^2+p^2/\gamma^2}-\vecv\cdot\vecp\bigr]\gamma^2$ has the same property. The two forms are equal, and the code chooses between them by the sign of $\vecv\cdot\vecp$.
+
+\subsection{What the camera records}
+
+The camera records each star at its \emph{apparent position}, the position at emission:
+\begin{equation}
+\boxed{\ \vecr_e=\vecp-\vecv\,\Delta,\qquad |\vecr_e|=\Delta\ }
+\label{eq:re}
+\end{equation}
+The observer is at rest and light travels in straight lines, so the star is seen in the direction of $\vecr_e$. No aberration enters: aberration is what one needs when changing frames, and here no frame is changed. The distance $|\vecr_e|$, in light-years, equals the look-back time $\Delta$, in years.
+
+Light from the far side of the galaxy set out earlier than light from the near side, by as much as the light-crossing time of the galaxy, about 130\,000 years for a 40\,kpc disc. A single photograph therefore shows different parts of the galaxy at different moments of its flight. The three-dimensional set of apparent positions $\vecr_e$ is the manuscript's ``apparent position'' view. Figure~\ref{fig:plan} shows it from above: on approach the galaxy is stretched along the line of sight by the Doppler factor $D$, and on recession it is squashed by the same factor (the manuscript's Eq.~(13) in three dimensions).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/plan.pdf}
+\caption{Plan view of a galaxy passing at $\eta=2$ with $b=60$\,kpc, its disc in the plane of the path and the observer (triangle). Grey: the stars' true positions at the observer's time $t$, contracted by $1/\gamma=0.27$. Colour: their apparent positions, coloured by azimuth in the disc. The brown line runs to the centre's apparent position. Left to right, the centre is seen at $20^\circ$, $90^\circ$ and $160^\circ$ from the direction of motion.}
+\label{fig:plan}
+\end{figure}
+
+\subsection{The centre's pass in closed form}
+
+For the centre, Eqs.~\eqref{eq:path} and~\eqref{eq:cone} can be solved in terms of the angle $\theta$ at which it is seen, measured between its velocity and the direction from the galaxy toward the observer, as in the star demonstration ($\theta=0$ is head-on approach, $90^\circ$ is abeam, $180^\circ$ is direct recession). The centre is seen at angle $\theta$ when the observer's clock reads
+\begin{equation}
+\boxed{\ t(\theta)=\frac{b}{\sin\theta}\Bigl(1-\frac{\cos\theta}{v}\Bigr)\ },\qquad |\vecr_e|=\frac{b}{\sin\theta}.
+\label{eq:ttheta}
+\end{equation}
+This function increases steadily with $\theta$, so time and apparent angle can be used interchangeably to say \emph{when} in the pass we are. The demonstration's timeline (Section~\ref{sec:when}) exploits this.
+
+Three moments stand out (Table~\ref{tab:moments}). When the centre is \emph{truly} at closest approach, at $t=0$, it is \emph{seen} only $\arccos v=15.4^\circ$ from the direction it is coming from, still approaching, and strongly blueshifted, with $D=\gamma$. It is seen at the star demonstration's zero-shift angle $\theta_0=\arccos\tanh(\eta/2)$, in its rest-frame colours, at $t=0.32\,b$. It is seen abeam only at $t=b$, after the light from closest approach has had time to arrive, and by then it is redshifted to $D=1/\gamma$.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Moment & $t$ & seen at $\theta$ & $|\vecr_e|$ & $D$ & rotation & apparent speed \\
+\midrule
+truly at closest approach & 0 & $15.4^\circ$ & $3.76\,b$ & 3.762 & $74.6^\circ$ & $3.63c$ \\
+rest-frame colours ($\theta_0$) & $0.324\,b$ & $40.4^\circ$ & $1.54\,b$ & 1 & $99.2^\circ$ & $2.35c$ \\
+seen abeam & $b$ & $90^\circ$ & $b$ & 0.266 & $74.6^\circ$ & $0.96c$ \\
+\bottomrule
+\end{tabular}
+\caption{Three moments of a pass at $\eta=2$ ($v=0.964$). Times are in units of $b/c$. The rotation is the Penrose--Terrell angle of Section~\ref{sec:pt}; the apparent speed is Eq.~\eqref{eq:speed}.}
+\label{tab:moments}
+\end{table}
+
+The approach is over almost before it starts. At $\eta=2$, the centre's apparent position sweeps from $10^\circ$ to $90^\circ$ in $1.1\,b/c$ of the observer's time, and from $90^\circ$ to $170^\circ$ in $10.6\,b/c$. Figure~\ref{fig:flyby}(a) shows the whole pass.
+
+\subsection{Faster than light, apparently}
+
+Differentiating Eq.~\eqref{eq:ttheta} gives the speed at which the centre's image crosses the sky, measured as distance at $|\vecr_e|$ per unit of the observer's time:
+\begin{equation}
+v_{\mathrm{app}}=\frac{v\sin\theta}{1-v\cos\theta}.
+\label{eq:speed}
+\end{equation}
+It is largest at $\cos\theta=v$, which is the moment $t=0$, where it equals $\gamma v=\sinh\eta$: $3.63c$ at $\eta=2$. This is the effect seen in the jets of M87~\cite{meyer} and first predicted by Rees~\cite{rees}. Nothing moves faster than light. On approach the light from successive positions has less and less far to travel, so it arrives bunched together, and the image appears to race across the sky. Figure~\ref{fig:rotation}(b) shows Eq.~\eqref{eq:speed} for several rapidities.
+
+%======================================================================
+\section{Four ways to draw a moving object}
+\label{sec:four}
+
+\subsection{Two switches}
+
+The observer-frame calculation has two separate ingredients, contraction (Eq.~\ref{eq:contract}) and light-travel delay (Eq.~\ref{eq:re}). Turning each on or off gives four pictures, and the demonstration offers all four:
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& no light delay & light delay \\
+\midrule
+no contraction & Newtonian snapshot & the R\o mer view \\
+contraction & the ruler view & the camera view \\
+\bottomrule
+\end{tabular}
+\end{center}
+The \emph{ruler view} is what the rulers beside the path record at one instant: the galaxy contracted by $1/\gamma$. It is what a naive reading of relativity predicts a photograph would show. The \emph{R\o mer view}, named after the astronomer who first measured the speed of light from the delays of Jupiter's moons, is what a camera would show in a world with finite light speed but no relativity. The \emph{camera view} is what is really seen. Only the camera view is physical; the other three are constructions, and their value lies in the comparison.
+
+\subsection{Why contraction plus delay is a rotation}
+\label{sec:pt}
+
+For a small, distant object seen abeam, the reason is one line of algebra. Take a point of the object at rest-frame offset $(X,Y,Z)$ from its centre, with $X$ along the motion and $Z$ the depth away from the observer. Contraction moves it to $X/\gamma$. Light from depth $Z$ must set out earlier by $Z$ (with $c=1$), when the object was a distance $vZ$ farther back. The image of the point is therefore at
+\begin{equation}
+X'=\frac{X}{\gamma}-vZ,\qquad Y'=Y .
+\end{equation}
+Since $(1/\gamma)^2+v^2=1$, this is exactly the projection of the object rotated by the angle $\arcsin v$ about the vertical: $74.6^\circ$ at $\eta=2$. That is the Penrose--Terrell effect~\cite{penrose,terrell}. Neither ingredient alone produces a rotation. Without delay the image is merely compressed, $X'=X/\gamma$. Without contraction it is sheared, $X'=X-vZ$, and a sphere appears as an ellipse $\sqrt{1+v^2}=1.39$ times wider than it is tall (Fig.~\ref{fig:four}, top row). Only the two together give a circle, with part of the far hemisphere in view.
+
+At other angles the object is rotated by
+\begin{equation}
+\theta_{\mathrm{rest}}-\theta,\qquad \tan\frac{\theta_{\mathrm{rest}}}{2}=e^{\eta}\tan\frac{\theta}{2},
+\label{eq:rot}
+\end{equation}
+where $\theta_{\mathrm{rest}}$ is the direction from which the object, in its own rest frame, is being viewed. The rotation is largest where $\dd\theta_{\mathrm{rest}}/\dd\theta=1$, which is where $D=1$, at the zero-shift angle $\theta_0$. There the rotation is $180^\circ-2\theta_0$: $99.2^\circ$ at $\eta=2$, so the observer sees mostly the object's back. Figure~\ref{fig:rotation}(a) shows Eq.~\eqref{eq:rot}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/rotation_speed.pdf}
+\caption{(a) The Penrose--Terrell rotation, Eq.~\eqref{eq:rot}, against the angle at which the object is seen. Dots mark the maximum, at the zero-shift angle $\theta_0$; squares mark $\theta=90^\circ$, where the rotation is $\arcsin v$. (b) Apparent speed across the sky, Eq.~\eqref{eq:speed}; dots mark the maximum $\sinh\eta$, at $\cos\theta=v$.}
+\label{fig:rotation}
+\end{figure}
+
+\subsection{What a flat galaxy can and cannot show}
+
+A galaxy is nearly flat, and that changes which of the four pictures look alike (Fig.~\ref{fig:four}). With the disc's axis \emph{along the motion}, the disc has no extent along $X$ to contract, so the R\o mer view and the camera view coincide: the edge-on disc appears turned almost face-on, with apparent width $v$ times its height in both. This is the prototype's ``galaxy\_y'' case, and the rotation it shows so clearly comes from light delay alone. With the disc's axis \emph{toward the observer}, the disc has no depth $Z$ to shear, so the ruler view and the camera view coincide, each with width $1/\gamma$: the rotated face-on disc is foreshortened by exactly the factor of the contraction. Only a solid object, such as a sphere or a bulge, needs both ingredients, and this is the deeper sense in which Lorentz contraction is ``invisible''. The demonstration should therefore offer the sphere next to the galaxy, and its presets should point this out.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/fourways.pdf}
+\caption{The four pictures for an object 1000 times farther away than its size, seen abeam ($\theta=90^\circ$), at $\eta=2$. Top: an opaque sphere with a latitude--longitude grid; its far hemisphere is orange, and the dotted circle is its outline at rest. Middle and bottom: the synthetic galaxy with its disc axis along the motion and toward the observer, coloured by azimuth in the disc so that front and back can be told apart. Light delay is computed with the centre seen abeam in every panel.}
+\label{fig:four}
+\end{figure}
+
+%======================================================================
+\section{Light: the star demonstration, star by star}
+\label{sec:light}
+
+In the observer's frame each star is exactly the star of the star demonstration: a blackbody moving with velocity $\vecv$, seen at its emission position. The star demonstration's formulas apply unchanged, with $\vecp\to\vecr_e$:
+\begin{equation}
+D=\frac{1}{\gamma\,(1+v_r)},\quad v_r=\frac{\vecv\cdot\vecr_e}{|\vecr_e|};\qquad
+F_\lambda=\pi\Bigl(\frac{R}{|\vecr_e|}\Bigr)^2B_\lambda(\lambda;DT).
+\label{eq:flux}
+\end{equation}
+The star schmear treated $R/d$ as the star's observed angular radius and asked the reader to accept it; here that assumption is exactly right. By Section~\ref{sec:pt}, a moving sphere is seen as a circle of radius $R$, at the distance where its light set out. The bolometric flux is $D^4R^2\sigma T^4/|\vecr_e|^2$. In the galaxy's frame the same flux reads $D^2R^2\sigma T^4/r^2$, because the emission distance is $|\vecr_e|=Dr$ in terms of the rest-frame distance $r$; the two schmears agree.
+
+Over a pass, the colour and brightness change as dramatically as the shape (Fig.~\ref{fig:flyby}). At $\eta=2$ the visible light peaks at $t\approx0$, when the galaxy is seen $15^\circ$ ahead with $D\approx\gamma$, at 7.2 times the flux the same galaxy would give at rest at distance $b$. By the time it is seen abeam, $D=1/\gamma$ and its visible flux has fallen to $4\times10^{-4}$ of that value, carried almost entirely by the young stars, as the companion schmear explains.
+
+\paragraph{The cosmic microwave background.} Real galaxies are very nearly at rest relative to the cosmic microwave background: the Local Group moves through it at about $0.2\%$ of $c$. Taking the CMB to be at rest with the galaxy, the observer moves through it at the galaxy's speed, and the occupation-number argument of the star schmear applies to it as to any blackbody: in every direction the observer sees a perfect blackbody at $D\,T_{\mathrm{CMB}}$, with $T_{\mathrm{CMB}}=2.7255$\,K and $D$ the Doppler factor of a source at rest with the galaxy in that direction. It is hottest in the direction the galaxy comes from, where $D=e^{\eta}$: 20\,K at $\eta=2$ and 404\,K at $\eta=5$, peaking at $7\,\mu$m. Directly behind the galaxy's centre it shares the centre's Doppler factor. The readouts give both temperatures. The demonstration does not draw the CMB: up to $\eta=5$ even its hottest part emits essentially nothing in the visible band, although by $\eta\approx7$ it would reach 3000\,K and glow red ahead of the observer.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/flyby.pdf}
+\caption{The synthetic galaxy passing at $\eta=2$, against the observer's time in units of $b/c$; dotted lines mark $t=0$ (truly at closest approach) and $t=b$ (seen abeam). (a) The angle at which the centre is seen, Eq.~\eqref{eq:ttheta}. (b) The Doppler factor at the centre and the apparent speed across the sky. (c) The flux, relative to the galaxy at rest at distance $b$, from all $10^6$ stars in visible light and bolometrically.}
+\label{fig:flyby}
+\end{figure}
+
+%======================================================================
+\section{The objects}
+\label{sec:objects}
+
+\paragraph{The galaxy.} The same synthetic Andromeda as the companion, built by the same code from the same seed: a million points in eight components, each a blackbody with its own temperature and luminosity weight. Its orientation is set in its own rest frame, relative to the motion and the observer (Section~\ref{sec:object}).
+
+\paragraph{Test objects.} The prototype also offers simple objects that make the geometry easy to read, and Section~\ref{sec:four} uses a sphere to show why. They are left out of the first version, which shows the galaxy alone, and can be added later: a sphere with a latitude--longitude grid, the one object that needs both contraction and delay to look right; a cube, whose straight edges bend when it passes close by, as Scott and Viner showed~\cite{scott}; and a single star, which reduces the demonstration to the star demonstration.
+
+%======================================================================
+\section{The controls}
+\label{sec:controls}
+
+\subsection{Principles}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Every setting belongs to one frame.} Speed, path and time are the observer's measurements; shape, orientation and temperature belong to the galaxy in its own rest frame. No control mixes the two.
+\item \textbf{The observer's clock is the central control.} Everything the demonstration teaches happens as time passes: the galaxy appears, races across the sky, turns and fades. Time therefore gets the most prominent control, a timeline beneath the views, rather than a slider among the others.
+\item \textbf{Effects are switches.} Contraction and light delay, the two ingredients of the shape, and the Doppler shift, the ingredient of the light, can each be turned off.
+\item \textbf{One view, two ways of looking.} A single view switches between the telescope, which shows what is seen, and a three-dimensional view of the apparent positions in the observer's space, which shows why, as the prototype does.
+\item \textbf{One family.} The camera model, detector bands, exposure, look and wording are those of the star demonstration and the companion, so that a user who knows one knows them all.
+\item \textbf{Simple first.} The controls a first-time user needs come first. The web version keeps every group open for now; the camera, detector and display groups could start collapsed later.
+\end{enumerate}
+
+\subsection{Layout}
+
+Figure~\ref{fig:wire} shows the reference version and Fig.~\ref{fig:web} the web version. The controls for the motion, the galaxy's orientation, the effects and the view run down the left. The single view fills the centre, and the timeline runs beneath it, across its full width, like the scrubber of a video player, with the jump buttons and the playback pace below. The detector band, the image settings, the readouts and the presets sit on the right. The web version keeps this arrangement in three columns on a wide screen, moves the right-hand column below the other two under 1280 pixels, and stacks everything in one column under 860 pixels, in the order view and timeline, band and image, readouts, presets, controls.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/flyby_ui.jpg}
+\caption{The Python reference version during a fly-by at $\eta=2$, with the centre seen at $25^\circ$: the galaxy appears rotated by $92^\circ$ and crosses the sky at $3.2c$. The timeline has two scales: the angle at which the centre is seen, above, and the observer's time, below. The angle marks crowd together on the approach, which is itself the lesson of Eq.~\eqref{eq:ttheta}. Coloured marks on the timeline show $t=0$ (blue), the rest-frame colours (green) and the moment the centre is seen abeam (red). Drawn here with 100\,000 stars (\texttt{--stars 100000}); the default is 10\,000.}
+\label{fig:wire}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/web_tel.jpg}\\[6pt]
+\includegraphics[width=0.75\linewidth]{figs/web_3d.jpg}
+\caption{The web version. Above: the same moment as Fig.~\ref{fig:wire}, with all $10^6$ stars and auto exposure; the readouts agree with the reference version's to the last digit. Below: the 3D view at the Head-on preset, orbited to azimuth $-25^\circ$ and elevation $20^\circ$, with the true positions shown as a grey ghost. The galaxy's apparent image, stretched along the line of sight by $D=2.82$, reaches back along the path, the true galaxy sits near the observer, the light rays run from the apparent positions to the small Earth, and the arrow marks the velocity.}
+\label{fig:web}
+\end{figure}
+
+\subsection{The control groups}
+
+Table~\ref{tab:controls} lists every control. The two versions have the same controls, with the same ranges and defaults. The subsections after it explain the less obvious ones.
+
+{\small
+\begin{longtable}{@{}p{2.3cm}p{3.5cm}p{3.0cm}p{5.4cm}@{}}
+\caption{Controls of both versions.}\label{tab:controls}\\
+\toprule
+Group & Control & Range (default) & Notes \\
+\midrule
+\endfirsthead
+\toprule
+Group & Control & Range (default) & Notes \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Galaxy\newline orientation & disc axis & along, toward, across, custom; tilt, turn (toward) & three choices, with two sliders for any other orientation (Section~\ref{sec:object}) \\
+\addlinespace
+Motion & rapidity $\eta$ & 0--5 (0) & $v=\tanh\eta$; the readout shows $v$; dragging it holds the angle seen (Section~\ref{sec:when}) \\
+& closest approach $b$ & 1\,kly--30\,Mly, log (326\,kly) & the timeline rescales with it, holding the angle seen \\
+\addlinespace
+When & timeline & see Section~\ref{sec:when} & observer's time below, angle seen above \\
+& play, pace & one pass takes 5--60\,s (20\,s) & play runs at a uniform rate of the observer's clock \\
+& jump to & four moments & start; truly closest; rest-frame colours; seen abeam \\
+\addlinespace
+Effects & Lorentz contraction & on/off (on) & together with light delay, selects one of the four pictures of Section~\ref{sec:four} \\
+& light-travel delay & on/off (on) & both on: the camera view; contraction only: the ruler view; delay only: the R\o mer view; neither: the Newtonian snapshot \\
+& Doppler shift & on/off (on) & off: every star keeps its rest-frame colour, and flux falls as $1/|\vecr_e|^2$ \\
+& colour by & light, identity (light) & identity: a fixed colour for each part of the object, as in the prototype \\
+\addlinespace
+View & view & telescope, 3D (telescope) & one view, switched \\
+& pointing & track, fixed (track) & track: aimed at the centre's apparent position; fixed: aimed at the point of closest approach \\
+& field of view & 0.5--$240^\circ$ (fit) & fisheye, as in the companion; scroll to zoom \\
+& 3D layers & true positions, light rays, path & each on/off; drag to orbit, scroll (or, on a touch screen, pinch) to zoom; the 3D camera stays fixed in the observer's frame \\
+\addlinespace
+Detector band & band & X-ray, UV, visible, near-IR, thermal IR (visible) & the star demonstration's five presets; exposure 1 is the brightest 1\,kpc square of the galaxy at rest, face-on, in the chosen band \\
+\addlinespace
+Image & exposure & $10^{-10}$--$10^{30}$, log (1) & relative to the reference above; the wide range reaches the faint, redshifted galaxy at extreme rapidity \\
+& brightness stretch & linear, or asinh up to $10^3$ (asinh 25) & lifts faint stars without saturating bright ones \\
+& halo & on/off (off) & light scattered around overexposed regions; subtle unless the image is overexposed \\
+& auto exposure & on/off (off) & keeps the galaxy visible through a fly-by; the readouts give the true brightness \\
+\addlinespace
+Try & presets & Table~\ref{tab:presets} & \\
+& Reset & & restores every control to its start-up setting, including the band, colouring, halo and 3D layers, which the presets leave alone \\
+\end{longtable}
+}
+
+\subsection{The timeline}
+\label{sec:when}
+
+The timeline is the heart of the design. Its lower scale is the observer's time $t$, with $t=0$ at closest approach and marks at multiples of $b/c$. Its upper scale is the angle $\theta$ at which the centre is seen, placed with Eq.~\eqref{eq:ttheta}. The two scales describe the same moments, so one playhead serves both. Dragging the playhead scrubs through time; clicking an angle mark to jump to the moment at which the centre is seen there would be a natural addition on the web. Because the angle marks are placed by Eq.~\eqref{eq:ttheta}, the marks from $5^\circ$ to $90^\circ$ crowd into the first third of the timeline, and the user sees the compression of the approach before pressing Play.
+
+Pressing Play advances the observer's clock at a steady pace. The image of the galaxy then rushes in, slows and drifts away, exactly as Fig.~\ref{fig:flyby}(a) predicts. The range runs from $\theta=5^\circ$ to $150^\circ$, which at $\eta=2$ is $t=-0.38\,b$ to $3.8\,b$. The jump buttons go to the start and to the three moments of Table~\ref{tab:moments}.
+
+The prototype uses the apparent position along the path as its control, rather than time. The upper scale of the timeline keeps that idea. When the speed or the closest approach changes, the demonstration holds the angle at which the centre is seen and moves the playhead to match. Dragging $\eta$ therefore repeats the prototype's experiment: the galaxy stays where it appears in the sky while its speed changes. The centre's apparent position, $\vecr_e=(-b\cot\theta,\,0,\,b)$, depends only on $\theta$ and $b$, so it stays exactly fixed, and so does the tracking telescope's aim. This is the astronomer's thought experiment: point the telescope at one place in the sky and imagine the object there moving faster or slower. Only the moment of the pass changes, and with it the direction from which the galaxy is seen in its own frame. With the axis along the motion, for example, the disc is seen exactly edge-on at $t=0$, at any speed, but at a fixed angle that moment comes at only one speed; to keep the disc edge-on while changing $\eta$, press ``Truly closest'' after each change. A galaxy at rest makes no pass: it is drawn at closest approach, seen abeam, and the angle held is reset to $90^\circ$.
+
+\subsection{The object's orientation}
+\label{sec:object}
+
+A disc's orientation is fixed by the direction of its axis, set in the galaxy's own rest frame by two angles: the \emph{tilt}, between the axis and the motion, and the \emph{turn}, of the axis about the motion, with $0^\circ$ toward the observer's side of the path. Three buttons cover the cases that matter most, and correspond to the prototype's shapes:
+\begin{itemize}
+\item \textbf{along the motion} (tilt $0^\circ$; prototype ``galaxy\_y''): edge-on at rest, turned toward face-on by light delay;
+\item \textbf{toward the observer} (tilt $90^\circ$, turn $0^\circ$; ``galaxy\_x''): face-on at closest approach, foreshortened as if contracted;
+\item \textbf{across} (tilt $90^\circ$, turn $90^\circ$; ``galaxy\_z''): the disc contains both the path and the line of sight, so it stays edge-on and only its length along the path changes.
+\end{itemize}
+
+\subsection{Effects, colour and the two views}
+
+Two switches, \emph{Lorentz contraction} and \emph{light-travel delay}, select among the four pictures of Section~\ref{sec:four}, exactly as in the table there: both on gives the camera view (the default), contraction alone the ruler view, delay alone the R\o mer view, and neither the Newtonian snapshot. Switches were chosen over a list of the four views, and over the $2\times2$ grid of buttons this draft once proposed for the web, because each switch names a physical effect, so it is always clear what is being turned off. When the picture is not the camera view, a note under the view names it. All four are drawn at the same observer time, so without light delay the galaxy is drawn where it truly is at that moment, and the note says so. A third switch, for the Doppler shift, concerns light, not shape.
+
+Identity colouring, borrowed from the prototype, gives each part of the galaxy a fixed colour, by azimuth in the disc, so that the user can tell which side is being seen. It matters most for the rotation: the colours on a disc seen from behind run the opposite way round.
+
+The three-dimensional view shows the apparent positions $\vecr_e$ as a cloud of points in the observer's space, with the observer marked by a small Earth and the path drawn. Optional layers add the true positions at time $t$ as a faint ghost, which makes the stretching and lag of Fig.~\ref{fig:plan} plain, and a handful of light rays from apparent positions to the observer. Its camera is fixed in the observer's frame, aimed midway between the observer and the point of closest approach, so the observer stays put while the galaxy's image flies through the scene; early in a fast pass the image is still off-screen, and zooming out brings it in. The view opens as a plan view of the plane containing the path and the observer, as in Fig.~\ref{fig:plan}, and has its own orbit (drag) and zoom (scroll).
+
+\subsection{Readouts}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lp{10.2cm}@{}}
+\toprule
+Group & Readouts \\
+\midrule
+motion & speed $v$; $\gamma$; contraction factor $1/\gamma$ \\
+when & observer's time $t$; centre seen at $\theta$; centre truly at (angle now); look-back time $\Delta$ \\
+where & closest approach $b$; distance where the light set out, $|\vecr_e|$; distance now \\
+light & Doppler factor $D$ at the centre; a Sun-like star there appears at $DT$; the CMB in its hottest direction, $e^{\eta}\,T_{\mathrm{CMB}}$, and directly behind the centre, $D\,T_{\mathrm{CMB}}$ (Section~\ref{sec:light}); bolometric surface brightness $\times D^4$ \\
+shape & Penrose--Terrell rotation, Eq.~\eqref{eq:rot}; apparent speed across the sky, Eq.~\eqref{eq:speed}; depth stretch $D$ in the 3D view \\
+\bottomrule
+\end{tabular}
+\caption{Readouts, all for the galaxy's centre and always for the camera view.}
+\label{tab:readouts}
+\end{table}
+
+\subsection{Presets}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lp{9.6cm}@{}}
+\toprule
+Preset & What it sets up \\
+\midrule
+At rest & $\eta=0$, galaxy face-on at 326\,kly (100\,kpc) \\
+Fly-by & $\eta=2$, axis toward the observer, auto exposure, playing from $\theta=5^\circ$ \\
+Penrose--Terrell & axis along the motion, seen abeam, Doppler shift off, ready for the user to drag $\eta$ (the prototype's ``galaxy\_y'') \\
+Faster than light & $t=0$: seen at $15.4^\circ$, crossing the sky at $3.63c$; exposure $10^{-2}$ \\
+Most rotation & axis along the motion, seen at $\theta_0=40.4^\circ$: rotated $99.2^\circ$, in rest-frame colours \\
+Head-on & $b=3.26$\,kly (1\,kpc), seen at $20^\circ$, in the 3D view: the galaxy stretched by $D$ \\
+Crescent & $\eta=5$, axis toward the observer, $b=50$\,kly (15\,kpc), seen abeam, exposure $10^{24}$, field fitted: the nearly edge-on disc bent into an arc by light delay \\
+\bottomrule
+\end{tabular}
+\caption{Presets of both versions.}
+\label{tab:presets}
+\end{table}
+
+%======================================================================
+\section{Computing a frame}
+\label{sec:algorithm}
+
+For each star, every frame, the graphics processor:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item contracts the rest-frame offset along the motion if contraction is on, Eq.~\eqref{eq:contract}, and adds the centre's position at time $t$;
+\item if light delay is on, finds $\Delta$ from Eq.~\eqref{eq:delta} and the apparent position $\vecr_e=\vecp-\vecv\Delta$; otherwise uses $\vecp$;
+\item finds $D$ and the three channel fluxes from Eq.~\eqref{eq:flux}, through the same lookup table as the companion, unless the Doppler shift is off;
+\item projects $\vecr_e$ into the camera view and, separately, into the three-dimensional view.
+\end{enumerate}
+The cost per star is one square root more than the companion's, so a million stars remain practical on a graphics processor. The camera's tracking direction comes from the centre's closed-form position, Eq.~\eqref{eq:ttheta}.
+
+\paragraph{The Python reference.} It does the same work with NumPy, in double precision. It builds all $10^6$ stars, point for point as the browser does, and draws a random 10\,000 of them by default, which keeps the picture faithful and the interaction responsive, with their light scaled to keep the galaxy's total. The option \texttt{--stars} sets the number, and \texttt{--stars 1000000} draws them all.
+
+\paragraph{The web version.} A vertex shader carries out steps 1--4 for all $10^6$ stars in every frame (600\,000 on a phone), in single precision, and each star is drawn as a Gaussian spot added into a floating-point image, as in the companion. Lengths are in kiloparsecs; the CPU supplies $vt$, $b$ and the camera. Every formula is written so that the processor never subtracts nearly equal numbers. The light-delay root, Eq.~\eqref{eq:delta}, uses $1-v^2=1/\cosh^2\eta$ from the CPU and the form that suits the sign of $\vecv\cdot\vecp$; the Doppler factor is computed as $D=1/\{\gamma[(1-v)+v(1+\cos)]\}$, with $1-v=2/(e^{2\eta}+1)$ and $1+\cos$ formed as $(r+r_x)/r$, or as $(r_y^2+r_z^2)/[r(r-r_x)]$ when $r_x<0$. A bright star is drawn on a larger sprite, up to 63 pixels, so that an overexposed star blooms as in the reference version. Auto exposure and Fit are computed on the CPU, in double precision, from a fixed sample of one star in fifty.
+
+The 3D view uses a second vertex shader with the same physics and a perspective camera of half-width $32^\circ$. As in the reference version, each star is drawn in its own colour, scaled to its brightest channel, times a weight $0.25+0.75\,\ell/(\ell+\tilde\ell)$, where $\ell$ is its luminosity relative to the brightest star and $\tilde\ell$ the median; the image is then divided by the 99.7th percentile of the brightest channel over lit pixels, read back from the graphics processor, and shown with an asinh stretch of 8. The path, velocity arrow, light rays and Earth are drawn over the image on a separate canvas.
+
+\paragraph{Checks.} The web version was compared with the reference at 840 by 560 pixels, both drawing all $10^6$ stars. In the telescope view, in five situations (at rest; the fly-by seen at $25^\circ$; Penrose--Terrell; $t=0$; the crescent), the pixel correlation is 0.957--0.995 and the mean level agrees to 0.3\%; the differences come from drawing stars as sprites rather than splatting and blurring them. Every readout is identical, the exposure reference agrees to $10^{-8}$, auto exposure to 0.03 decades, and the ruler, R\o mer, Newtonian, Doppler-off, identity-colour and fixed-pointing pictures correlate at 0.96--0.98. In the 3D view, in seven situations including the true-position ghost, identity colours and the crescent, the correlation is 0.997--0.999, except 0.92 for the sparse image early in a fly-by (0.99 after a slight blur), the mean level agrees to 3\% and the mean colour of lit pixels to 0.005.
+
+\begin{note}{Where the views are not physical.}
+With light delay off, the image is a construction, not a photograph, and the Doppler factor and flux are computed from the star's position at time $t$ in place of $\vecr_e$. The readouts say so.
+\end{note}
+
+%======================================================================
+\section{Things to try}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Watch a fly-by.} Press ``Fly-by'' and Play. The galaxy appears, crosses most of the sky in a fraction of the time it then takes to drift away, and fades from blue-white to dim orange.
+\item \textbf{A flat galaxy fools you.} Press ``Penrose--Terrell'' and compare the R\o mer and camera views: they look the same, because the rotation of a disc whose axis lies along the motion comes from light delay alone. Then press ``Truly closest'' in the ruler view to see the edge-on, contracted disc that the rulers record.
+\item \textbf{Contraction made visible.} Choose the axis toward the observer. Compare the camera view at ``Seen abeam'' with the ruler view at ``Truly closest'', the moment the rulers see the galaxy abeam. The two agree: the face-on disc, turned by $74.6^\circ$ in the camera view, is foreshortened by exactly $1/\gamma$, just as the contracted disc is.
+\item \textbf{Penrose--Terrell.} Press ``Penrose--Terrell'' and drag $\eta$ from 0 to 3: the edge-on disc turns almost face-on, by $\arcsin v$.
+\item \textbf{Most rotation.} Jump to ``rest-frame colours''. The rotation is larger than when abeam, and the colours are exactly those of the galaxy at rest.
+\item \textbf{Faster than light.} Jump to $t=0$ and read the apparent speed. Then turn on the true positions in the 3D view: the galaxy is already abeam, while the camera still sees it approaching.
+\item \textbf{Head-on.} Press ``Head-on'' and orbit the 3D view: on approach the apparent galaxy is stretched along the line of sight by $D$, and the light rays fan out from it to the observer.
+\item \textbf{A crescent.} Press ``Crescent''. Seen abeam at $\eta=5$, the disc has turned almost edge-on, and with $D=1/\gamma=0.013$ only its hottest stars still shine in visible light, so it appears as a thin red line; but the line is bent into an arc whose ends trail behind its middle. The bend comes from light delay. Light from a point a distance $y$ from the middle of the disc has farther to travel, by $\sqrt{b^2+y^2}-b$, so it set out earlier, when the galaxy was further back along its path, and the point is seen lagging behind by about $v\bigl(\sqrt{b^2+y^2}-b\bigr)$. In the ruler view (contraction only) the bend disappears; in the R\o mer view (light delay only) the ends still trail, although the disc no longer turns edge-on. Because the lag is proportional to $v$, which cannot exceed 1, the bend hardly changes above $\eta\approx1$; at lower speeds it is present too, hidden in the broad image of the disc. What makes it pronounced is a close pass: relative to the galaxy's length, the bend grows roughly as the galaxy's size divided by $b$. It is the bending of straight edges that Scott and Viner described for large objects passing close by~\cite{scott}. The horns are also brighter than the middle. Seen earlier, they are seen nearer the direction of approach, about $79^\circ$ from it against $90^\circ$ for the middle, so their Doppler factor is about 24\% larger, and so deep in the Wien tail that is worth many powers of ten in brightness.
+\end{enumerate}
+
+%======================================================================
+\section{Exercises}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Show that Eq.~\eqref{eq:cone} has exactly one positive root when $v<1$, and that it agrees with the manuscript's Eq.~(16).
+\item Derive Eq.~\eqref{eq:ttheta}, and show that the centre is seen abeam at $t=b$.
+\item Show that $X'=X/\gamma-vZ$ is a rotation by $\arcsin v$ followed by projection, and that $X'=X-vZ$ turns a sphere into an ellipse of axis ratio $\sqrt{1+v^2}$.
+\item Show that the rotation $\theta_{\mathrm{rest}}-\theta$ is largest at $\theta_0$, and equals $180^\circ-2\theta_0$ there.
+\item Show that the apparent speed, Eq.~\eqref{eq:speed}, is largest at $\cos\theta=v$, that its value there is $\sinh\eta$, and that this happens at $t=0$ with $D=\gamma$.
+\item A galaxy passes at $\eta=2$ and $b=100$\,kpc. How long, in years, does the observer see it take to move from $10^\circ$ to $90^\circ$, and from $90^\circ$ to $170^\circ$?
+\end{enumerate}
+
+\paragraph{Answers.}
+(1)~The function $|\vecp-\vecv\Delta|-\Delta$ is positive at $\Delta=0$ and decreases without bound, at least at the rate $1-v$; it crosses zero once.
+(2)~With $\vecr_e=b\zhat+vt_e\xhat$ and $\cos\theta=-vt_e/|\vecr_e|$, one finds $|\vecr_e|=b/\sin\theta$ and $vt_e=-b\cot\theta$; then $t=t_e+|\vecr_e|$.
+(3)~$(1/\gamma)^2+v^2=1$, so $(1/\gamma,-v)$ is the first row of a rotation matrix; without contraction the row $(1,-v)$ has length $\sqrt{1+v^2}$.
+(4)~Aberration gives $\sin\theta_{\mathrm{rest}}=D\sin\theta$, so $\dd\theta_{\mathrm{rest}}/\dd\theta=D$ and the stationary point is at $D=1$; there $\theta_{\mathrm{rest}}=180^\circ-\theta_0$.
+(5)~Differentiate; at $\cos\theta=v$, $\sin\theta=1/\gamma$, and $t=0$ by Eq.~\eqref{eq:ttheta}.
+(6)~$1.12\,b/c=367\,000$ years and $10.6\,b/c=3.47$ million years.
+
+%======================================================================
+\section{Decisions}
+\label{sec:decisions}
+
+Decided on 6 November 2026:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Name:} Relativistic Galaxy Fly-By.
+\item \textbf{A separate page,} not a mode of the companion.
+\item \textbf{The timeline is uniform in the observer's time,} with the angle seen as its second scale.
+\item \textbf{Units: light-years and years,} with $c=1$\,ly/yr.
+\item \textbf{No control for the speed of light.}
+\item \textbf{A single view,} switched between the telescope and 3D.
+\item \textbf{The first version shows the galaxy alone,} and the reference version is written in Python.
+\end{enumerate}
+
+Decided on 30 November 2026, after using the reference version:
+\begin{enumerate}[label=\textbf{\arabic*.},resume]
+\item \textbf{Effects are three switches,} for contraction, light delay and the Doppler shift, rather than a list of the four views (Section~\ref{sec:controls}).
+\item \textbf{The demonstration starts at rest,} with $\eta=0$. ``At rest'' stays a preset, and a separate Reset button restores every control.
+\item \textbf{10\,000 stars by default} in the Python version.
+\item \textbf{The halo is off by default.}
+\item \textbf{The 3D camera is fixed in the observer's frame,} and the observer is drawn as a small Earth.
+\item \textbf{A Crescent preset,} with the exposure range widened to $10^{-10}$--$10^{30}$. The maximum rapidity stays at 5: higher speeds add no new geometry.
+\item \textbf{Readouts of the CMB temperature,} in its hottest direction and behind the galaxy's centre (Section~\ref{sec:light}).
+\end{enumerate}
+
+Decided on 1 December 2026:
+\begin{enumerate}[label=\textbf{\arabic*.},resume]
+\item \textbf{Two demonstrations, two schmears.} This one explains why, one effect at a time, on the observer's clock; the companion explores, along any flight path and through the galaxy. They stay separate pages with separate write-ups.
+\item \textbf{A web version of this demonstration,} to draw all $10^6$ stars on the graphics processor: the telescope view first, then the 3D view, both now built (Section~\ref{sec:algorithm}).
+\item \textbf{The companion's interface made consistent with this one:} the same layout, exposure reference, automatic exposure, stretch, halo default and drawing of bright stars, and the same names for the same readouts.
+\end{enumerate}
+
+Still to settle: whether to add the test objects and a timeline-range control; and converting this schmear's worked examples to light-years.
+
+%======================================================================
+\section*{Appendix: equations and code}
+
+\noindent\begin{minipage}{\linewidth}
+The reference demonstration, \texttt{relativistic\_galaxy\_flyby.py}, uses the same functions under the same or similar names (\texttt{light\_delay}, \texttt{scene\_positions}, \texttt{doppler}, \texttt{t\_of\_theta}, \texttt{rotation\_angle}, \texttt{apparent\_speed}), and \texttt{galaxy\_model.py} builds the galaxy point for point as the browser does. The web version, \texttt{relativistic\_galaxy\_flyby.html}, has \texttt{lightDelay}, \texttt{scenePos}, \texttt{doppler}, \texttt{tOfTheta}, \texttt{rotationAngle} and \texttt{apparentSpeed} on the CPU, the same physics in its two vertex shaders, and \texttt{cam3d} and \texttt{render3d} for the 3D view. The comparisons of Section~\ref{sec:algorithm} were made with \texttt{xcheck\_web.py}, \texttt{xcheck\_web\_ui.py} and \texttt{xcheck\_3d.py}.
+\vspace{4pt}
+\begin{center}\footnotesize
+\begin{tabular}{@{}p{3.1cm}p{1.5cm}p{4.4cm}p{4.6cm}@{}}
+\toprule
+Quantity & Equation & Python (\texttt{relgal\_obs.py}) & Prototype (Wolfram) \\
+\midrule
+contraction & \eqref{eq:contract} & \texttt{contract} & \texttt{lorentzContract} \\
+emission time & \eqref{eq:delta} & \texttt{light\_delay} & \texttt{emissionTimes},\newline\texttt{filterEmitTimes} \\
+apparent positions & \eqref{eq:re} & \texttt{positions} & main loop \\
+Doppler factor & \eqref{eq:flux} & \texttt{doppler} & --- \\
+centre's pass & \eqref{eq:ttheta} & \texttt{t\_of\_theta}, \texttt{theta\_of\_t} & control ``y coordinate'' \\
+rotation, apparent speed & \eqref{eq:rot}, \eqref{eq:speed} & \texttt{rotation\_angle},\newline\texttt{apparent\_speed} & --- \\
+telescope & Section~\ref{sec:algorithm} & --- & \texttt{rotatePositions},\newline\texttt{pinholeProjection} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\begin{thebibliography}{99}
+\bibitem{cramer} P.~G. Cramer, ``A new method for calculating the apparent shape of relativistically moving objects,'' manuscript (14 November 2024).
+\bibitem{prototype} P.~G. Cramer, \texttt{RelativisticObjectsAJP.wl}, Wolfram Language demonstration of the emission-time method.
+\bibitem{companion} \emph{The Relativistic Galaxy}, schmear to accompany the galaxy-frame demonstration, Relativistic Andromeda, draft (November 2026, revised 1 December 2026).
+\bibitem{penrose} R.~Penrose, ``The apparent shape of a relativistically moving sphere,'' \emph{Proc.\ Cambridge Philos.\ Soc.} \textbf{55}, 137--139 (1959).
+\bibitem{terrell} J.~Terrell, ``Invisibility of the Lorentz contraction,'' \emph{Phys.\ Rev.} \textbf{116}, 1041--1045 (1959).
+\bibitem{scott} G.~D. Scott and M.~R. Viner, ``The geometrical appearance of large objects moving at relativistic speeds,'' \emph{Am.\ J. Phys.} \textbf{33}, 534--536 (1965).
+\bibitem{rees} M.~J. Rees, ``Appearance of relativistically expanding radio sources,'' \emph{Nature} \textbf{211}, 468--470 (1966).
+\bibitem{meyer} E.~T. Meyer \emph{et al.}, ``Optical proper motion measurements of the M87 jet: new results from the Hubble Space Telescope,'' \emph{Astrophys.\ J. Lett.} \textbf{774}, L21 (2013); arXiv:1308.4633.
+\end{thebibliography}
+
+\end{document}

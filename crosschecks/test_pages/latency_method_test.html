@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relativistic Galaxy Fly-By</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: the same observatory console as the star demonstration and Relativistic Andromeda.
+   IDEA: a telescope's control desk: settings on the left, the eyepiece and its clock in the middle, instruments on the right.
+   PICTURE: the telescope view itself, with the observer's timeline beneath it.
+   COLOUR and TYPE: the family's palette (solar amber accent, night-sky viewport); Spectral, Public Sans, IBM Plex Mono.
+   LAYOUT: controls | view and timeline | band, image, readouts, presets; two columns, then one (view first) on narrow screens. */
+:root {
+  --bg: #f2f3f6; --panel: #ffffff; --fg: #171c27; --muted: #586174; --line: #d8dce5;
+  --accent: #b0560c; --sky: #02030a; --tag: #9aa3b5;
+  --m0: #3466c2; --m1: #3f9a43; --m2: #d0453a;
+  --font-display: "Spectral", Georgia, "Times New Roman", serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0e14; --panel: #131823; --fg: #e3e6ee; --muted: #8e97a9; --line: #262d3b;
+    --accent: #f1a24c; --sky: #000000; --m0: #6f97e8; --m1: #6cc46f; --m2: #ec7a6f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0e14; --panel: #131823; --fg: #e3e6ee; --muted: #8e97a9; --line: #262d3b;
+  --accent: #f1a24c; --sky: #000000; --m0: #6f97e8; --m1: #6cc46f; --m2: #ec7a6f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px; overflow-x: clip;
+}
+.wrap { max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--muted); max-width: 80ch; }
+
+.app { display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.controls, .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.controls.panel { gap: 18px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+legend { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; }
+.ctl label { font-size: 0.86rem; }
+.ctl output { font-family: var(--font-data); font-size: 0.8rem; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ctl input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; accent-color: var(--accent); }
+.hint { font-size: 0.76rem; color: var(--muted); margin-top: -4px; }
+.checks { display: flex; flex-direction: column; gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-size: 0.86rem; cursor: pointer; }
+.checks input { accent-color: var(--accent); margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+button {
+  font: inherit; font-size: 0.82rem; color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.play { min-width: 5.5em; font-weight: 500; }
+button.reset { font-weight: 600; border-color: var(--muted); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font-size: 0.8rem; padding: 4px 9px; }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.presets button { font-size: 0.8rem; padding: 6px 6px; }
+
+.main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.viewport { position: relative; width: 100%; aspect-ratio: 3 / 2; background: var(--sky); border-radius: 10px; overflow: hidden; }
+.viewport canvas { width: 100%; height: 100%; display: block; }
+.viewport canvas#ov { position: absolute; inset: 0; touch-action: none; }
+.viewport.v3d canvas#ov { cursor: grab; } .viewport.v3d.dragging canvas#ov { cursor: grabbing; }
+.viewport .tag { position: absolute; left: 12px; top: 10px; right: 12px; pointer-events: none; font-family: var(--font-data); font-size: 0.72rem; color: var(--tag); letter-spacing: 0.04em; }
+.viewport .tag.bottom { top: auto; bottom: 10px; text-align: right; }
+.viewport .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-family: var(--font-data); font-size: 0.82rem; color: var(--tag); }
+.viewport .msg[hidden] { display: none; }
+
+.timeline { position: relative; height: 66px; }
+.timeline canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.timeline input { position: absolute; left: 0; right: 0; top: 22px; width: 100%; margin: 0; height: 22px; background: transparent; accent-color: var(--accent); }
+.jump { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.jump .pace { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 0.82rem; color: var(--muted); }
+.jump .pace input { width: 120px; accent-color: var(--accent); }
+.jump .pace output { font-family: var(--font-data); font-size: 0.8rem; color: var(--fg); min-width: 3.2em; }
+.caption { font-size: 0.78rem; color: var(--muted); max-width: 110ch; }
+.caption b { font-weight: 500; }
+.k0 { color: var(--m0); } .k1 { color: var(--m1); } .k2 { color: var(--m2); }
+.note { font-size: 0.82rem; color: var(--accent); min-height: 1.2em; }
+
+dl.info { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+dl.info dt { font-size: 0.84rem; color: var(--muted); }
+dl.info dd { margin: 0; font-family: var(--font-data); font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+dl.info dd.key { color: var(--accent); font-weight: 500; }
+sup { font-size: 0.72em; line-height: 0; }
+
+.notes { color: var(--muted); font-size: 0.86rem; max-width: 88ch; }
+.notes h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; color: var(--fg); margin: 6px 0 6px; }
+.notes p { margin: 0 0 8px; }
+.notes code { font-family: var(--font-data); font-size: 0.84rem; color: var(--fg); }
+
+@media (max-width: 1280px) {
+  .app { grid-template-columns: 280px minmax(0, 1fr); }
+  .side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .main { order: -2; } .side { order: -1; }
+  header h1 { font-size: 1.5rem; }
+  .jump .pace { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Relativistic Galaxy Fly-By</h1>
+    <p>A synthetic Andromeda galaxy of about a million point sources flies past an observer at relativistic speed. Everything is computed in the observer's own rest frame: the galaxy is Lorentz contracted, and the camera sees each star where it was when its light set out, with the colour and brightness of the star demonstration. Switch contraction, light delay and the Doppler shift on and off to see what each contributes.</p>
+  </header>
+
+  <div class="app">
+    <section class="panel controls" aria-label="Controls">
+      <fieldset>
+        <legend>Motion</legend>
+        <div class="ctl"><label for="eta">rapidity η</label><output id="oEta" for="eta"></output>
+          <input id="eta" type="range" min="0" max="5" step="any"></div>
+        <div class="ctl"><label for="logb">closest approach b</label><output id="oB" for="logb"></output>
+          <input id="logb" type="range" min="3" max="7.4771" step="any"></div>
+        <div class="hint">Dragging η keeps the galaxy where it appears in the sky.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Object</legend>
+        <div class="seg" role="group" aria-label="Object">
+          <button type="button" data-object="galaxy">galaxy</button>
+          <button type="button" data-object="ball">gridded ball</button>
+        </div>
+        <div class="hint" id="ballHint" hidden>An opaque ball 40 kpc across, with a latitude–longitude grid every 15°, its poles perpendicular to the plane of the pass. In identity colours, the hemisphere that faces away from us at rest is orange.</div>
+        <div id="orient">
+        <div class="hint">Galaxy orientation:</div>
+        <div class="seg" role="group" aria-label="Disc axis">
+          <button type="button" data-axis="along the motion">along the motion</button>
+          <button type="button" data-axis="toward the observer">toward the observer</button>
+          <button type="button" data-axis="across">across</button>
+        </div>
+        <div class="ctl"><label for="tilt">disc axis tilt from the motion</label><output id="oTilt" for="tilt"></output>
+          <input id="tilt" type="range" min="0" max="180" step="any"></div>
+        <div class="ctl"><label for="turn">disc axis turn about the motion</label><output id="oTurn" for="turn"></output>
+          <input id="turn" type="range" min="-180" max="180" step="any"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Effects</legend>
+        <div class="checks">
+          <label><input id="fxC" type="checkbox" checked> Lorentz contraction</label>
+          <label><input id="fxD" type="checkbox" checked> light-travel delay (latency)</label>
+          <label><input id="fxS" type="checkbox" checked> Doppler shift (colour and brightness)</label>
+        </div>
+        <div class="seg" role="group" aria-label="Colour by">
+          <button type="button" data-colour="light">colour by light</button>
+          <button type="button" data-colour="identity" id="identBtn">identity (azimuth in the disc)</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>View</legend>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-view="telescope">telescope</button>
+          <button type="button" data-view="3d">3D (apparent positions)</button>
+        </div>
+        <div class="seg" role="group" aria-label="Pointing">
+          <button type="button" data-point="track">track the galaxy</button>
+          <button type="button" data-point="fixed">fixed (closest approach)</button>
+          <button type="button" data-point="ahead">ahead</button>
+          <button type="button" data-point="behind">behind</button>
+        </div>
+        <div class="hint">Ahead and behind: along our motion relative to the galaxy, toward where it comes from and where it goes.</div>
+        <div class="ctl"><label for="logfov">telescope field of view</label><output id="oFov" for="logfov"></output>
+          <input id="logfov" type="range" min="-0.30103" max="2.38021" step="any"></div>
+        <div class="row"><button type="button" id="fit">Fit</button></div>
+        <div class="checks">
+          <label><input id="l3True" type="checkbox"> 3D: true positions now</label>
+          <label><input id="l3Rays" type="checkbox" checked> 3D: light rays</label>
+          <label><input id="l3Path" type="checkbox" checked> 3D: path</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <div class="main">
+      <section class="viewport" id="viewport" aria-label="Telescope view">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <canvas id="ov" tabindex="0" aria-label="Simulated image of the galaxy. In the telescope view, scroll to change the field of view; in the 3D view, drag to orbit and scroll to zoom."></canvas>
+        <div class="tag" id="tag"></div>
+        <div class="tag bottom" id="tag2"></div>
+        <div class="msg" id="msg">Building the galaxy…</div>
+      </section>
+      <div class="note" id="note"></div>
+      <div class="timeline">
+        <canvas id="tl" aria-hidden="true"></canvas>
+        <input id="t" type="range" min="-1" max="1" step="any" aria-label="Observer's time">
+      </div>
+      <div class="jump">
+        <button type="button" class="play" id="play" aria-pressed="false">Play</button>
+        <button type="button" id="jStart">Start</button>
+        <button type="button" id="jClosest">Truly closest (t = 0)</button>
+        <button type="button" id="jColours">Rest-frame colours (θ<sub>0</sub>)</button>
+        <button type="button" id="jAbeam">Seen abeam (90°)</button>
+        <span class="pace"><label for="pass">one pass takes</label><input id="pass" type="range" min="5" max="300" step="any"><output id="oPass" for="pass"></output></span>
+      </div>
+      <div class="caption">Timeline: upper scale, the angle at which the centre is seen; lower scale, the observer's time (t = 0 at closest approach). Marks: <b class="k0">blue</b>, truly at closest approach; <b class="k1">green</b>, rest-frame colours (θ<sub>0</sub>); <b class="k2">red</b>, seen abeam.</div>
+    </div>
+
+    <div class="side">
+      <section class="panel">
+        <fieldset>
+          <legend>Detector band</legend>
+          <div class="seg" id="bands" role="group" aria-label="Detector band">
+            <button type="button" data-band="X-ray">X-ray</button>
+            <button type="button" data-band="UV">UV</button>
+            <button type="button" data-band="Visible">Visible</button>
+            <button type="button" data-band="Near-IR">Near-IR</button>
+            <button type="button" data-band="Thermal IR">Thermal IR</button>
+          </div>
+        </fieldset>
+        <fieldset style="margin-top:14px">
+          <legend>Image</legend>
+          <div class="ctl"><label for="logE">log<sub>10</sub> exposure</label><output id="oE" for="logE"></output>
+            <input id="logE" type="range" min="-10" max="30" step="any"></div>
+          <div class="ctl"><label for="logS">brightness stretch (0 = linear)</label><output id="oS" for="logS"></output>
+            <input id="logS" type="range" min="0" max="3" step="any"></div>
+          <div class="checks">
+            <label><input id="halo" type="checkbox"> halo</label>
+            <label><input id="auto" type="checkbox"> auto exposure</label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="panel" aria-label="Readouts">
+        <dl class="info" id="info"></dl>
+      </section>
+      <section class="panel">
+        <fieldset>
+          <legend>Try</legend>
+          <div class="presets" id="presets"></div>
+        </fieldset>
+      </section>
+    </div>
+  </div>
+
+  <section class="notes">
+    <h2>How it is computed</h2>
+    <p>The observer is at rest at the origin, and the galaxy's centre moves along <code>r<sub>c</sub>(t) = b ẑ + v t x̂</code>, at closest approach at <code>t = 0</code>. Each star's rest-frame offset is contracted by <code>1/γ</code> along the motion. The light reaching the observer at time <code>t</code> left the star a time <code>Δ</code> earlier, the one positive root of <code>|p − vΔ| = Δ</code>, so the camera sees the star at <code>r<sub>e</sub> = p − vΔ</code>, with no aberration, because no frame is changed. Its light is the star demonstration's: a blackbody at <code>T</code> is seen at <code>DT</code>, with <code>D = 1/[γ(1 + v<sub>r</sub>)]</code>, and its flux is <code>π(R/|r<sub>e</sub>|)² B<sub>λ</sub>(λ; DT)</code>.</p>
+    <p>The graphics processor does this for every star in every frame, in single precision, using forms of the formulas that avoid subtracting nearly equal numbers, so the picture stays accurate up to <code>η = 5</code>. The companion, <em>Relativistic Andromeda</em>, computes the same telescope views in the galaxy's own frame, by aberration; the two agree star by star.</p>
+  </section>
+</div>
+
+<script>
+{
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  // ================= constants and physics (shared with the star demonstration) =================
+  const H = 6.62607015e-34, C = 299792458, KB = 1.380649e-23;
+  const LN_2HC2 = Math.log(2 * H * C * C), LN10 = Math.LN10, DEG = Math.PI / 180;
+  const KPC_LY = 3261.56, T_SUN = 5778, T_CMB = 2.7255, SOFT2 = 0.03 * 0.03;   // star softening (kpc^2), as Relativistic Andromeda
+  function lnPlanck(lam, T) {
+    const x = H * C / (lam * KB * T);
+    const lnEm1 = x > 30 ? x + Math.log1p(-Math.exp(-x)) : Math.log(Math.expm1(x));
+    return LN_2HC2 - 5 * Math.log(lam) - lnEm1;
+  }
+  function logSumExp(a) {
+    let m = -Infinity; for (const v of a) if (v > m) m = v;
+    if (!Number.isFinite(m)) return m;
+    let s = 0; for (const v of a) s += Math.exp(v - m);
+    return m + Math.log(s);
+  }
+  const VISIBLE = [380e-9, 750e-9];
+  const BANDS = { "X-ray": [1e-9, 10e-9], "UV": [10e-9, 380e-9], "Visible": VISIBLE, "Near-IR": [750e-9, 2.5e-6], "Thermal IR": [2.5e-6, 25e-6] };
+  const subBandEdges = (lo, hi) => { const r = Math.cbrt(hi / lo); return [lo, lo * r, lo * r * r, hi]; };
+  const NS = 48;
+  function lnBandIntegral(a, b, T) {
+    const ua = Math.log(a), h = (Math.log(b) - ua) / NS, terms = new Array(NS + 1);
+    for (let i = 0; i <= NS; i++) {
+      const u = ua + i * h, w = (i === 0 || i === NS) ? 1 : (i % 2 ? 4 : 2);
+      terms[i] = lnPlanck(Math.exp(u), T) + u + Math.log(w * h / 3);
+    }
+    return logSumExp(terms);
+  }
+  // ln of the band integral in the R, G, B channels (long, middle, short thirds) against ln T
+  const LUT_N = 2048, LUT_LNT0 = 0, LUT_LNT1 = Math.log(1e9), LUT_STEP = (LUT_LNT1 - LUT_LNT0) / (LUT_N - 1);
+  function buildLut(band) {
+    const e = subBandEdges(band[0], band[1]), out = new Float32Array(LUT_N * 4);
+    for (let i = 0; i < LUT_N; i++) {
+      const T = Math.exp(LUT_LNT0 + i * LUT_STEP);
+      for (let k = 0; k < 3; k++) { const ch = 2 - k; out[4 * i + k] = lnBandIntegral(e[ch], e[ch + 1], T); }
+    }
+    return out;
+  }
+  function lutLookup(lut, lnTv, k) {
+    const x = Math.min(Math.max((lnTv - LUT_LNT0) / LUT_STEP, 0), LUT_N - 1.001), i = Math.floor(x), f = x - i;
+    return lut[4 * i + k] * (1 - f) + lut[4 * i + 4 + k] * f;
+  }
+
+  // ================= vectors =================
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const norm = a => mul(a, 1 / len(a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const XH = [1, 0, 0], YH = [0, 1, 0], ZH = [0, 0, 1];
+
+  // ================= the observer's frame (as the Python reference, relativistic_galaxy_flyby.py) =================
+  // rest-frame orientation: the disc axis makes angle tilt with the motion (x), turned by turn about it, 0 = toward the observer's side (-z)
+  function discBasis(tiltDeg, turnDeg) {
+    const tl = tiltDeg * DEG, tn = turnDeg * DEG;
+    const a = add(mul(XH, Math.cos(tl)), mul(add(mul(ZH, -Math.cos(tn)), mul(YH, Math.sin(tn))), Math.sin(tl)));
+    const ref = Math.abs(dot(a, YH)) < 0.9 ? YH : XH;
+    const e1 = norm(sub(ref, mul(a, dot(ref, a))));
+    return [e1, cross(a, e1), a];                  // images of the model's x, y, z axes
+  }
+  const kin = eta => ({ beta: Math.tanh(eta), gamma: Math.cosh(eta), omb: 2 / (Math.exp(2 * eta) + 1), omv2: 1 / (Math.cosh(eta) ** 2) });
+  // the causal root of |p - v Delta| = Delta, written to avoid cancellation for either sign of v.p
+  function lightDelay(p, k) {
+    const vp = k.beta * p[0], p2 = dot(p, p), s = Math.sqrt(vp * vp + k.omv2 * p2);
+    return vp > 0 ? p2 / (vp + s) : (s - vp) / k.omv2;
+  }
+  // apparent position (where the light set out) and true position, for a rest-frame offset rho; lengths in any unit, c = 1
+  function scenePos(rho, betaT, b, k, contraction, delay) {
+    const p = [(contraction ? rho[0] / k.gamma : rho[0]) + betaT, rho[1], rho[2] + b];
+    if (!delay || k.beta === 0) return { re: p, p };
+    return { re: [p[0] - k.beta * lightDelay(p, k), p[1], p[2]], p };
+  }
+  // D = 1 / [gamma (1 + beta cos)], cos = r_x / r, without cancellation when cos is near -1
+  function doppler(re, k) {
+    const r = len(re), onePlusC = re[0] >= 0 ? (r + re[0]) / r : (re[1] * re[1] + re[2] * re[2]) / (r * (r - re[0]));
+    return 1 / (k.gamma * (k.omb + k.beta * onePlusC));
+  }
+  const tOfTheta = (th, b, beta) => b / Math.sin(th) * (1 - Math.cos(th) / beta);
+  function centreSeen(t, b, k) {
+    const { re } = scenePos([0, 0, 0], k.beta * t, b, k, true, true), r = len(re);
+    return { theta: Math.acos(Math.max(-1, Math.min(1, -re[0] / r))), r };
+  }
+  const rotationAngle = (th, beta) => { const c = Math.cos(th); return Math.acos(Math.max(-1, Math.min(1, (c - beta) / (1 - beta * c)))) - th; };
+  const apparentSpeed = (th, beta) => beta * Math.sin(th) / (1 - beta * Math.cos(th));
+  const theta0 = eta => Math.acos(Math.tanh(eta / 2)) / DEG;
+  // camera basis: forward f, screen right and screen up, with right x up = -f
+  function lookBasis(f, upHint) {
+    f = norm(f);
+    let right = cross(f, upHint);
+    if (len(right) < 1e-9) right = cross(f, Math.abs(dot(f, XH)) < 0.9 ? XH : YH);
+    right = norm(right);
+    return { f, right, up: cross(right, f) };
+  }
+
+  // ================= the synthetic Andromeda (identical to Relativistic Andromeda's, point for point) =================
+  function buildGalaxy(N) {
+    let seed = 31;
+    const rnd = () => {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    const gauss = () => { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+    const laplace = () => (rnd() < 0.5 ? 1 : -1) * -Math.log(1 - rnd());
+    const iso = () => { const z = 2 * rnd() - 1, p = 2 * Math.PI * rnd(), s = Math.sqrt(1 - z * z); return [s * Math.cos(p), s * Math.sin(p), z]; };
+    const pareto = (alpha, lo, hi) => { for (;;) { const L = lo * Math.pow(1 - rnd(), -1 / alpha); if (L <= hi) return L; } };
+    const lognorm = s => Math.exp(s * gauss());
+    const plummer = a => { for (;;) { const u = rnd(); const r = a / Math.sqrt(Math.pow(u, -2 / 3) - 1); if (r < 20 * a) return r; } };
+    const camBasis0 = f => {
+      let hint = [0, 0, 1]; if (Math.abs(dot(hint, f)) > 0.995) hint = [0, 1, 0];
+      const up0 = norm(sub(hint, mul(f, dot(hint, f)))); return { f, right0: norm(cross(f, up0)), up0 };
+    };
+    const dirFromAngles = (incl, az) => [Math.sin(incl) * Math.cos(az), Math.sin(incl) * Math.sin(az), Math.cos(incl)];
+
+    const pos = new Float32Array(4 * N), lnT = new Float32Array(N), L = new Float64Array(N);
+    let n = 0;
+    const put = (x, y, z, T, lum) => { if (n >= N) return; pos[4 * n] = x; pos[4 * n + 1] = y; pos[4 * n + 2] = z; lnT[n] = Math.log(T); L[n] = lum; n++; };
+    const component = (count, share, gen) => {
+      const start = n; for (let i = 0; i < count; i++) gen();
+      let s = 0; for (let i = start; i < n; i++) s += L[i];
+      for (let i = start; i < n; i++) L[i] *= share / s;
+    };
+    const frac = f => Math.round(f * N);
+    const clampT = (T, lo, hi) => Math.min(hi, Math.max(lo, T));
+    const earth = camBasis0(norm(mul(dirFromAngles(77 * DEG, -90 * DEG), -1)));
+
+    component(frac(0.255), 0.36, () => {
+      let r; do { const s = Math.sqrt(rnd()); r = 0.85 * s / (1 - s); } while (r > 10);
+      const d = iso(), giant = rnd() < 0.04;
+      let T = 4380 + 200 * gauss() - 180 * Math.exp(-r / 0.5);
+      if (giant) T = 3700 + 400 * rnd();
+      put(r * d[0], 0.9 * r * d[1], 0.72 * r * d[2], clampT(T, 3400, 5400), lognorm(0.35) * (giant ? 12 : 1));
+    });
+    component(frac(0.01), 0.012, () => {
+      const r = plummer(0.012), d = iso();
+      put(r * d[0], r * d[1], 0.8 * r * d[2], clampT(4550 + 150 * gauss(), 4000, 5200), lognorm(0.3));
+    });
+    const PITCH = Math.tan(9 * DEG);
+    const armPhase = R => Math.log(R / 4.5) / PITCH;
+    component(frac(0.44), 0.42, () => {
+      let R, phi;
+      for (;;) {
+        R = -5.0 * Math.log(rnd() * rnd());
+        if (R > 28) continue;
+        phi = 2 * Math.PI * rnd();
+        const arm = 1 + 0.28 * Math.cos(2 * (phi - armPhase(Math.max(R, 1))));
+        const inner = R < 2.5 ? 0.35 + 0.65 * R / 2.5 : 1;
+        if (rnd() * 1.28 < arm * inner) break;
+      }
+      let z = laplace() * (0.22 + 0.025 * R);
+      if (R > 17) z += 0.7 * (R - 17) / 10 * Math.sin(phi + 0.6);
+      const giant = rnd() < 0.03;
+      let T = 4300 + 2200 * Math.pow(rnd(), 1.7) + 350 * (R / 20);
+      if (giant) T = 3600 + 500 * rnd();
+      put(R * Math.cos(phi), R * Math.sin(phi), z, clampT(T, 3300, 8000), lognorm(0.4) * (giant ? 10 : 1));
+    });
+    const NCL = 2200, cl = [];
+    for (let i = 0; i < NCL; i++) {
+      const u = rnd(); let x, y;
+      if (u < 0.45) {
+        const phi = 2 * Math.PI * rnd(), R = 10.2 + 0.9 * gauss();
+        x = R * Math.cos(phi) + 0.6; y = 0.92 * R * Math.sin(phi) - 0.4;
+        if (rnd() > 0.45 + 0.55 * (0.5 + 0.5 * Math.cos(phi - 0.8))) { i--; continue; }
+      } else if (u < 0.92) {
+        const t = 2.8 * Math.PI * rnd(), R = 4.5 * Math.exp(PITCH * t), phi = t + (rnd() < 0.5 ? 0 : Math.PI);
+        x = R * Math.cos(phi) + 0.45 * gauss(); y = R * Math.sin(phi) + 0.45 * gauss();
+        if (R > 17) { i--; continue; }
+      } else {
+        const phi = 2 * Math.PI * rnd(), R = 1.6 + 0.18 * gauss();
+        x = R * Math.cos(phi) + 0.25; y = 0.8 * R * Math.sin(phi);
+      }
+      cl.push({ x, y, size: 0.05 * lognorm(0.7), w: pareto(1.2, 1, 80) });
+    }
+    const cum = new Float64Array(NCL); let acc = 0;
+    cl.forEach((c, i) => { acc += c.w; cum[i] = acc; });
+    const pickCluster = () => {
+      const t = rnd() * acc; let lo = 0, hi = NCL - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < t) lo = mid + 1; else hi = mid; }
+      return cl[lo];
+    };
+    component(frac(0.16), 0.17, () => {
+      const c = pickCluster(), field = rnd() < 0.3, s = field ? 0.7 : c.size;
+      const x = c.x + s * gauss(), y = c.y + s * gauss(), z = 0.06 * gauss();
+      const u = rnd(); let T, boost = 1;
+      if (u < 0.66) T = 9000 * Math.pow(28000 / 9000, rnd());
+      else if (u < 0.92) T = 6500 + 2500 * rnd();
+      else { T = 3450 + 500 * rnd(); boost = 3; }
+      put(x, y, z, T, pareto(1.7, 1, 400) * boost);
+    });
+    component(frac(0.04), 0.025, () => {
+      let r; do { r = 2 * Math.pow(1 - rnd(), -2); } while (r > 60);
+      const d = iso();
+      put(r * d[0], r * d[1], 0.8 * r * d[2], 4700 + 900 * rnd(), lognorm(0.5));
+    });
+    {
+      const NGC = 360, PER = Math.max(4, Math.round(frac(0.0108) / NGC)), start = n;
+      for (let g = 0; g < NGC; g++) {
+        let r; do { r = 1.5 * Math.pow(1 - rnd(), -1 / 1.6); } while (r > 35);
+        const d = iso(), cx = r * d[0], cy = r * d[1], cz = 0.85 * r * d[2], lum = lognorm(0.7), T0 = 5200 + 350 * gauss();
+        for (let k = 0; k < PER; k++) {
+          const rr = plummer(0.004), q = iso();
+          put(cx + rr * q[0], cy + rr * q[1], cz + rr * q[2], clampT(T0 + 200 * gauss(), 4300, 6500), lum * lognorm(0.3));
+        }
+      }
+      let s = 0; for (let i = start; i < n; i++) s += L[i];
+      for (let i = start; i < n; i++) L[i] *= 0.008 / s;
+    }
+    const sat = (count, share, centre, a, axes, angle, Tm) => component(count, share, () => {
+      const r = plummer(a), q = iso();
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const ex = add(mul(earth.right0, ca), mul(earth.up0, sa)), ey = add(mul(earth.right0, -sa), mul(earth.up0, ca));
+      const p = add(centre, add(add(mul(ex, r * q[0] * axes[0]), mul(ey, r * q[1] * axes[1])), mul(earth.f, r * q[2] * axes[2])));
+      put(p[0], p[1], p[2], clampT(Tm + 180 * gauss(), 3900, 5600), lognorm(0.35));
+    });
+    const P32 = add(add(mul(earth.right0, 1.5), mul(earth.up0, -4.4)), mul(earth.f, -3));
+    const P205 = add(add(mul(earth.right0, -2.6), mul(earth.up0, 7.6)), mul(earth.f, 12));
+    sat(frac(0.04), 0.025, P32, 0.11, [1, 0.78, 0.9], 0.3, 4550);
+    sat(N - n, 0.012, P205, 0.8, [1, 0.55, 0.8], -0.6, 4750);
+    for (let i = 0; i < n; i++) pos[4 * i + 3] = Math.log(L[i]) - 4 * lnT[i] + 4 * Math.log(5000) + Math.log(1e6);
+    // identity colours: hue from azimuth in the disc, value fading outward (as the Python reference)
+    // identity colour (rgb) and the 3D view's luminosity weight (a): 0.25 + 0.75 l / (l + median l), l = A / max A
+    const ident = new Float32Array(4 * n);
+    let maxA = -Infinity; for (let i = 0; i < n; i++) maxA = Math.max(maxA, pos[4 * i + 3]);
+    const lumv = new Float64Array(n); for (let i = 0; i < n; i++) lumv[i] = Math.exp(pos[4 * i + 3] - maxA);
+    const sorted = Float64Array.from(lumv).sort(), med = n % 2 ? sorted[(n - 1) / 2] : 0.5 * (sorted[n / 2 - 1] + sorted[n / 2]);
+    for (let i = 0; i < n; i++) {
+      const x = pos[4 * i], y = pos[4 * i + 1];
+      const h = (((Math.atan2(y, x) / (2 * Math.PI)) % 1) + 1) % 1, s = 0.78, v = 0.55 + 0.45 * Math.exp(-Math.hypot(x, y) / 8);
+      const k6 = Math.floor(h * 6) % 6, f = h * 6 - Math.floor(h * 6), p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+      const rgb = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][k6];
+      ident[4 * i] = rgb[0]; ident[4 * i + 1] = rgb[1]; ident[4 * i + 2] = rgb[2];
+      ident[4 * i + 3] = 0.25 + 0.75 * lumv[i] / (lumv[i] + med);
+    }
+    return { pos, lnT, ident, count: n };
+  }
+
+  // ================= the gridded ball: a test object =================
+  // An opaque sphere of radius 20 kpc with a latitude-longitude grid every 15 deg, poles along y (perpendicular to the plane
+  // of the pass), drawn as points along the grid lines in the observer's axes. Each point carries its outward normal; the
+  // shaders hide the points on the far side of the ball as the light leaving it sees it (see hiddenFace). In identity colours
+  // the hemisphere facing away from the observer at rest (normal along +z) is orange. Sun-like light, T = 5778 K.
+  const R_BALL = 20;
+  function buildBall() {
+    const pts = [], STEP = 15 * DEG, PER_RAD = 650;
+    for (let lon = 0; lon < 2 * Math.PI - 1e-9; lon += STEP) {           // meridians, pole to pole
+      const n = Math.round(Math.PI * PER_RAD);
+      for (let i = 0; i <= n; i++) { const lat = -Math.PI / 2 + Math.PI * i / n; pts.push([Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]); }
+    }
+    for (let lat = -75 * DEG; lat < 76 * DEG; lat += STEP) {             // parallels
+      const n = Math.max(8, Math.round(2 * Math.PI * Math.cos(lat) * PER_RAD));
+      for (let i = 0; i < n; i++) { const lon = 2 * Math.PI * i / n; pts.push([Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]); }
+    }
+    const count = pts.length, pos = new Float32Array(4 * count), lnT = new Float32Array(count), ident = new Float32Array(4 * count), nrm = new Float32Array(4 * count);
+    const w = -Math.log(count) - 4 * Math.log(T_SUN) + 4 * Math.log(5000) + Math.log(1e6);   // total luminosity 1, as the galaxy's
+    pts.forEach((q, i) => {
+      for (let k = 0; k < 3; k++) { pos[4 * i + k] = R_BALL * q[k]; nrm[4 * i + k] = q[k]; }
+      pos[4 * i + 3] = w; nrm[4 * i + 3] = 1; lnT[i] = Math.log(T_SUN);
+      const far = q[2] > 0, rgb = far ? [1.0, 0.55, 0.14] : [0.78, 0.82, 0.9];
+      ident.set([...rgb, 1], 4 * i);
+    });
+    return { pos, lnT, ident, nrm, count, ball: true };
+  }
+  // The face a point is on is seen when its outward normal n (rest frame) faces the light that reaches us, as that light
+  // runs in the ball's own frame: n . k' > 0, k' the direction to us after aberration. Up to a positive factor,
+  // n . k' = G n_x (k_x - beta) + n_y k_y + n_z k_z, with G = gamma and beta the speed when contraction and light delay
+  // are on; with either switched off it is the matching construction (G = 1: no contraction; beta = 0: no delay).
+  function hiddenCPU(nx, ny, nz, re, G, omb) {
+    const r = len(re), kx = -re[0] / r, ky = -re[1] / r, kz = -re[2] / r;
+    const kxmb = kx > 0 ? omb - (ky * ky + kz * kz) / (1 + kx) : kx - (1 - omb);
+    return G * nx * kxmb + ny * ky + nz * kz <= 0;
+  }
+
+  // ================= controls and state =================
+  const DEFAULTS = { eta: 0, logb: Math.log10(100 * KPC_LY), tilt: 90, turn: 0, logfov: Math.log10(30), logE: 0, logS: Math.log10(25), pass: 20 };
+  const AXIS = { "along the motion": [0, 0], "toward the observer": [90, 0], "across": [90, 90] };
+  const THETA_START = 5, THETA_END = 150, THETA_TICKS = [5, 10, 15, 20, 30, 40, 60, 90, 120, 150];
+  const sliders = Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, $(k)]));
+  const val = k => Number(sliders[k].value);
+  const tSlider = $("t");
+  const checks = { fxC: $("fxC"), fxD: $("fxD"), fxS: $("fxS"), halo: $("halo"), auto: $("auto"),
+                   l3True: $("l3True"), l3Rays: $("l3Rays"), l3Path: $("l3Path") };
+  const st = { object: "galaxy", ball: null, theta: 90, colour: "light", point: "track", view: "telescope", band: "Visible", playing: false, lastT: null, galaxy: null,
+               lut: null, lnRef: 0, autoE: null, sample: null, az: 0, el: 10, zoom: 1, scale3: 1, rays: [] };
+  const PRESETS = {
+    "At rest": { eta: 0, axis: "toward the observer", logfov: Math.log10(30) },
+    "Fly-by": { eta: 2, axis: "toward the observer", theta: THETA_START, play: true, auto: true },
+    "Penrose–Terrell": { eta: 2, axis: "along the motion", theta: 90, doppler: false, fit: true },
+    "Faster than light": { eta: 2, axis: "toward the observer", time: 0, fit: true, logE: -2 },
+    "Most rotation": { eta: 2, axis: "along the motion", theta: theta0(2), fit: true },
+    "Head-on": { eta: 2, axis: "toward the observer", logb: Math.log10(KPC_LY), theta: 20, view: "3d" },
+    "Crescent": { eta: 5, axis: "toward the observer", logb: Math.log10(50e3), theta: 90, logE: 24, fit: true },
+    // through the disc: closest approach 1 kly, the path 32 deg from the disc axis, starting when the centre is 45 kpc away
+    // in the galaxy's frame (t = -45 kpc / (gamma v)), looking ahead with a 150 deg field, as Relativistic Andromeda's dive
+    "Gridded ball": { object: "ball", eta: 2, theta: 90, doppler: false, colour: "identity", fit: true },
+    "Fly-through": { eta: 1.5, tilt: 32, turn: 0, logb: 3, time: -45 * KPC_LY / Math.sinh(1.5), point: "ahead", logfov: Math.log10(150), logE: -1, pass: 180, play: true },
+  };
+  const beta = () => Math.tanh(val("eta"));
+  const bLy = () => 10 ** val("logb");
+  const moving = () => beta() > 1e-4;
+  const flags = () => [checks.fxC.checked, checks.fxD.checked];
+  const VIEW_NAMES = { "true,true": "camera", "true,false": "contraction only", "false,true": "latency only (the Rømer view)", "false,false": "nothing (neither contraction nor latency)" };
+  const obj = () => st.object === "ball" ? st.ball : st.galaxy;
+  const IDENT3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const objBasis = () => st.object === "ball" ? IDENT3 : discBasis(val("tilt"), val("turn"));
+  // the visibility switches for the ball's faces: G and 1 - beta of hiddenCPU
+  const visOf = fi => ({ G: fi.contr ? fi.k.gamma : 1, omb: fi.delay ? fi.k.omb : 1 });
+  // The timeline spans the centre seen from 5 to 150 deg; on a pass closer than 40 kpc it spans what a pass at 40 kpc would,
+  // so that the galaxy's passage over and through us fits in it.
+  const B_SPAN = 40 * KPC_LY;
+  const tRange = () => { const bs = Math.max(bLy(), B_SPAN); return [tOfTheta(THETA_START * DEG, bs, beta()), tOfTheta(THETA_END * DEG, bs, beta())]; };
+  const tNow = () => moving() ? Number(tSlider.value) : 0;
+
+  function setT(t) {
+    const lo = Number(tSlider.min), hi = Number(tSlider.max);
+    tSlider.value = Math.min(hi, Math.max(lo, t));
+    if (moving()) st.theta = centreSeen(Number(tSlider.value), bLy(), kin(val("eta"))).theta / DEG;
+  }
+  // the timeline's range for the current speed and distance, holding the angle at which the centre is seen
+  function rescaleTimeline() {
+    if (moving()) {
+      const [lo, hi] = tRange();
+      tSlider.min = lo; tSlider.max = hi;
+      tSlider.value = Math.min(hi, Math.max(lo, tOfTheta(st.theta * DEG, bLy(), beta())));
+    } else {
+      tSlider.min = -1; tSlider.max = 1; tSlider.value = 0;
+      st.theta = 90;                                   // at rest the galaxy is shown at closest approach, seen abeam
+    }
+    drawTimeline();
+  }
+  function jump({ theta, time }) {
+    if (!moving()) return;
+    setT(time !== undefined ? time : tOfTheta(theta * DEG, bLy(), beta()));
+    requestFrame();
+  }
+
+  // ================= the frame: centre, camera, exposure =================
+  function frameInfo() {
+    const k = kin(val("eta")), b = bLy(), t = tNow(), [contr, delay] = flags();
+    const c = scenePos([0, 0, 0], k.beta * t, b, k, contr, delay);
+    const aim = st.point === "track" ? norm(c.re) : st.point === "ahead" ? [-1, 0, 0] : st.point === "behind" ? [1, 0, 0] : ZH.slice();
+    const cam = lookBasis(aim, mul(YH, -1));
+    return { k, b, t, contr, delay, centre: c, cam };
+  }
+  // The 3D camera is fixed in the observer's frame, aimed midway between the observer and the point of closest
+  // approach, so the observer stays put while the galaxy's image flies through. Lengths in kpc.
+  const TAN3D = Math.tan(32 * DEG);
+  function cam3d() {
+    const b = bLy() / KPC_LY, target = [0, 0, 0.5 * b], R = 2.2 * Math.max(b, 40) * st.zoom;
+    const az = st.az * DEG, el = st.el * DEG;
+    const pos = add(target, mul([Math.cos(el) * Math.sin(az), -Math.cos(el) * Math.cos(az), Math.sin(el)], R));
+    const L = lookBasis(norm(add(target, mul(pos, -1))), ZH);
+    return { pos, f: L.f, right: L.right, up: L.up };
+  }
+  // CSS-pixel position on the view of a point q (kpc), or null if it is behind the camera
+  function project3d(q, cam, w, h) {
+    const d = add(q, mul(cam.pos, -1)), z = dot(d, cam.f);
+    if (!(z > 1e-6 * len(cam.pos))) return null;
+    const k = (w / 2) / TAN3D;
+    return [w / 2 + k * dot(d, cam.right) / z, h / 2 - k * dot(d, cam.up) / z];
+  }
+
+  // apparent position, Doppler factor and ln flux (kpc units) of star i, in double precision, as the shader does
+  function starCPU(i, fi, B) {
+    const g = obj(), x = g.pos[4 * i], y = g.pos[4 * i + 1], z = g.pos[4 * i + 2];
+    const rho = add(add(mul(B[0], x), mul(B[1], y)), mul(B[2], z));
+    const { re } = scenePos(rho, fi.k.beta * fi.t / KPC_LY, fi.b / KPC_LY, fi.k, fi.contr, fi.delay);
+    const D = fi.k.beta > 0 ? doppler(re, fi.k) : 1;
+    return { re, D };
+  }
+  function sampleStats(fi, half) {
+    // a fixed sample of 1 in 50 stars (1 in 5 of the ball's points, the visible ones), for auto exposure and Fit
+    const g = obj(), B = objBasis(), dop = checks.fxS.checked, vis = visOf(fi), step = g.ball ? 5 : 50;
+    const pix = 2 * half / W, out = { lnw: [], ang: [], ext: [] };
+    for (let i = 0; i < g.count; i += step) {
+      const { re, D } = starCPU(i, fi, B), r = len(re), u = mul(re, 1 / r);
+      if (g.ball && hiddenCPU(g.nrm[4 * i], g.nrm[4 * i + 1], g.nrm[4 * i + 2], re, vis.G, vis.omb)) continue;
+      const cz = dot(u, fi.cam.f), cx = dot(u, fi.cam.right), cy = dot(u, fi.cam.up), rho = Math.hypot(cx, cy);
+      const psi = Math.atan2(rho, cz);
+      out.ang.push(Math.acos(Math.max(-1, Math.min(1, cz))) / DEG);
+      if (rho > 0) out.ext.push(psi / DEG * Math.max(Math.abs(cx), Math.abs(cy) * W / Hh) / rho);   // the half-width this point needs
+      const nx = rho > 0 ? cx / rho * psi / half : 0, ny = rho > 0 ? cy / rho * psi / half * (W / Hh) : 0;
+      if (Math.abs(nx) > 1.005 || Math.abs(ny) > 1.005) continue;
+      const sinc = psi > 1e-4 ? Math.sin(psi) / psi : 1;
+      const lnT = g.lnT[i] + (dop ? Math.log(D) : 0);
+      let m = -Infinity; for (let ch = 0; ch < 3; ch++) m = Math.max(m, lutLookup(st.lut, lnT, ch));
+      out.lnw.push(g.pos[4 * i + 3] - Math.log(r * r + SOFT2) + m - st.lnRef - 2 * Math.log(pix) - Math.log(Math.max(sinc, 1e-3)));
+    }
+    return out;
+  }
+  const percentile = (a, q) => { if (!a.length) return NaN; const s = Float64Array.from(a).sort(); const x = q / 100 * (s.length - 1), i = Math.floor(x); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (x - i); };
+  function fitFov() {
+    const fi = frameInfo(), st2 = sampleStats(fi, 0.5 * 10 ** val("logfov") * DEG);
+    // the galaxy: 2.3 times the 98th percentile of the angle from the axis; the ball, whole, in both directions
+    const need = st.object === "ball" ? 2.3 * percentile(st2.ext, 100) : 2.3 * percentile(st2.ang, 98);
+    sliders.logfov.value = Math.log10(Math.min(240, Math.max(0.5, need)));
+  }
+  // exposure 1: the brightest 1 kpc square of the galaxy at rest, seen face-on, in its brightest channel
+  function referenceFor(lut) {
+    const g = st.galaxy, NB = 128, sums = new Float64Array(NB * NB * 3);
+    let top = -Infinity;
+    for (let i = 0; i < g.count; i++) for (let k = 0; k < 3; k++) top = Math.max(top, g.pos[4 * i + 3] + lutLookup(lut, g.lnT[i], k));
+    for (let i = 0; i < g.count; i++) {
+      const bx = Math.floor(g.pos[4 * i]) + 64, by = Math.floor(g.pos[4 * i + 1]) + 64;
+      if (bx < 0 || by < 0 || bx >= NB || by >= NB) continue;
+      for (let k = 0; k < 3; k++) sums[3 * (by * NB + bx) + k] += Math.exp(g.pos[4 * i + 3] + lutLookup(lut, g.lnT[i], k) - top);
+    }
+    let best = 0; for (const s of sums) if (s > best) best = s;
+    return top + Math.log(best);
+  }
+  function setBand(name) {
+    st.band = name; st.lut = buildLut(BANDS[name]); uploadLut(st.lut); st.lnRef = referenceFor(st.lut);
+  }
+
+  // ================= WebGL =================
+  const canvas = $("sky"), msg = $("msg");
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  const fail = text => { msg.textContent = text; msg.hidden = false; };
+  if (!gl) { fail("This page needs WebGL 2, which this browser does not provide."); throw new Error("no WebGL 2"); }
+  if (!gl.getExtension("EXT_color_buffer_float")) { fail("This page needs floating-point render targets (EXT_color_buffer_float), which this browser does not provide."); throw new Error("no float targets"); }
+  const ACC32 = !!gl.getExtension("EXT_float_blend");
+  const MAX_POINT = Math.min(63, gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]);
+
+  function shader(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}, nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < nu; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+    return { p, u };
+  }
+
+  // One star per vertex. Lengths in kpc, c = 1. Every formula is written to avoid subtracting nearly equal numbers,
+  // so that single precision stays accurate up to eta = 5. The physics is shared by the telescope and 3D views.
+  const STAR_HEAD = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec4 aPos;     // rest-frame offset in kpc (model axes); w = ln(pi R^2)
+  layout(location = 1) in float aLnT;
+  layout(location = 2) in vec4 aId;      // identity colour (rgb) and 3D luminosity weight (a)
+  layout(location = 3) in vec4 aNorm;    // the ball's outward normal (xyz) and 1 (w); (0, 0, 0, 0) for the galaxy
+  uniform mat3 uBasis;                   // columns: the model's x, y, z axes in the observer's axes
+  uniform float uContract, uBetaT, uB, uBeta, uGamma, uOmb, uOmv2, uDelay, uDoppler, uIdentity, uVisG, uVisOmb;
+  uniform vec3 uRight, uUp, uFwd;
+  uniform float uAspect, uSigma;
+  uniform highp sampler2D uLut;
+  uniform float uLutLnT0, uLutStep;
+  uniform int uLutN;
+  out vec3 vFlux;
+  out float vSize;
+  vec3 lut(float lnT) {
+    float x = clamp((lnT - uLutLnT0) / uLutStep, 0.0, float(uLutN - 1) - 0.001);
+    int i = int(floor(x));
+    return mix(texelFetch(uLut, ivec2(i, 0), 0).rgb, texelFetch(uLut, ivec2(i + 1, 0), 0).rgb, x - float(i));
+  }
+  // where the light now arriving set out (re), and the true position at the observer's time t (p)
+  vec3 apparent(out vec3 p) {
+    vec3 off = uBasis * aPos.xyz;
+    off.x *= uContract;                                          // Lorentz contraction along the motion
+    p = off + vec3(uBetaT, 0.0, uB);
+    vec3 re = p;
+    if (uDelay > 0.5 && uBeta > 0.0) {                           // light delay: |p - v Delta| = Delta
+      float vp = uBeta * p.x, p2 = dot(p, p);
+      float s = sqrt(vp * vp + uOmv2 * p2);
+      float dl = vp > 0.0 ? p2 / (vp + s) : (s - vp) / uOmv2;
+      re.x -= uBeta * dl;
+    }
+    return re;
+  }
+  // the ball's far side, as hiddenCPU: n . k' <= 0, with k_x - beta formed without cancellation
+  bool hiddenFace(vec3 re) {
+    if (aNorm.w < 0.5) return false;
+    vec3 k = -re / length(re);
+    float kxmb = k.x > 0.0 ? uVisOmb - dot(k.yz, k.yz) / (1.0 + k.x) : k.x - (1.0 - uVisOmb);
+    return uVisG * aNorm.x * kxmb + dot(aNorm.yz, k.yz) <= 0.0;
+  }
+  // D = 1 / [gamma (1 + beta cos)], cos = r_x / r; 1 + cos is formed without cancellation
+  float dopplerOf(vec3 re) {
+    float r = length(re);
+    float onePlusC = re.x >= 0.0 ? (r + re.x) / r : dot(re.yz, re.yz) / (r * (r - re.x));
+    return 1.0 / (uGamma * (uOmb + uBeta * onePlusC));
+  }
+  `;
+  const STAR_VS = STAR_HEAD + `
+  uniform float uHalfFov, uLnK, uMaxLn, uMaxPoint, uSoft2;
+  void main() {
+    vec3 p, re = apparent(p);
+    float r = length(re);
+    vec3 u = re / r;
+    float D = dopplerOf(re);
+    float cx = dot(u, uRight), cy = dot(u, uUp), cz = dot(u, uFwd);
+    float rho = length(vec2(cx, cy));
+    float psi = atan(rho, cz);                                   // equidistant fisheye
+    vec2 dir = rho > 1e-12 ? vec2(cx, cy) / rho : vec2(0.0);
+    vec2 ndc = dir * (psi / uHalfFov);
+    ndc.y *= uAspect;
+    float sinc = psi > 1e-4 ? sin(psi) / psi : 1.0;
+    float lnBase = aPos.w - log(r * r + uSoft2) - log(max(sinc, 1e-3)) + uLnK;   // softened inside 30 pc, as the companion
+    vec3 lnF = lnBase + lut(aLnT + uDoppler * log(D));
+    if (uIdentity > 0.5) {
+      float m0 = max(lnF.r, max(lnF.g, lnF.b));
+      float lnMean = m0 + log((exp(lnF.r - m0) + exp(lnF.g - m0) + exp(lnF.b - m0)) / 3.0);
+      lnF = lnMean + log(max(aId.rgb, vec3(1e-6)));
+    }
+    float m = max(lnF.r, max(lnF.g, lnF.b));
+    bool off_ = m < -26.0 || abs(ndc.x) > 1.02 || abs(ndc.y) > 1.02 || hiddenFace(re);
+    // a bright star is drawn on a larger sprite, so that it can bloom as in a photograph
+    float rad = uSigma * sqrt(2.0 * max(m + 8.5, 0.0));
+    float size = clamp(2.0 * ceil(rad) + 1.0, 5.0, uMaxPoint);
+    gl_Position = off_ ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(ndc, 0.0, 1.0);
+    gl_PointSize = off_ ? 0.0 : size;
+    vSize = size;
+    vFlux = exp(min(lnF, vec3(uMaxLn)));
+  }`;
+  // The 3D view: a perspective camera in the observer's space. Each star is drawn in its own colour (light or identity),
+  // weighted by luminosity, as in the Python reference; the image is then scaled to its brightest pixels.
+  const STAR3D_VS = STAR_HEAD + `
+  uniform vec3 uCamPos;
+  uniform float uInvTan, uZmin, uGhost, uK3;
+  void main() {
+    vec3 p, re = apparent(p);
+    vec3 d = (uGhost > 0.5 ? p : re) - uCamPos;
+    float z = dot(d, uFwd);
+    vec2 ndc = vec2(dot(d, uRight), dot(d, uUp) * uAspect) * (uInvTan / max(z, 1e-30));
+    bool off_ = z <= uZmin || abs(ndc.x) > 1.02 || abs(ndc.y) > 1.02 || (uGhost < 0.5 && hiddenFace(re));
+    vec3 col;
+    if (uGhost > 0.5) col = vec3(0.35 * 0.6);
+    else if (uIdentity > 0.5) col = aId.rgb;
+    else { vec3 c = lut(aLnT + uDoppler * log(dopplerOf(re))); col = exp(c - max(c.r, max(c.g, c.b))); }
+    gl_Position = off_ ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(ndc, 0.0, 1.0);
+    gl_PointSize = off_ ? 0.0 : 5.0;
+    vSize = 5.0;
+    vFlux = col * aId.a * uK3;
+  }`;
+  const STAR_FS = `#version 300 es
+  precision highp float;
+  in vec3 vFlux;
+  in float vSize;
+  uniform float uSigma;
+  out vec4 o;
+  void main() {
+    vec2 p = (gl_PointCoord - 0.5) * vSize;
+    o = vec4(vFlux * exp(-dot(p, p) / (2.0 * uSigma * uSigma)), 1.0);
+  }`;
+  const QUAD_VS = `#version 300 es
+  void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+  const DOWN0_FS = `#version 300 es
+  precision highp float;
+  uniform highp sampler2D uSrc;
+  out vec4 o;
+  void main() {
+    ivec2 s = textureSize(uSrc, 0) - 1, p = ivec2(gl_FragCoord.xy) * 2;
+    vec3 a = texelFetch(uSrc, min(p, s), 0).rgb + texelFetch(uSrc, min(p + ivec2(1, 0), s), 0).rgb
+           + texelFetch(uSrc, min(p + ivec2(0, 1), s), 0).rgb + texelFetch(uSrc, min(p + ivec2(1, 1), s), 0).rgb;
+    o = vec4(min(a * 0.25, vec3(50.0)), 1.0);
+  }`;
+  const DOWN_FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D uSrc;
+  uniform vec2 uDst;
+  out vec4 o;
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uDst, t = 1.0 / vec2(textureSize(uSrc, 0));
+    vec3 a = texture(uSrc, uv + t * vec2(-1.0, -1.0)).rgb + texture(uSrc, uv + t * vec2(1.0, -1.0)).rgb
+           + texture(uSrc, uv + t * vec2(-1.0, 1.0)).rgb + texture(uSrc, uv + t * vec2(1.0, 1.0)).rgb;
+    o = vec4(a * 0.25, 1.0);
+  }`;
+  const COMP_FS = `#version 300 es
+  precision highp float;
+  uniform highp sampler2D uCore;
+  uniform sampler2D uL2, uL3, uL4, uL5;
+  uniform vec2 uSize;
+  uniform float uHalo, uStretch, uScale;
+  out vec4 o;
+  vec3 srgb(vec3 x) { return mix(12.92 * x, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x)); }
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uSize;
+    vec3 c = texelFetch(uCore, ivec2(gl_FragCoord.xy), 0).rgb / uScale;
+    vec3 h = 0.16 * texture(uL2, uv).rgb + 0.24 * texture(uL3, uv).rgb + 0.28 * texture(uL4, uv).rgb + 0.32 * texture(uL5, uv).rgb;
+    c = min(c + uHalo * h, vec3(1.0e6));
+    float I = (c.r + c.g + c.b) / 3.0;
+    if (uStretch > 1e-3 && I > 0.0) c *= asinh(uStretch * I) / (asinh(uStretch) * I);   // asinh stretch, hue kept
+    float m = max(c.r, max(c.g, c.b));
+    if (m > 1.0) c /= m;                                         // saturate without changing hue
+    float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    o = vec4(clamp(srgb(max(c, 0.0)) + dither / 255.0, 0.0, 1.0), 1.0);
+  }`;
+  let progStar, progStar3, progDown0, progDown, progComp;
+  try {
+    progStar = program(STAR_VS, STAR_FS); progStar3 = program(STAR3D_VS, STAR_FS); progDown0 = program(QUAD_VS, DOWN0_FS);
+    progDown = program(QUAD_VS, DOWN_FS); progComp = program(QUAD_VS, COMP_FS);
+  } catch (e) { fail("The graphics shaders did not compile: " + e.message); throw e; }
+  const emptyVao = gl.createVertexArray(), starVao = gl.createVertexArray(), ballVao = gl.createVertexArray();
+  let starCount = 0;
+  gl.vertexAttrib4f(3, 0, 0, 0, 0);                              // the galaxy has no faces to hide
+  function uploadGalaxy(g) {
+    gl.bindVertexArray(g.ball ? ballVao : starVao);
+    const attr = (loc, data, size) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    attr(0, g.pos, 4); attr(1, g.lnT, 1); attr(2, g.ident, 4);
+    if (g.ball) attr(3, g.nrm, 4);
+    gl.bindVertexArray(null);
+    if (!g.ball) starCount = g.count;
+  }
+  const lutTex = gl.createTexture();
+  function uploadLut(data) {
+    gl.bindTexture(gl.TEXTURE_2D, lutTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, LUT_N, 1, 0, gl.RGBA, gl.FLOAT, data);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  let W = 0, Hh = 0, targets = null;
+  function makeTarget(w, h, internal, type, filter) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, gl.RGBA, type, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { tex, fb, w, h };
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect(), s = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = Math.max(16, Math.round(r.width * s)), h = Math.max(16, Math.round(r.height * s));
+    if (w === W && h === Hh && targets) return;
+    W = w; Hh = h; canvas.width = w; canvas.height = h;
+    if (targets) for (const t of [targets.acc, ...targets.levels]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
+    const acc = ACC32 ? makeTarget(w, h, gl.RGBA32F, gl.FLOAT, gl.NEAREST) : makeTarget(w, h, gl.RGBA16F, gl.HALF_FLOAT, gl.NEAREST);
+    const levels = []; let lw = w, lh = h;
+    for (let k = 1; k <= 5; k++) { lw = Math.max(1, Math.ceil(lw / 2)); lh = Math.max(1, Math.ceil(lh / 2)); levels.push(makeTarget(lw, lh, gl.RGBA16F, gl.HALF_FLOAT, gl.LINEAR)); }
+    targets = { acc, levels };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  const SIGMA = 0.8;
+
+  function render() {
+    if (!targets || !starCount) return;
+    if (st.view === "3d") return render3d();
+    const fi = frameInfo(), half = 0.5 * 10 ** val("logfov") * DEG, pixAng = 2 * half / W;
+    if (checks.auto.checked) {
+      const top = percentile(sampleStats(fi, half).lnw, 99.9);
+      st.autoE = Number.isFinite(top) ? (Math.log(1.5) - top) / LN10 : val("logE");
+    } else st.autoE = null;
+    const E = st.autoE !== null ? st.autoE : val("logE");
+    const lnK = E * LN10 - st.lnRef - Math.log(2 * Math.PI * SIGMA * SIGMA) - 2 * Math.log(pixAng);
+    const B = objBasis(), k = fi.k, vis = visOf(fi);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.acc.fb);
+    gl.viewport(0, 0, W, Hh);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.blendEquation(gl.FUNC_ADD);
+    gl.useProgram(progStar.p);
+    const u = progStar.u;
+    gl.uniformMatrix3fv(u.uBasis, false, [...B[0], ...B[1], ...B[2]]);
+    gl.uniform1f(u.uContract, fi.contr ? 1 / k.gamma : 1);
+    gl.uniform1f(u.uBetaT, k.beta * fi.t / KPC_LY); gl.uniform1f(u.uB, fi.b / KPC_LY);
+    gl.uniform1f(u.uBeta, k.beta); gl.uniform1f(u.uGamma, k.gamma); gl.uniform1f(u.uOmb, k.omb); gl.uniform1f(u.uOmv2, k.omv2);
+    gl.uniform1f(u.uDelay, fi.delay ? 1 : 0); gl.uniform1f(u.uDoppler, checks.fxS.checked ? 1 : 0);
+    gl.uniform1f(u.uIdentity, st.colour === "identity" ? 1 : 0);
+    gl.uniform1f(u.uVisG, vis.G); gl.uniform1f(u.uVisOmb, vis.omb);
+    gl.uniform3fv(u.uRight, fi.cam.right); gl.uniform3fv(u.uUp, fi.cam.up); gl.uniform3fv(u.uFwd, fi.cam.f);
+    gl.uniform1f(u.uHalfFov, half); gl.uniform1f(u.uAspect, W / Hh); gl.uniform1f(u.uLnK, lnK);
+    gl.uniform1f(u.uMaxLn, ACC32 ? 60 : 10); gl.uniform1f(u.uSigma, SIGMA); gl.uniform1f(u.uMaxPoint, MAX_POINT);
+    gl.uniform1f(u.uSoft2, SOFT2);
+    gl.uniform1f(u.uLutLnT0, LUT_LNT0); gl.uniform1f(u.uLutStep, LUT_STEP); gl.uniform1i(u.uLutN, LUT_N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lutTex); gl.uniform1i(u.uLut, 0);
+    gl.bindVertexArray(st.object === "ball" ? ballVao : starVao);
+    gl.drawArrays(gl.POINTS, 0, obj().count);
+    gl.disable(gl.BLEND);
+
+    gl.bindVertexArray(emptyVao);
+    let src = targets.acc;
+    targets.levels.forEach((t, kk) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, t.w, t.h);
+      const p = kk === 0 ? progDown0 : progDown;
+      gl.useProgram(p.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform1i(p.u.uSrc, 0);
+      if (kk > 0) gl.uniform2f(p.u.uDst, t.w, t.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      src = t;
+    });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh);
+    gl.useProgram(progComp.p);
+    const c = progComp.u, Lv = targets.levels;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, targets.acc.tex); gl.uniform1i(c.uCore, 0);
+    [["uL2", 1], ["uL3", 2], ["uL4", 3], ["uL5", 4]].forEach(([name, kk], i) => {
+      gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, Lv[kk].tex); gl.uniform1i(c[name], 1 + i);
+    });
+    gl.uniform2f(c.uSize, W, Hh);
+    gl.uniform1f(c.uHalo, checks.halo.checked ? 0.06 : 0);
+    gl.uniform1f(c.uStretch, val("logS") > 0.001 ? 10 ** val("logS") : 0);
+    gl.uniform1f(c.uScale, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    return fi;
+  }
+
+  function setPhysics(u, fi, B) {
+    const k = fi.k;
+    gl.uniformMatrix3fv(u.uBasis, false, [...B[0], ...B[1], ...B[2]]);
+    gl.uniform1f(u.uContract, fi.contr ? 1 / k.gamma : 1);
+    gl.uniform1f(u.uBetaT, k.beta * fi.t / KPC_LY); gl.uniform1f(u.uB, fi.b / KPC_LY);
+    gl.uniform1f(u.uBeta, k.beta); gl.uniform1f(u.uGamma, k.gamma); gl.uniform1f(u.uOmb, k.omb); gl.uniform1f(u.uOmv2, k.omv2);
+    gl.uniform1f(u.uDelay, fi.delay ? 1 : 0); gl.uniform1f(u.uDoppler, checks.fxS.checked ? 1 : 0);
+    gl.uniform1f(u.uIdentity, st.colour === "identity" ? 1 : 0);
+    const vis = visOf(fi); gl.uniform1f(u.uVisG, vis.G); gl.uniform1f(u.uVisOmb, vis.omb);
+    gl.uniform1f(u.uLutLnT0, LUT_LNT0); gl.uniform1f(u.uLutStep, LUT_STEP); gl.uniform1i(u.uLutN, LUT_N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lutTex); gl.uniform1i(u.uLut, 0);
+  }
+  // the brightness scale of the 3D view: the 99.7th percentile, over lit pixels, of each pixel's brightest channel
+  let readBuf = null;
+  function percentileOfLit(q) {
+    const n = W * Hh;
+    if (!readBuf || readBuf.length !== 4 * n) readBuf = new Float32Array(4 * n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.acc.fb);
+    gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.FLOAT, readBuf);
+    // a histogram in log2, then the exact value within the bin that holds the percentile
+    const NBIN = 2048, LO = -80, HI = 48, bw = (HI - LO) / NBIN, hist = new Uint32Array(NBIN);
+    let lit = 0;
+    for (let i = 0; i < n; i++) {
+      const m = Math.max(readBuf[4 * i], readBuf[4 * i + 1], readBuf[4 * i + 2]);
+      if (m > 0) { lit++; hist[Math.min(NBIN - 1, Math.max(0, Math.floor((Math.log2(m) - LO) / bw)))]++; }
+    }
+    if (!lit) return 1;
+    const x = q / 100 * (lit - 1), want = Math.floor(x);
+    let acc = 0, bin = 0;
+    for (; bin < NBIN; bin++) { if (acc + hist[bin] > want) break; acc += hist[bin]; }
+    const vals = [];
+    for (let i = 0; i < n; i++) {
+      const m = Math.max(readBuf[4 * i], readBuf[4 * i + 1], readBuf[4 * i + 2]);
+      if (m > 0 && Math.min(NBIN - 1, Math.max(0, Math.floor((Math.log2(m) - LO) / bw))) === bin) vals.push(m);
+    }
+    vals.sort((a, b) => a - b);
+    const j = want - acc, frac = x - want;
+    const v0 = vals[j], v1 = j + 1 < vals.length ? vals[j + 1] : nextAbove(bin);
+    function nextAbove(b0) {           // the smallest lit value above bin b0, for the interpolation at a bin edge
+      let best = Infinity;
+      for (let i = 0; i < n; i++) {
+        const m = Math.max(readBuf[4 * i], readBuf[4 * i + 1], readBuf[4 * i + 2]);
+        if (m > v0 && m < best) best = m;
+      }
+      return Number.isFinite(best) ? best : v0;
+    }
+    return v0 + (v1 - v0) * frac;
+  }
+  const SIGMA3 = 0.7;
+  function render3d() {
+    const fi = frameInfo(), B = objBasis(), cam = cam3d();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.acc.fb);
+    gl.viewport(0, 0, W, Hh);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.blendEquation(gl.FUNC_ADD);
+    gl.useProgram(progStar3.p);
+    const u = progStar3.u;
+    setPhysics(u, fi, B);
+    gl.uniform3fv(u.uRight, cam.right); gl.uniform3fv(u.uUp, cam.up); gl.uniform3fv(u.uFwd, cam.f);
+    gl.uniform3fv(u.uCamPos, cam.pos);
+    gl.uniform1f(u.uAspect, W / Hh); gl.uniform1f(u.uInvTan, 1 / TAN3D); gl.uniform1f(u.uZmin, 1e-6 * len(cam.pos));
+    gl.uniform1f(u.uSigma, SIGMA3); gl.uniform1f(u.uK3, (ACC32 ? 1 : 1e-3) / (2 * Math.PI * SIGMA3 * SIGMA3));   // the scale is normalised away; half floats need headroom
+    gl.bindVertexArray(st.object === "ball" ? ballVao : starVao);
+    const nPts = obj().count;
+    gl.uniform1f(u.uGhost, 0); gl.drawArrays(gl.POINTS, 0, nPts);
+    if (checks.l3True.checked) { gl.uniform1f(u.uGhost, 1); gl.drawArrays(gl.POINTS, 0, nPts); }
+    gl.disable(gl.BLEND);
+    st.scale3 = percentileOfLit(99.7);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh);
+    gl.bindVertexArray(emptyVao);
+    gl.useProgram(progComp.p);
+    const c = progComp.u, Lv = targets.levels;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, targets.acc.tex); gl.uniform1i(c.uCore, 0);
+    [["uL2", 1], ["uL3", 2], ["uL4", 3], ["uL5", 4]].forEach(([name, kk], i) => {
+      gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, Lv[kk].tex); gl.uniform1i(c[name], 1 + i);
+    });
+    gl.uniform2f(c.uSize, W, Hh);
+    gl.uniform1f(c.uHalo, 0); gl.uniform1f(c.uStretch, 8); gl.uniform1f(c.uScale, st.scale3 > 0 ? st.scale3 : 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    fi.cam3 = cam;
+    return fi;
+  }
+
+  // ================= the 3D view's overlays: path, velocity, light rays, the observer =================
+  const ov = $("ov"), viewport = $("viewport");
+  const EARTH = (() => {
+    const n = 40, cv = document.createElement("canvas"); cv.width = cv.height = n;
+    const c = cv.getContext("2d"), im = c.createImageData(n, n);
+    const blob = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = (i + 0.5 - n / 2) / (n / 2 - 1.5), y = (j + 0.5 - n / 2) / (n / 2 - 1.5), r2 = x * x + y * y;
+      const z = Math.sqrt(Math.max(0, 1 - r2));
+      const light = Math.min(1, Math.max(0.25, 0.35 + 0.65 * (-0.45 * x - 0.35 * y + 0.82 * z)));
+      const land = blob(x, y, -0.35, -0.2, 0.28, 0.42) + blob(x, y, -0.15, 0.4, 0.2, 0.3) + blob(x, y, 0.4, -0.3, 0.35, 0.22) + blob(x, y, 0.45, 0.25, 0.18, 0.25) > 0.55;
+      let rgb = land ? [0.30, 0.62, 0.28] : [0.16, 0.42, 0.85];
+      if (Math.abs(y) > 0.82) rgb = [0.95, 0.97, 1.0];
+      rgb = rgb.map(v => v * light);
+      if (r2 <= 1 && r2 > 0.86) rgb = rgb.map((v, k) => 0.5 * v + 0.5 * [0.7, 0.85, 1.0][k]);
+      const edge = Math.min(1, Math.max(0, (1 - Math.sqrt(r2)) * (n / 2))), o = 4 * (j * n + i);
+      rgb.forEach((v, k) => { im.data[o + k] = Math.round(255 * Math.min(1, Math.max(0, v))); });
+      im.data[o + 3] = Math.round(255 * edge);
+    }
+    c.putImageData(im, 0, 0);
+    return cv;
+  })();
+  function drawOverlays(fi) {
+    const r = ov.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
+    const c = ov.getContext("2d");
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+    if (st.view !== "3d" || !fi || !fi.cam3) return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cam = fi.cam3, Wc = r.width, Hc = r.height, P = q => project3d(q, cam, Wc, Hc);
+    const KPC = KPC_LY, b = fi.b / KPC, k = fi.k;
+    const cc = scenePos([0, 0, 0], k.beta * fi.t / KPC, b, k, fi.contr, fi.delay);
+    if (checks.l3Path.checked) {
+      const span = Math.max(Math.abs(cc.re[0]), Math.abs(cc.p[0]), 30) * 1.6;
+      c.strokeStyle = "#8e97a9"; c.lineWidth = 0.8; c.setLineDash([4, 3]); c.beginPath();
+      let pen = false;
+      for (let i = 0; i < 200; i++) {
+        const q = P([-span + 2 * span * i / 199, 0, b]);
+        if (!q) { pen = false; continue; }
+        if (pen) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]);
+        pen = true;
+      }
+      c.stroke(); c.setLineDash([]);
+      if (k.beta > 0) {
+        const q0 = P(cc.p), q1 = P(add(cc.p, [0.25 * span, 0, 0]));
+        if (q0 && q1) {
+          c.strokeStyle = "#8ea2cb"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(q0[0], q0[1]); c.lineTo(q1[0], q1[1]); c.stroke();
+          const a = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]), hl = 8;
+          c.beginPath();
+          c.moveTo(q1[0] - hl * Math.cos(a - 0.45), q1[1] - hl * Math.sin(a - 0.45)); c.lineTo(q1[0], q1[1]);
+          c.lineTo(q1[0] - hl * Math.cos(a + 0.45), q1[1] - hl * Math.sin(a + 0.45)); c.stroke();
+        }
+      }
+    }
+    if (checks.l3Rays.checked) {
+      const B = objBasis(), o = P([0, 0, 0]), g = obj(), vis = visOf(fi);
+      c.strokeStyle = "rgba(241, 162, 76, 0.7)"; c.lineWidth = 0.6;
+      let drawn = 0;
+      if (o) for (const i of (g.ball ? st.raysBall : st.rays)) {   // the ball: the first ten of its candidates on the visible side
+        if (drawn >= 10) break;
+        const re = starCPU(i, fi, B).re;
+        if (g.ball && hiddenCPU(g.nrm[4 * i], g.nrm[4 * i + 1], g.nrm[4 * i + 2], re, vis.G, vis.omb)) continue;
+        const q = P(re);
+        if (!q) continue;
+        drawn++;
+        c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(o[0], o[1]); c.stroke();
+      }
+    }
+    const o = P([0, 0, 0]);
+    if (o) {
+      c.drawImage(EARTH, o[0] - 10, o[1] - 10, 20, 20);
+      c.fillStyle = "#fff"; c.font = `11px ${getComputedStyle(document.documentElement).getPropertyValue("--font-ui") || "sans-serif"}`;
+      c.textAlign = "left"; c.fillText("observer", o[0] + 8, o[1] + 14);
+    }
+  }
+
+  // ================= formatting (as the Python reference) =================
+  const minus = s => s.replace(/-/g, "−");
+  function fmt(x, sig = 4) {
+    if (x === 0 || !Number.isFinite(x)) return String(x);
+    const e = Math.floor(Math.log10(Math.abs(x)));
+    if (e >= -3 && e < 6) {
+      let s = x.toFixed(Math.max(sig - 1 - e, 0));
+      if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+      return minus(s);
+    }
+    return `${minus((x / 10 ** e).toFixed(sig - 1))}&thinsp;×&thinsp;10<sup>${minus(String(e))}</sup>`;
+  }
+  const fmtLy = x => { const a = Math.abs(x); return a >= 1e6 ? `${fmt(x / 1e6)} Mly` : a >= 1e3 ? `${fmt(x / 1e3)} kly` : `${fmt(x)} ly`; };
+  const fmtYr = x => { const a = Math.abs(x), s = x < 0 ? "−" : ""; return a >= 1e6 ? `${s}${fmt(a / 1e6)} Myr` : a >= 1e3 ? `${s}${fmt(a / 1e3)} kyr` : `${s}${fmt(a)} yr`; };
+
+  // ================= readouts =================
+  const ROWS = ["speed v", "γ", "contraction 1/γ", "time t", "seen at θ", "truly at", "look-back time", "closest approach b",
+                "light set out at", "distance now", "Doppler factor D", "Sun-like star seen at", "CMB, hottest direction",
+                "CMB behind the centre", "surface brightness", "apparent rotation", "apparent speed", "3D depth stretch"];
+  const KEY = new Set(["Doppler factor D", "Sun-like star seen at", "seen at θ", "apparent rotation"]);
+  $("info").innerHTML = ROWS.map((r, i) => `<dt>${r}</dt><dd id="r${i}"${KEY.has(r) ? ' class="key"' : ""}></dd>`).join("");
+  function updateReadouts() {
+    const eta = val("eta"), k = kin(eta), b = bLy(), t = tNow();
+    const rows = { "speed v": `${k.beta.toFixed(6)} c`, "γ": fmt(k.gamma, 5), "contraction 1/γ": fmt(1 / k.gamma, 4),
+                   "closest approach b": fmtLy(b), "CMB, hottest direction": `${fmt(T_CMB * Math.exp(eta), 4)} K` };
+    if (moving()) {
+      const { theta: th, r: re } = centreSeen(t, b, k), D = 1 / (k.gamma * (1 - k.beta * Math.cos(th)));
+      const now = Math.hypot(k.beta * t, b), truly = Math.acos(Math.max(-1, Math.min(1, -k.beta * t / now))) / DEG;
+      Object.assign(rows, { "time t": fmtYr(t), "seen at θ": `${(th / DEG).toFixed(2)}°`, "truly at": `${truly.toFixed(2)}°`,
+        "look-back time": fmtYr(re), "light set out at": fmtLy(re), "distance now": fmtLy(now), "Doppler factor D": fmt(D, 5),
+        "Sun-like star seen at": `${fmt(D * T_SUN, 5)} K`, "CMB behind the centre": `${fmt(D * T_CMB, 4)} K`,
+        "surface brightness": `× ${fmt(D ** 4, 4)}`, "apparent rotation": `${(rotationAngle(th, k.beta) / DEG).toFixed(2)}°`,
+        "apparent speed": `${fmt(apparentSpeed(th, k.beta), 4)} c`, "3D depth stretch": `× ${fmt(D, 4)}` });
+    } else Object.assign(rows, { "time t": "at rest", "seen at θ": "—", "truly at": "—", "look-back time": fmtYr(b), "light set out at": fmtLy(b),
+        "distance now": fmtLy(b), "Doppler factor D": "1", "Sun-like star seen at": `${fmt(T_SUN, 5)} K`, "CMB behind the centre": `${fmt(T_CMB, 4)} K`,
+        "surface brightness": "× 1", "apparent rotation": "0°", "apparent speed": "0", "3D depth stretch": "× 1" });
+    ROWS.forEach((r, i) => { $(`r${i}`).innerHTML = rows[r]; });
+
+    $("oEta").textContent = `v = ${k.beta.toFixed(5)} c`;
+    $("oB").innerHTML = fmtLy(b);
+    $("oTilt").textContent = `${val("tilt").toFixed(0)}°`;
+    $("oTurn").textContent = `${minus(val("turn").toFixed(0))}°`;
+    $("oFov").innerHTML = `${fmt(10 ** val("logfov"), 3)}°`;
+    $("oE").innerHTML = `E = 10<sup>${minus(val("logE").toFixed(1))}</sup>`;
+    $("oS").textContent = val("logS") < 0.001 ? "linear" : `asinh ${fmt(10 ** val("logS"), 2)}`;
+    $("oPass").textContent = `${val("pass").toFixed(0)} s`;
+
+    const [contr, delay] = flags(), view = VIEW_NAMES[`${contr},${delay}`];
+    $("note").textContent = view === "camera" ? "" :
+      `Showing ${view}, a construction for comparison, not what a camera records` +
+      (delay ? ". " : `: at this observer time the ${st.object === "ball" ? "ball" : "galaxy"} is drawn where it truly is now. `) + "The readouts always describe the camera view.";
+    const band = st.band;
+    $("tag").innerHTML = st.view === "3d" ? "3D view: where the light set out, in the observer’s space" : `telescope · ${band}${band === "Visible" ? "" : " (false colour)"} · field ${fmt(10 ** val("logfov"), 3)}°` +
+      (st.autoE !== null ? ` · auto exposure 10<sup>${minus(st.autoE.toFixed(1))}</sup>` : "");
+    document.querySelectorAll("[data-band]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.band === band)));
+    document.querySelectorAll("[data-colour]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.colour === st.colour)));
+    document.querySelectorAll("[data-point]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.point === st.point)));
+    document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.view === st.view)));
+    document.querySelectorAll("[data-object]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.object === st.object)));
+    $("orient").hidden = st.object === "ball"; $("ballHint").hidden = st.object !== "ball";
+    $("identBtn").textContent = st.object === "ball" ? "identity (far side orange)" : "identity (azimuth in the disc)";
+    if (obj()) $("tag2").textContent = `${obj().count.toLocaleString("en-US")} ${st.object === "ball" ? "points on the grid" : "point sources"} · ` +
+      (st.view === "3d" ? (COARSE ? "drag to orbit, pinch to zoom" : "drag to orbit, scroll to zoom") : (COARSE ? "" : "scroll to zoom")).replace(/ · $/, "");
+    viewport.classList.toggle("v3d", st.view === "3d");
+    viewport.setAttribute("aria-label", st.view === "3d" ? "3D view" : "Telescope view");
+    const axis = Object.entries(AXIS).find(([, [tl, tn]]) => Math.abs(val("tilt") - tl) < 1e-6 && Math.abs(val("turn") - tn) < 1e-6);
+    document.querySelectorAll("[data-axis]").forEach(x => x.setAttribute("aria-pressed", String(!!axis && x.dataset.axis === axis[0])));
+    $("play").textContent = st.playing ? "Pause" : "Play";
+    $("play").setAttribute("aria-pressed", String(st.playing));
+  }
+
+  // ================= the timeline: angle seen above, observer's time below =================
+  const tl = $("tl");
+  function drawTimeline() {
+    const r = tl.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    tl.width = Math.round(r.width * dpr); tl.height = Math.round(r.height * dpr);
+    const c = tl.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
+    const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const lo = Number(tSlider.min), hi = Number(tSlider.max), pad = 8, w = r.width - 2 * pad;
+    const X = t => pad + (t - lo) / (hi - lo) * w;
+    c.font = `11px ${css("--font-data") || "monospace"}`; c.textAlign = "center";
+    c.strokeStyle = css("--line"); c.fillStyle = css("--muted"); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(pad, 46.5); c.lineTo(pad + w, 46.5); c.stroke();
+    if (!moving()) { c.fillText("at rest: no pass", r.width / 2, 61); return; }
+    const b = bLy(), be = beta();
+    let lastX = -1e9;
+    for (const th of THETA_TICKS) {
+      const x = X(tOfTheta(th * DEG, b, be));
+      c.beginPath(); c.moveTo(x, 14); c.lineTo(x, 19); c.stroke();
+      const label = `${th}°`, wl = c.measureText(label).width, xl = Math.min(Math.max(x, wl / 2 + 1), r.width - wl / 2 - 1);
+      if (xl - wl / 2 > lastX + 5) { c.fillText(label, xl, 11); lastX = xl + wl / 2; }
+    }
+    const span = hi - lo;
+    let step = 10 ** Math.floor(Math.log10(span / 4)); if (span / step > 12) step *= 2;
+    lastX = -1e9;
+    for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9 * span; t += step) {
+      const x = X(t), label = fmtYr(Math.abs(t) < 1e-9 * span ? 0 : t).replace(/&thinsp;×&thinsp;10<sup>(.*)<\/sup>/, "e$1");
+      c.beginPath(); c.moveTo(x, 46); c.lineTo(x, 50); c.stroke();
+      const wl = c.measureText(label).width;
+      const xl = Math.min(Math.max(x, wl / 2 + 1), r.width - wl / 2 - 1);
+      if (xl - wl / 2 > lastX + 6) { c.fillText(label, xl, 62); lastX = xl + wl / 2; }
+    }
+    [[0, "--m0"], [tOfTheta(theta0(val("eta")) * DEG, b, be), "--m1"], [b, "--m2"]].forEach(([t, col]) => {
+      if (t < lo || t > hi) return;
+      const x = X(t); c.strokeStyle = css(col); c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x, 20); c.lineTo(x, 24); c.moveTo(x, 41); c.lineTo(x, 45); c.stroke();
+    });
+  }
+
+  // ================= presets, Reset, wiring =================
+  function setChecks(on) { for (const [k, v] of Object.entries(on)) checks[k].checked = v; }
+  function applyPreset(p) {
+    st.playing = false;
+    for (const k of ["eta", "logb", "logfov", "logE", "logS"]) sliders[k].value = p[k] !== undefined ? p[k] : DEFAULTS[k];
+    if (p.pass !== undefined) sliders.pass.value = p.pass;          // the pace stays unless the preset names it
+    const [tilt, turn] = p.tilt !== undefined ? [p.tilt, p.turn || 0] : AXIS[p.axis || "toward the observer"];
+    sliders.tilt.value = tilt; sliders.turn.value = turn;
+    setChecks({ fxC: true, fxD: true, fxS: p.doppler !== false, auto: !!p.auto });
+    st.point = p.point || "track"; st.view = p.view || "telescope"; st.az = 0; st.el = 10; st.zoom = 1;
+    st.object = p.object || "galaxy"; if (p.colour) st.colour = p.colour;
+    if (moving()) st.theta = p.theta !== undefined ? p.theta : 90;
+    rescaleTimeline();
+    if (moving() && p.time !== undefined) setT(p.time);
+    if (p.fit) fitFov();
+    if (p.play) togglePlay(true); else requestFrame();
+  }
+  function reset() {
+    st.playing = false;
+    for (const [k, v] of Object.entries(DEFAULTS)) sliders[k].value = v;
+    setChecks({ fxC: true, fxD: true, fxS: true, halo: false, auto: false, l3True: false, l3Rays: true, l3Path: true });
+    st.colour = "light"; st.object = "galaxy"; st.point = "track"; st.view = "telescope"; st.theta = 90; st.az = 0; st.el = 10; st.zoom = 1;
+    if (st.band !== "Visible") setBand("Visible");
+    rescaleTimeline(); requestFrame();
+  }
+  $("presets").innerHTML = Object.keys(PRESETS).map(n => `<button type="button" data-preset="${n}">${n}</button>`).join("") +
+    `<button type="button" class="reset" id="reset">Reset</button>`;
+  document.querySelectorAll("[data-preset]").forEach(x => x.addEventListener("click", () => applyPreset(PRESETS[x.dataset.preset])));
+  $("reset").addEventListener("click", reset);
+
+  function togglePlay(on) {
+    st.playing = on === undefined ? !st.playing : on;
+    if (st.playing && moving() && Number(tSlider.value) >= Number(tSlider.max) - 1e-9 * Math.abs(Number(tSlider.max))) setT(Number(tSlider.min));
+    st.lastT = null; requestFrame();
+  }
+  Object.entries(sliders).forEach(([k, s]) => s.addEventListener("input", () => {
+    if (k === "eta" || k === "logb") rescaleTimeline();
+    requestFrame();
+  }));
+  tSlider.addEventListener("input", () => { setT(Number(tSlider.value)); requestFrame(); });
+  document.querySelectorAll("[data-axis]").forEach(x => x.addEventListener("click", () => {
+    const [tilt, turn] = AXIS[x.dataset.axis]; sliders.tilt.value = tilt; sliders.turn.value = turn; requestFrame();
+  }));
+  document.querySelectorAll("[data-colour]").forEach(x => x.addEventListener("click", () => { st.colour = x.dataset.colour; requestFrame(); }));
+  document.querySelectorAll("[data-point]").forEach(x => x.addEventListener("click", () => { st.point = x.dataset.point; requestFrame(); }));
+  document.querySelectorAll("[data-view]").forEach(x => x.addEventListener("click", () => { st.view = x.dataset.view; requestFrame(); }));
+  document.querySelectorAll("[data-object]").forEach(x => x.addEventListener("click", () => { st.object = x.dataset.object; requestFrame(); }));
+  document.querySelectorAll("[data-band]").forEach(x => x.addEventListener("click", () => { setBand(x.dataset.band); requestFrame(); }));
+  Object.values(checks).forEach(x => x.addEventListener("change", requestFrame));
+  $("fit").addEventListener("click", () => { fitFov(); requestFrame(); });
+  $("play").addEventListener("click", () => togglePlay());
+  $("jStart").addEventListener("click", () => { if (moving()) { setT(Number(tSlider.min)); requestFrame(); } });
+  $("jClosest").addEventListener("click", () => jump({ time: 0 }));
+  $("jColours").addEventListener("click", () => jump({ theta: theta0(val("eta")) }));
+  $("jAbeam").addEventListener("click", () => jump({ theta: 90 }));
+  const COARSE = window.matchMedia("(pointer: coarse)").matches;
+  const zoomBy = f => { st.zoom = Math.min(20, Math.max(0.03, st.zoom * f)); };
+  ov.addEventListener("wheel", e => {
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? 33 * e.deltaY : e.deltaY;
+    if (st.view === "3d") zoomBy(1.15 ** (dy / 100));               // one notch of a mouse wheel: × 1.15, as in Python
+    else sliders.logfov.value = Math.min(Number(sliders.logfov.max), Math.max(Number(sliders.logfov.min), val("logfov") + dy * 0.0012));
+    requestFrame();
+  }, { passive: false });
+  // drag to orbit (0.4° per pixel), pinch to zoom; only in the 3D view
+  const pointers = new Map();
+  let drag = null, pinch = null;
+  ov.addEventListener("pointerdown", e => {
+    if (st.view !== "3d") return;
+    ov.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, az: st.az, el: st.el };
+    else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: st.zoom }; drag = null; }
+    viewport.classList.add("dragging");
+  });
+  ov.addEventListener("pointermove", e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (d > 0) st.zoom = Math.min(20, Math.max(0.03, pinch.zoom * pinch.d / d));
+    } else if (drag) {
+      st.az = drag.az - (e.clientX - drag.x) * 0.4;
+      st.el = Math.min(89, Math.max(-89, drag.el + (e.clientY - drag.y) * 0.4));
+    }
+    requestFrame();
+  });
+  const endPointer = e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 1) { const [p] = pointers.values(); drag = { x: p[0], y: p[1], az: st.az, el: st.el }; }
+    if (!pointers.size) { drag = null; viewport.classList.remove("dragging"); }
+  };
+  ov.addEventListener("pointerup", endPointer); ov.addEventListener("pointercancel", endPointer);
+
+  let pending = false;
+  function requestFrame() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+  function frame(now) {
+    pending = false;
+    if (st.playing && moving()) {
+      const dt = st.lastT === null ? 0 : Math.min((now - st.lastT) / 1000, 0.5);
+      st.lastT = now;
+      const lo = Number(tSlider.min), hi = Number(tSlider.max), t = Number(tSlider.value) + dt * (hi - lo) / val("pass");
+      setT(Math.min(t, hi));
+      if (t >= hi) st.playing = false;
+    } else { st.playing = st.playing && moving(); st.lastT = null; }
+    resize(); const fi = render(); drawOverlays(fi); updateReadouts(); drawTimeline();
+    if (st.playing) requestFrame();
+  }
+  const ro = new ResizeObserver(requestFrame); ro.observe(canvas); ro.observe(tl);
+
+  // ================= start =================
+  setTimeout(() => {
+    const N = window.matchMedia("(max-width: 600px)").matches ? 600000 : 1000000;
+    st.galaxy = buildGalaxy(N);
+    uploadGalaxy(st.galaxy);
+    st.ball = buildBall(); uploadGalaxy(st.ball);
+    { let a = 7; const rnd = () => ((a = (a * 1103515245 + 12345) >>> 0) / 4294967296);   // candidates for the ball's rays
+      st.raysBall = Array.from({ length: 60 }, () => Math.floor(rnd() * st.ball.count)); }
+    { let a = 3; const rnd = () => ((a = (a * 1103515245 + 12345) >>> 0) / 4294967296);   // a fixed choice of ten stars
+      st.rays = Array.from({ length: 10 }, () => Math.floor(rnd() * st.galaxy.count)); }
+    setBand("Visible");
+    msg.hidden = true;
+    for (const [k, v] of Object.entries(DEFAULTS)) sliders[k].value = v;
+    st.ready = true;
+    window.__fb = { st, sliders, checks, setT, rescaleTimeline, render, resize, fitFov, applyPreset, reset, setBand, updateReadouts, frameInfo, cam3d, project3d, drawOverlays, get W() { return W; }, get H() { return Hh; }, ROWS, PRESETS, obj, hiddenCPU, visOf, starCPU, objBasis };
+    reset();
+  }, 30);
+}
+</script>
+</body>
+</html>
