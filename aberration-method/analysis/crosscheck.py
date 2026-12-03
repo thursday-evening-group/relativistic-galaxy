@@ -1,8 +1,9 @@
+from pathlib import Path
 """Cross-check: rest-frame aberration versus the manuscript's latency method, star by star."""
 import numpy as np
 from relgal_core import *
 
-xyz, lnA, lnT, parts = load_galaxy("galaxy_snapshot.npz")
+xyz, lnA, lnT, parts = load_galaxy(str(Path(__file__).resolve().parents[2] / "latency-method/analysis/galaxy_snapshot.npz"))
 e = earth_direction()
 def unit(a): a = np.asarray(a, float); return a / np.linalg.norm(a)
 cases = [

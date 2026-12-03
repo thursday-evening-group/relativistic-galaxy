@@ -45,9 +45,9 @@
 \newsavebox{\propbox}
 \newenvironment{proposal}[1]{\par\smallskip\noindent\begin{lrbox}{\propbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{4pt}\vspace{3pt}\textbf{Proposal: #1.}\ }{\vspace{3pt}\end{minipage}\end{lrbox}\colorbox{notebg}{\usebox{\propbox}}\par\smallskip}
 
-\title{\textbf{The Relativistic Galaxy}\\[6pt]
-\large A schmear to accompany the interactive demonstration}
-\date{November 2026, revised 1 December 2026 \textperiodcentered{} Draft for discussion}
+\title{\textbf{Relativistic Galaxy: Aberration Method}\\[6pt]
+\large A schmear to accompany the galaxy-frame demonstration}
+\date{November 2026, revised December 2026}
 \author{}
 
 \begin{document}
@@ -55,21 +55,23 @@
 \vspace{-2.5em}
 
 \begin{abstract}\noindent
-The demonstration shows a galaxy of a million stars, modelled on Andromeda, as a camera would record it from a spaceship moving at relativistic speed. The stars never move. Everything the camera sees changes all the same: the galaxy's position in the sky, its size, its colour and its brightness. This schmear derives every number the demonstration displays, explains how the synthetic galaxy is built and how the picture is drawn, and sets out the design of the finished demonstration. The central result extends the one at the heart of the Relativistic Blackbody Star:
+The demonstration shows a galaxy of a million stars, modelled on Andromeda, as a camera would record it from a spaceship moving at relativistic speed. What the camera records is, in the end, always a picture in the camera's own rest frame. This demonstration works in the galaxy's rest frame, where the stars never move, until the last step, where it transforms the light, not the galaxy, into the camera's rest frame; aberration and the Doppler shift are that transformation. Everything the camera sees changes all the same: the galaxy's position in the sky, its size, its colour and its brightness. This schmear derives every number the demonstration displays, explains how the synthetic galaxy is built and how the picture is drawn, and sets out the design of the finished demonstration. The central result extends the one at the heart of the Relativistic Blackbody Star:
 \begin{center}
 \emph{A moving observer sees the whole sky squeezed toward the direction of motion.}\\[4pt]
 Each star appears in its aberrated direction,\\ as a blackbody at $DT$, with its flux multiplied by $D^2$.
 \end{center}
-Here $D$ is the same relativistic Doppler factor as in the star demonstration. Two ways of computing the picture, one working in the galaxy's frame with aberration and one in the observer's frame with light-travel delays, are shown to agree exactly. The second is now a demonstration of its own, the Relativistic Galaxy Fly-By, with its own schmear; the two demonstrations share a layout and conventions, and their pictures agree pixel for pixel (Section~\ref{sec:companion}).
+Here $D$ is the same relativistic Doppler factor as in the star demonstration. A second way of computing the picture transforms the galaxy instead: it never leaves the observer's rest frame, and follows the light-travel delays. The two are shown to agree exactly, and the second is a demonstration of its own, \emph{Relativistic Galaxy: Latency Method}, with its own schmear~\cite{companion}; the two demonstrations share a layout and conventions, and their pictures agree pixel for pixel (Section~\ref{sec:companion}).
 \end{abstract}
 
 \begin{center}\small
-Companion topic: \href{https://pgcramer.github.io/relativistic-star/}{The Relativistic Blackbody Star}\qquad More topics: \url{https://pgcramer.github.io/}\\
-Demonstration and video: links to be added on publication
+\begin{tabular}{@{}r@{\quad}l@{}}
+Online: & \url{https://thursday-evening-group.github.io/relativistic-galaxy/}\\
+Source code: & \url{https://github.com/thursday-evening-group/relativistic-galaxy}
+\end{tabular}
 \end{center}
 
 \noindent\colorbox{notebg}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\small\vspace{3pt}
-\textbf{Status of this draft.} The demonstration exists as a look test. Its interface was revised on 1 December 2026 to match its companion, the Relativistic Galaxy Fly-By. Sections~\ref{sec:shows}--\ref{sec:render} describe it as built, and every number in them has been computed from its code or from the Python reference module that accompanies this draft. Section~\ref{sec:ui} describes the design of the finished demonstration; items not yet built are set in shaded boxes like this one, and Section~\ref{sec:decisions} lists the decisions still to be made.\vspace{3pt}
+\textbf{Status.} The demonstration is built as a web page. Its interface was revised on 1 December 2026 to match its companion, the Latency Method, and it can now point the camera behind the ship as well as ahead. Until 2 December 2026 it was called \emph{Relativistic Andromeda}, and its companion \emph{Relativistic Galaxy Fly-By}. Both are open source, from the Thursday Evening Group (code under the MIT licence, this schmear under CC BY 4.0). Sections~\ref{sec:shows}--\ref{sec:render} describe the demonstration as built, and every number in them has been computed from its code or from the Python reference module that accompanies it. Section~\ref{sec:ui} describes its design; proposals not yet built are set in shaded boxes like this one, and Section~\ref{sec:decisions} lists the decisions still open.\vspace{3pt}
 \end{minipage}}
 
 %======================================================================
@@ -78,7 +80,7 @@ Demonstration and video: links to be added on publication
 
 The Relativistic Blackbody Star followed one star. This demonstration follows a whole galaxy: a synthetic Andromeda of a million point sources, each a blackbody with its own temperature. The camera rides on a spaceship, and the galaxy stays at rest. The ship can hover 765\,kpc away, where Earth sees Andromeda, or fly past, toward, away from or straight through it.
 
-The display has the same layout as its companion, the Relativistic Galaxy Fly-By: the motion, viewpoint, effects and view controls on the left; the camera view in the middle, with the flight controls beneath it; and the detector band, image controls, readouts and presets on the right. Table~\ref{tab:controls} lists the controls. Velocities are in units of $c$, and as before the speed is set through the rapidity $\eta$, with $v=\tanh\eta$ and $\gamma=\cosh\eta$.
+The display has the same layout as its companion, the Latency Method: the motion, viewpoint, effects and view controls on the left; the camera view in the middle, with the flight controls beneath it; and the detector band, image controls, readouts and presets on the right. Table~\ref{tab:controls} lists the controls. Velocities are in units of $c$, and as before the speed is set through the rapidity $\eta$, with $v=\tanh\eta$ and $\gamma=\cosh\eta$.
 
 \begin{table}[!htbp]
 \centering\small
@@ -96,7 +98,7 @@ inclination, azimuth & & $0$--$180^\circ$, $\pm180^\circ$ & observer's direction
 \multicolumn{4}{@{}l}{\emph{Effects}} \\
 Doppler shift & & on/off & colour and brightness changes; off shows aberration alone, which already contains the light-travel delay and the Lorentz contraction \\
 \multicolumn{4}{@{}l}{\emph{View}} \\
-aim & & galaxy / ahead & point the camera at the galaxy's apparent centre, or along the direction of motion \\
+aim & & galaxy / ahead / behind & point the camera at the galaxy's apparent centre, along the direction of motion, or opposite to it \\
 field of view & & 0.5--$240^\circ$ & full width of the camera image; ``Fit'' frames the disc \\
 \multicolumn{4}{@{}l}{\emph{Flight} (beneath the camera view)} \\
 Play, Start & & & fly along the velocity; return to where the flight began \\
@@ -115,7 +117,7 @@ auto exposure & & on/off & set the exposure from the brightest stars in view \\
 
 The Play button moves the ship along its velocity, and Start brings it back. Two clocks run in the readouts: the galaxy-frame time $t$ and the ship's own clock $\tau=t/\gamma$. Because the stars are fixed in the galaxy's frame, nothing else needs to be updated as the ship moves: each frame is computed from scratch from the ship's position and velocity at that instant.
 
-Figure~\ref{fig:gallery} shows eight views from the look test, one for each preset. They are the subject of the rest of this schmear.
+Figure~\ref{fig:gallery} shows eight views from the demonstration, one for each preset. They are the subject of the rest of this schmear.
 
 \begin{figure}[t]
 \centering
@@ -149,6 +151,8 @@ The physics, by contrast, is well established. James Bradley discovered the aber
 %======================================================================
 \section{Two frames, one picture}
 \label{sec:method}
+
+What the camera records is always a picture in the camera's own rest frame. There are two ways to compute it. One works in the galaxy's rest frame, where the stars stand still, follows the light from each star to the ship there, and in the last step transforms the light, its direction and its frequency, into the camera's rest frame. This demonstration does that, and Sections~3.1--3.3 set it out. The other transforms the galaxy instead: it works throughout in the observer's rest frame, where the galaxy is Lorentz contracted and moving, and follows the light-travel delay from each star (Section~\ref{sec:latency}). The two must give the same picture, and they do.
 
 \subsection{Working in the galaxy's frame}
 
@@ -187,7 +191,7 @@ where $\psi$ is the star's angle from the direction of motion, measured in the g
 
 \subsection{Aberration and the Doppler factor}
 
-The photon has four-momentum $k^\mu=\omega\,(1,-\nhat)$ in the galaxy's frame. The ship's four-velocity is $u^\mu=\gamma\,(1,\beta\vhat)$, so the frequency the ship measures is
+The photon has four-momentum $k^\mu=\omega\,(1,-\nhat)$ in the galaxy's frame, and the last step transforms it into the ship's rest frame. The ship's four-velocity is $u^\mu=\gamma\,(1,\beta\vhat)$, so the frequency the ship measures is
 \begin{equation}
 \omega'=-k_\mu u^\mu=\gamma\,\omega\,(1+\beta\mu).
 \end{equation}
@@ -201,7 +205,7 @@ Boosting the spatial part of $k^\mu$ gives the direction in which the ship's cam
 \boxed{\ \nhat'=\frac{\nhat+\bigl[(\gamma-1)\,\mu+\gamma\beta\bigr]\vhat}{D},\qquad \cos\psi'=\frac{\cos\psi+\beta}{1+\beta\cos\psi}\ }
 \label{eq:aberr}
 \end{equation}
-This is the aberration formula. Every star is seen closer to the direction of motion than it really is, by an amount that grows with speed. Equations~\eqref{eq:Dgal} and~\eqref{eq:aberr} are the whole of the kinematics. The demonstration applies them to each of its million stars in every frame.
+This is the aberration formula. Every star is seen closer to the direction of motion than it really is, by an amount that grows with speed. Equations~\eqref{eq:Dgal} and~\eqref{eq:aberr} are the whole of the kinematics: together they are the Lorentz transformation of the light from the galaxy's rest frame to the camera's. The demonstration applies them to each of its million stars in every frame.
 
 Two further forms are useful. Writing $D$ in terms of the \emph{apparent} angle gives
 \begin{equation}
@@ -286,9 +290,11 @@ The latency method comes into its own when the light sources move relative to on
 \subsection{The companion demonstration}
 \label{sec:companion}
 
-The latency method is now built as a demonstration of its own, the \emph{Relativistic Galaxy Fly-By}, described in its own schmear. It works entirely in the observer's frame: the same synthetic galaxy flies past a resting observer, and switches separate the Lorentz contraction, the light-travel delay and the Doppler shift, which the galaxy-frame method cannot separate. It also has the three-dimensional apparent-position view. The two demonstrations are kept separate, because they answer different questions: the Fly-By explains \emph{why} the picture looks as it does, one effect at a time, on the observer's clock; this one lets the ship go anywhere, along any path, including through the galaxy.
+The latency method is built as a demonstration of its own, \emph{Relativistic Galaxy: Latency Method}, described in its own schmear~\cite{companion}. It never leaves the observer's rest frame: the galaxy itself is transformed into that frame, where the same synthetic galaxy, Lorentz contracted, flies past a resting observer, and switches separate the contraction, the light-travel delay and the Doppler shift, which the galaxy-frame method cannot separate. It also has the three-dimensional apparent-position view. The two demonstrations are kept separate, because they answer different questions: the Latency Method explains \emph{why} the picture looks as it does, one effect at a time, on the observer's clock; this one lets the ship go anywhere, along any path, including through the galaxy.
 
-Both demonstrations end in the observer's frame, so they must draw the same picture. A Fly-By view at observer time $t$, for a galaxy passing at closest distance $b$, is the galaxy-frame view from $\vecO=(-\gamma vt,0,-b)$ relative to the centre, in the Fly-By's axes, with velocity $-v\hat{\mathbf x}$. Five cases were compared, with all $10^6$ stars: at rest; the Fly-By's fly-by seen at $25^\circ$; its Penrose--Terrell case; its ``faster than light'' moment, $t=0$; and its crescent, $\eta=5$ seen abeam from 50\,000 light-years. Star by star, in double precision, the apparent directions agree to between $4\times10^{-16}$ and $2.5\times10^{-12}$\,rad, the Doppler factors to $3\times10^{-12}$ and the emission distances, Eq.~\eqref{eq:re}, to $3\times10^{-12}$. The pictures, drawn on the graphics processor at the same pointing, field and exposure, agree to a pixel correlation of 1.0000 in all five cases, with equal mean levels.
+Both demonstrations end in the camera's rest frame, this one by transforming the light and the Latency Method by transforming the galaxy, so they must draw the same picture. A Latency Method view at observer time $t$, for a galaxy passing at closest distance $b$, is the galaxy-frame view from $\vecO=(-\gamma vt,0,-b)$ relative to the centre, in the Latency Method's axes, with velocity $-v\hat{\mathbf x}$. Five cases were compared, with all $10^6$ stars: at rest; the Latency Method's fly-by seen at $25^\circ$; its Penrose--Terrell case; its ``faster than light'' moment, $t=0$; and its crescent, $\eta=5$ seen abeam from 50\,000 light-years. Star by star, in double precision, the apparent directions agree to between $4\times10^{-16}$ and $2.5\times10^{-12}$\,rad, the Doppler factors to $3\times10^{-12}$ and the emission distances, Eq.~\eqref{eq:re}, to $3\times10^{-12}$. The pictures, drawn on the graphics processor at the same pointing, field and exposure, agree to a pixel correlation of 1.0000 in all five cases, with equal mean levels.
+
+A flight through the galaxy was compared the same way: the Latency Method's fly-through, at $\eta=1.5$ with closest approach 1\,000 light-years from the centre, at seven moments from the start to 20\,000 years after closest approach, with the camera pointed ahead and behind and a $150^\circ$ field. The two web pages agree to a pixel correlation of 1.0000 at all seven moments, with mean levels equal to 0.2\%.
 
 The comparison found one flaw, in this demonstration's single-precision arithmetic at the highest speeds (Section~\ref{sec:numerics}), and it has been fixed. Since 1 December 2026 the two pages also share their interface conventions: the same layout, the same exposure reference and automatic exposure, the same brightness stretch and the same drawing of bright stars. Readouts that give the same quantity carry the same name in both.
 
@@ -440,7 +446,7 @@ The band integrals are those of the star demonstration: Simpson's rule in $\ln\l
 \subsection{Exposure}
 \label{sec:exposure}
 
-As in the star demonstration, exposure 1 is tied to a reference. Here it is the galaxy itself, at rest and seen face-on: the surface brightness of the brightest 1\,kpc square, in the brightest channel of the chosen band, just reaches full scale. The reference is recomputed whenever the band changes, so exposure 1 shows the galaxy at rest well exposed in any band; at rest, the X-ray reference is $10^{-20.5}$ times the visible one. Because the images show surface brightness, the reference does not depend on distance. The companion Fly-By uses the same reference, so an exposure means the same in both. (Until December 2026 the reference was the galaxy seen from Earth's direction, $0.07$ decades brighter, and could be held at the visible band.)
+As in the star demonstration, exposure 1 is tied to a reference. Here it is the galaxy itself, at rest and seen face-on: the surface brightness of the brightest 1\,kpc square, in the brightest channel of the chosen band, just reaches full scale. The reference is recomputed whenever the band changes, so exposure 1 shows the galaxy at rest well exposed in any band; at rest, the X-ray reference is $10^{-20.5}$ times the visible one. Because the images show surface brightness, the reference does not depend on distance. The companion Latency Method uses the same reference, so an exposure means the same in both. (Until December 2026 the reference was the galaxy seen from Earth's direction, $0.07$ decades brighter, and could be held at the visible band.)
 
 With auto exposure on, the exposure is set every frame so that the brightest stars in view reach 1.5 times full scale: a fixed sample of one star in fifty is projected on the processor, in double precision, and the 99.9th percentile of their brightness sets the level. The ``Approaching, in X-rays'' preset uses it, because the exposure it needs, near $10^{-25}$, lies far beyond the slider's range: approaching at $\eta=4$, the galaxy is roughly $10^{25}$ times brighter in X-rays than at rest.
 
@@ -457,7 +463,7 @@ Faint regions are scaled almost linearly and bright ones almost logarithmically,
 \label{sec:numerics}
 
 \begin{itemize}
-\item \textbf{Single precision.} The graphics processor works in 32-bit floating point, and the formulas are written so that it never subtracts nearly equal numbers. Computed directly, $D=\gamma(1+\beta\mu)$ loses its accuracy for stars nearly behind the ship at high speed, where $\mu\approx-1$ and $1+\beta\mu$ is tiny: at $\eta=5$, seen abeam, $D$ was off by up to $1.4\times10^{-3}$, directions by $1.4\times10^{-3}$\,rad and fluxes, deep in the Wien tail, by up to a factor of 3. The shader therefore uses $1+\mu=|\nhat+\vhat|^2/2$, takes $1-\beta=2/(e^{2\eta}+1)$ from the processor, forms $1+\beta\mu=(1-\beta)+\beta(1+\mu)$, and builds the aberrated direction from its components along and across $\vhat$, $[(1+\mu)-(1-\beta)]/(1+\beta\mu)$ and $(\nhat-\mu\vhat)/D$. The errors in the same case fall to $5\times10^{-7}$ in $D$, $6\times10^{-4}$ in $\ln F$ and $1.3\times10^{-5}$\,rad. The cross-check with the Fly-By found the problem (Section~\ref{sec:companion}).
+\item \textbf{Single precision.} The graphics processor works in 32-bit floating point, and the formulas are written so that it never subtracts nearly equal numbers. Computed directly, $D=\gamma(1+\beta\mu)$ loses its accuracy for stars nearly behind the ship at high speed, where $\mu\approx-1$ and $1+\beta\mu$ is tiny: at $\eta=5$, seen abeam, $D$ was off by up to $1.4\times10^{-3}$, directions by $1.4\times10^{-3}$\,rad and fluxes, deep in the Wien tail, by up to a factor of 3. The shader therefore uses $1+\mu=|\nhat+\vhat|^2/2$, takes $1-\beta=2/(e^{2\eta}+1)$ from the processor, forms $1+\beta\mu=(1-\beta)+\beta(1+\mu)$, and builds the aberrated direction from its components along and across $\vhat$, $[(1+\mu)-(1-\beta)]/(1+\beta\mu)$ and $(\nhat-\mu\vhat)/D$. The errors in the same case fall to $5\times10^{-7}$ in $D$, $6\times10^{-4}$ in $\ln F$ and $1.3\times10^{-5}$\,rad. The cross-check with the Latency Method found the problem (Section~\ref{sec:companion}).
 \item \textbf{Logarithms throughout.} Fluxes are carried as logarithms until the last step, as in the star demonstration, and are limited to $e^{60}$ before being added. Where the browser lacks 32-bit blending, a 16-bit image is used, with the limit lowered to $e^{10}$.
 \item \textbf{Galaxy-frame time.} The ship advances by $\beta\,\Delta t$ in each animation step, where $\Delta t$ is the galaxy-frame time set by the flight pace, and its clock by $\Delta t/\gamma$.
 \end{itemize}
@@ -466,14 +472,14 @@ Faint regions are scaled almost linearly and bright ones almost logarithmically,
 \section{Design of the demonstration}
 \label{sec:ui}
 
-\subsection{The look test}
+\subsection{The web page}
 
-Figure~\ref{fig:ui} shows the look test. It keeps the star demonstration's visual language (the same fonts, colours, slider styles and readout table, with the camera view in a 3:2 frame) and, since December 2026, the layout of the companion Fly-By. Eight presets (Table~\ref{tab:presets}) set up the views of Fig.~\ref{fig:gallery}; like the Fly-By's, they set the motion, viewpoint, pointing and exposure and leave the band, halo and pace alone unless they name them, and a separate Reset button restores everything. The readouts are listed in Table~\ref{tab:readouts}.
+Figure~\ref{fig:ui} shows the web page. It keeps the star demonstration's visual language (the same fonts, colours, slider styles and readout table, with the camera view in a 3:2 frame) and, since December 2026, the layout of the companion Latency Method. Eight presets (Table~\ref{tab:presets}) set up the views of Fig.~\ref{fig:gallery}; like the Latency Method's, they set the motion, viewpoint, pointing and exposure and leave the band, halo and pace alone unless they name them, and a separate Reset button restores everything. The readouts are listed in Table~\ref{tab:readouts}.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{figs/ui.jpg}
-\caption{The look test in a desktop browser (upper part of the page), at the ``Passing by'' preset. The galaxy lies abeam, $90^\circ$ from the direction of motion, and is seen $15.41^\circ$ from it; the light now arriving set out 1.104 million light-years away, $\gamma$ times the distance of closest approach.}
+\caption{The demonstration in a desktop browser (upper part of the page), at the ``Passing by'' preset. The galaxy lies abeam, $90^\circ$ from the direction of motion, and is seen $15.41^\circ$ from it; the light now arriving set out 1.104 million light-years away, $\gamma$ times the distance of closest approach.}
 \label{fig:ui}
 \end{figure}
 
@@ -496,7 +502,7 @@ apparent rotation & $\psi-\psi'$ \\
 galaxy-frame time, your clock & time since the flight began, $t$ and $\tau=t/\gamma$ \\
 \bottomrule
 \end{tabular}
-\caption{Readouts. Rows that give the same quantity as one of the Fly-By's carry its name. ``Truly at, galaxy frame'' is not the Fly-By's ``truly at'', which is where the centre is at that moment in the observer's frame.}
+\caption{Readouts. Rows that give the same quantity as one of the Latency Method's carry its name. ``Truly at, galaxy frame'' is not the Latency Method's ``truly at'', which is where the centre is at that moment in the observer's frame.}
 \label{tab:readouts}
 \end{table}
 
@@ -516,7 +522,7 @@ Approaching, in X-rays & head-on at $\eta=4$, 1--10\,nm band, auto exposure; the
 Penrose--Terrell & $\eta=2$, Penrose--Terrell switch on, 80\,kpc in the ship's frame, Doppler shift off, field fitted \\
 \bottomrule
 \end{tabular}
-\caption{Presets. ``At rest'' and ``Penrose--Terrell'' share their names with presets of the Fly-By.}
+\caption{Presets. ``At rest'' and ``Penrose--Terrell'' share their names with presets of the Latency Method.}
 \label{tab:presets}
 \end{table}
 
@@ -529,7 +535,7 @@ Model dust as a smooth, thin exponential disc in the galaxy's frame and dim each
 \begin{proposal}{apparent-position view}
 A second, smaller panel showing the emission points $\mathbf r_e=Dr\,\nhat'$ in three dimensions, as in the manuscript~\cite{cramer}: the galaxy stretched along the line of sight when approaching and flattened when receding, with the camera's line of sight drawn in. It explains, better than any equation, why the image itself is not stretched and where the brightness changes come from. Both methods are already in the reference code, so the panel doubles as a live check.
 
-\noindent\emph{Update, December 2026:} this view now exists as the 3D view of the companion Fly-By demonstration (Section~\ref{sec:companion}).
+\noindent\emph{Update, December 2026:} this view now exists as the 3D view of the companion Latency Method demonstration (Section~\ref{sec:companion}).
 \end{proposal}
 
 \begin{proposal}{sky map}
@@ -545,21 +551,22 @@ A ``Journey to Andromeda'' button: a $1\,g$ flight from Earth's position to the 
 \end{proposal}
 
 \begin{proposal}{video}
-The galaxy builder has been ported to Python with the same random-number generator (\texttt{galaxy\_model.py}, written for the Fly-By), and the browser and Python versions agree point for point. The video toolkit's dashboard and scene modules can now render the galaxy offline at high resolution.
+The galaxy builder has been ported to Python with the same random-number generator (\texttt{galaxy\_model.py}, written for the Latency Method), and the browser and Python versions agree point for point. The video toolkit's dashboard and scene modules can now render the galaxy offline at high resolution.
+
+\noindent\emph{Update, December 2026:} all ten scenes of the video, \emph{Relativistic Galaxy}, are drafted with this toolkit, and both methods appear in it.
 \end{proposal}
 
 \subsection{Decisions to make}
 \label{sec:decisions}
 
 \begin{enumerate}[label=\textbf{\arabic*.}]
-\item \textbf{Name.} ``Relativistic Galaxy'' (the project's name) or ``Relativistic Andromeda'' (the look test's title) for the page, the video and the site folder.
 \item \textbf{Dust.} Add the dust lanes of the first proposal, accepting the extra physics in the schmear, or keep the demonstration strictly stars-only.
 \item \textbf{Rapidity range.} Keep $\eta\le5$, or extend toward 15 for the journey mode; the latter brings the cosmic microwave background into the X-ray band ahead (Section~\ref{sec:model}), which would then have to be modelled or explicitly left out.
 \item \textbf{Which proposals.} Which of the panels above belong in the first public version, and which can wait.
 \item \textbf{The manuscript.} How much of the latency method and the apparent-position view the schmear should carry, and whether it should cite the manuscript or present the method on its own.
 \end{enumerate}
 
-Settled on 1 December 2026: the two demonstrations stay separate, each with its own schmear, and share their layout and conventions.
+Settled on 1 December 2026: the two demonstrations stay separate, each with its own schmear, and share their layout and conventions. Settled on 2 December 2026: the project, and the video, are called \emph{Relativistic Galaxy}, and the two demonstrations \emph{Relativistic Galaxy: Aberration Method} (this one, formerly \emph{Relativistic Andromeda}) and \emph{Relativistic Galaxy: Latency Method} (formerly \emph{Relativistic Galaxy Fly-By}), each named for its method; and both demonstrations, their schmears, the analysis and cross-check code and the video's source are published as open source by the Thursday Evening Group, at the addresses on the first page, with code under the MIT licence and documentation under CC BY 4.0.
 
 %======================================================================
 \section{Things to try}
@@ -569,10 +576,11 @@ Settled on 1 December 2026: the two demonstrations stay separate, each with its 
 \item \textbf{Recede.} Press ``Receding, $\eta=2$''. The galaxy is 7.39 times larger, and only the ring and arms remain, glowing orange. Switch to the thermal-infrared band to bring back the bulge and the old disc.
 \item \textbf{Abeam, but ahead.} Press ``Passing by''. The galaxy is $90^\circ$ from the direction of motion, yet it appears $15.4^\circ$ ahead; compare ``seen at $\theta$'' with ``truly at, galaxy frame'' in the readouts. Press ``aim at the galaxy'' to centre it.
 \item \textbf{Behind you, at rest colour.} From Earth's position, set $\eta=2$ and the direction to $139.6^\circ$. The ship is moving mostly away from the galaxy, but it appears $40.4^\circ$ from straight ahead, with $D=1$ and its rest-frame colours.
-\item \textbf{Dive.} Press ``Dive through the disc'' and watch the galaxy's centre race ahead of the disc as the ship falls inward. Pause, and drag the view to look sideways and back.
+\item \textbf{Dive.} Press ``Dive through the disc'' and watch the galaxy's centre race ahead of the disc as the ship falls inward. Pause near the centre and press ``aim behind'': the sky there is stretched out, dim and red, and almost everything visible is crowded into the view ahead.
 \item \textbf{X-rays.} Press ``Approaching, in X-rays''. At $\eta=4$ the galaxy's 4000--28\,000\,K stars appear at 220\,000--1\,500\,000\,K, and its light peaks in the soft X-ray band. The auto exposure, about $10^{-25}$, shows how much brighter the galaxy is than at rest in the same band.
 \item \textbf{Penrose--Terrell.} Press ``Penrose--Terrell'' and drag the rapidity. The galaxy stays abeam and at the same ship-frame distance, and the disc turns: edge-on at rest, nearly face-on at $\eta=2$, with the ``apparent rotation'' readout at $\arcsin\beta$.
 \item \textbf{Surface brightness.} At rest, change only the distance. The galaxy fills less of the frame but does not grow dimmer.
+\item \textbf{Same flight, other frame.} Press ``Dive through the disc'' here and ``Fly-through'' in the Latency Method. The flights are nearly the same, but one is computed in the galaxy's rest frame and the other in the observer's, and both show the camera's view.
 \end{enumerate}
 
 %======================================================================
@@ -601,7 +609,7 @@ Settled on 1 December 2026: the two demonstrations stay separate, each with its 
 \section*{Appendix: equations and code}
 
 \noindent\begin{minipage}{\linewidth}
-The browser version is the look test, \texttt{relativistic\_andromeda.html}. The Python reference module, \texttt{relgal\_core.py}, uses the star demonstration's Planck and band-integral functions unchanged, and its cross-check script, \texttt{crosscheck.py}, produced Table~\ref{tab:check}. The comparison with the Fly-By of Section~\ref{sec:companion} was made with the scripts \texttt{xcheck\_stars.py}, \texttt{xcheck\_images.py}, \texttt{xcheck\_f32fix.py} and \texttt{xcheck\_web.py}.
+In the repository, the web page is \texttt{docs/aberration-method/index.html}. The Python reference module, \texttt{aberration-method/analysis/relgal\_core.py}, uses the star demonstration's Planck and band-integral functions unchanged, and its cross-check script, \texttt{crosscheck.py}, produced Table~\ref{tab:check}; the figures are drawn by the \texttt{fig\_*.py} scripts beside it. The comparison with the Latency Method of Section~\ref{sec:companion} was made with the scripts \texttt{xcheck\_stars.py}, \texttt{xcheck\_images.py}, \texttt{xcheck\_f32fix.py}, \texttt{xcheck\_web.py} and \texttt{xcheck\_flythrough.py} in \texttt{crosschecks/}.
 
 \vspace{8pt}
 \begin{center}\small
@@ -623,6 +631,7 @@ auto exposure & Section~\ref{sec:exposure} & --- / \texttt{sampleStats} \\
 
 \begin{thebibliography}{99}
 \bibitem{cramer} P.~G. Cramer, ``A new method for calculating the apparent shape of relativistically moving objects,'' manuscript (14 November 2024).
+\bibitem{companion} \emph{Relativistic Galaxy: Latency Method}, schmear to accompany the observer-frame demonstration (November 2026, revised December 2026), \url{https://thursday-evening-group.github.io/relativistic-galaxy/}.
 \bibitem{vdmarel} R.~P. van der Marel \emph{et al.}, ``The M31 velocity vector. II. Radial orbit toward the Milky Way and implied Local Group mass,'' \emph{Astrophys.\ J.} \textbf{753}, 8 (2012); arXiv:1205.6864.
 \bibitem{sawala} T.~Sawala \emph{et al.}, ``No certainty of a Milky Way--Andromeda collision,'' \emph{Nature Astronomy} (2025); arXiv:2408.00064.
 \bibitem{li} S.~Li, A.~G. Riess, M.~P. Busch, S.~Casertano, L.~M. Macri and W.~Yuan, ``A sub-2\% distance to M31 from photometrically homogeneous near-infrared Cepheid period-luminosity relations measured with the Hubble Space Telescope,'' \emph{Astrophys.\ J.} \textbf{920}, 84 (2021); arXiv:2107.08029.

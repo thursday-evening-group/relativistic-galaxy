@@ -1,6 +1,8 @@
 import numpy as np, matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 from figstyle import *
+from pathlib import Path
+FIGS = Path(__file__).resolve().parents[2] / "writeups/aberration-method/figs"
 from relgal_core import rapidity_to, aberrate, ln_channels, srgb_encode, T_SUN
 
 rng = np.random.default_rng(7)
@@ -33,5 +35,5 @@ for ax, eta in zip(axs, [0, 1, 2]):
         ax.plot(th0 * np.cos(t), th0 * np.sin(t), color="#f1a24c", lw=0.8, ls="--")
     ax.set_xlim(-186, 186); ax.set_ylim(-186, 186); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title(fr"$\eta={eta}$" + ("" if eta == 0 else fr",  $v={beta:.3f}$"), fontsize=10)
-fig.savefig("../schmear/figs/sky.pdf")
+fig.savefig(str(FIGS / "sky.pdf"))
 print("ok")

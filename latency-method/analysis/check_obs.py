@@ -1,8 +1,9 @@
+from pathlib import Path
 import numpy as np
 from relgal_core import load_galaxy, aberrate
 from relgal_obs import *
 
-xyz, lnA, lnT, parts = load_galaxy("galaxy_snapshot.npz")
+xyz, lnA, lnT, parts = load_galaxy(str(Path(__file__).resolve().parents[2] / "latency-method/analysis/galaxy_snapshot.npz"))
 eta = 2.0; beta, gamma = np.tanh(eta), np.cosh(eta)
 rng = np.random.default_rng(0)
 for b, t in [(300.0, 0.0), (300.0, 250.0), (60.0, -400.0), (30.0, 35.0)]:

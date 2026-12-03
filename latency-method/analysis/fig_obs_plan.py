@@ -1,11 +1,13 @@
 import numpy as np, matplotlib.pyplot as plt
 from matplotlib.colors import hsv_to_rgb
 from figstyle import *
+from pathlib import Path
+FIGS = Path(__file__).resolve().parents[2] / "writeups/latency-method/figs"
 from relgal_core import load_galaxy
 from relgal_obs import *
 
 eta = 2.0; beta = np.tanh(eta); b = 60.0
-xyz, lnA, lnT, parts = load_galaxy("galaxy_snapshot.npz")
+xyz, lnA, lnT, parts = load_galaxy(str(Path(__file__).resolve().parents[2] / "latency-method/analysis/galaxy_snapshot.npz"))
 keep = np.concatenate([np.arange(s, t) for (nm, s, t) in parts if nm in ("bulge", "old disc", "young population")])
 rng = np.random.default_rng(5); keep = rng.choice(keep, 40000, replace=False)
 g = xyz[keep]
@@ -34,7 +36,6 @@ for ax, th_deg in zip(axs, [20, 90, 160]):
     ax.set_title(fr"seen at $\theta={th_deg}^\circ$" + "\n" + fr"$t={t*3.26156:.0f}$ kyr,  $D={D:.2f}$", fontsize=9)
     ax.set_xlabel("x (kpc)", fontsize=9); ax.tick_params(labelsize=8)
 axs[0].set_ylabel("z (kpc)", fontsize=9)
-fig.savefig("../schmear_obs/figs/plan.pdf", dpi=300)
-fig.savefig("/tmp/claude-0/-home-claude/605c291c-20fd-5553-8f63-62e2a9357437/scratchpad/plan.png", dpi=110)
+fig.savefig(str(FIGS / "plan.pdf"), dpi=300)
 for th_deg in [20, 90, 160]:
     th=np.radians(th_deg); print(th_deg, "t", t_of_theta(th,b,beta), "t in yr", t_of_theta(th,b,beta)*3261.56, "D", 1/(np.cosh(2)*(1-beta*np.cos(th))), "r_e", b/np.sin(th))

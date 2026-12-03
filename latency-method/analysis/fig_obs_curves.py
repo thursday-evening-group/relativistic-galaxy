@@ -1,5 +1,7 @@
 import numpy as np, matplotlib.pyplot as plt
 from figstyle import *
+from pathlib import Path
+FIGS = Path(__file__).resolve().parents[2] / "writeups/latency-method/figs"
 from relgal_core import *
 from relgal_obs import *
 
@@ -21,11 +23,11 @@ b.axhline(1, color=MUTED, lw=0.6, ls=":")
 b.set_xlim(0, 180); b.set_ylim(0, 11); b.set_xticks(range(0, 181, 30))
 b.set_xlabel(r"seen at angle $\theta$ (deg)"); b.set_ylabel(r"apparent speed across the sky ($c$)")
 b.set_title("(b) Apparent speed", loc="left")
-fig.savefig("../schmear_obs/figs/rotation_speed.pdf")
+fig.savefig(str(FIGS / "rotation_speed.pdf"))
 
 # (2) a flyby: eta = 2, against observer time in units of b/c
 eta = 2.0; beta, gamma = np.tanh(eta), np.cosh(eta)
-xyz, lnA, lnT, parts = load_galaxy("galaxy_snapshot.npz")
+xyz, lnA, lnT, parts = load_galaxy(str(Path(__file__).resolve().parents[2] / "latency-method/analysis/galaxy_snapshot.npz"))
 lut = build_lut(VISIBLE)
 Dg = np.exp(np.linspace(np.log(0.05), np.log(12), 120))
 rest = lut_lookup(lut, lnT); m = (lnA[:, None] + rest).max()
@@ -51,8 +53,7 @@ axs[2].set_title("(c) Flux", loc="left"); axs[2].set_ylabel("÷ at rest at dista
 for ax in axs:
     ax.set_xlim(tt[0], tt[-1]); ax.set_xlabel(r"observer time $t$ ($b/c$)")
     for x0 in (0, 1): ax.axvline(x0, color=MUTED, lw=0.6, ls=":")
-fig.savefig("../schmear_obs/figs/flyby.pdf")
-fig.savefig("/tmp/claude-0/-home-claude/605c291c-20fd-5553-8f63-62e2a9357437/scratchpad/flyby.png", dpi=110)
+fig.savefig(str(FIGS / "flyby.pdf"))
 k = np.argmax(np.interp(D, Dg, G) / re**2); kb = np.argmax(D**4 / re**2)
 print("visible peak at t", tt[k], "theta", np.degrees(TH[k]), "value", (np.interp(D, Dg, G) / re**2)[k], "| bol peak t", tt[kb], np.degrees(TH[kb]), (D**4/re**2)[kb])
 print("time from theta=10 to 90:", t_of_theta(np.pi/2,1,beta)-t_of_theta(np.radians(10),1,beta), " from 90 to 170:", t_of_theta(np.radians(170),1,beta)-t_of_theta(np.pi/2,1,beta))

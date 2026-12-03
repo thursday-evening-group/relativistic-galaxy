@@ -1,12 +1,14 @@
 import numpy as np, matplotlib.pyplot as plt
 from matplotlib.colors import hsv_to_rgb
 from figstyle import *
+from pathlib import Path
+FIGS = Path(__file__).resolve().parents[2] / "writeups/latency-method/figs"
 from relgal_core import load_galaxy
 from relgal_obs import *
 
 eta = 2.0; beta = np.tanh(eta); gamma = np.cosh(eta)
-MODES = [("none", False, False, "No delay, no contraction"), ("ruler", True, False, "Contraction only\n(the ruler view)"),
-         ("romer", False, True, "Light delay only\n(the Rømer view)"), ("camera", True, True, "Both\n(the camera view)")]
+MODES = [("none", False, False, "Nothing\n(neither effect)"), ("ruler", True, False, "Contraction only"),
+         ("romer", False, True, "Latency only\n(the Rømer view)"), ("camera", True, True, "Both\n(the camera view)")]
 
 def project(r_e, aim):
     aim = aim / np.linalg.norm(aim)
@@ -26,7 +28,7 @@ N = np.vstack(lines)
 b = 1000.0
 far = N[:, 2] > 0                      # facing away from the observer (who is at -z from the sphere)
 
-gal_xyz, lnA, lnT, parts = load_galaxy("galaxy_snapshot.npz")
+gal_xyz, lnA, lnT, parts = load_galaxy(str(Path(__file__).resolve().parents[2] / "latency-method/analysis/galaxy_snapshot.npz"))
 keep = np.concatenate([np.arange(s, t) for (nm, s, t) in parts if nm in ("bulge", "nucleus", "old disc", "young population")])
 rng = np.random.default_rng(3); keep = rng.choice(keep, 120000, replace=False)
 g = gal_xyz[keep]
@@ -65,5 +67,4 @@ for k, (mode, con, dly, title) in enumerate(MODES):
         inner = R < 20
         print(mode, "row", row, "galaxy width/height (R<20):", np.ptp(X[inner]*d)/np.ptp(Y[inner]*d))
 axs[0, 0].set_ylabel("sphere", fontsize=9); axs[1, 0].set_ylabel("disc axis along\nthe motion", fontsize=9); axs[2, 0].set_ylabel("disc axis toward\nthe observer", fontsize=9)
-fig.savefig("../schmear_obs/figs/fourways.pdf", dpi=300)
-fig.savefig("/tmp/claude-0/-home-claude/605c291c-20fd-5553-8f63-62e2a9357437/scratchpad/fourways.png", dpi=110)
+fig.savefig(str(FIGS / "fourways.pdf"), dpi=300)

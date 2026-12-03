@@ -1,8 +1,10 @@
 import numpy as np, matplotlib.pyplot as plt
 from figstyle import *
+from pathlib import Path
+FIGS = Path(__file__).resolve().parents[2] / "writeups/aberration-method/figs"
 from relgal_core import *
 
-xyz, lnA, lnT, parts = load_galaxy("galaxy_snapshot.npz")
+xyz, lnA, lnT, parts = load_galaxy(str(Path(__file__).resolve().parents[2] / "latency-method/analysis/galaxy_snapshot.npz"))
 e = earth_direction(); O = 765 * e
 lut = build_lut(VISIBLE)
 groups = {"bulge and nucleus": ["bulge", "nucleus"], "old disc": ["old disc"], "young population": ["young population"],
@@ -51,7 +53,7 @@ b.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(1.0, 1.0))
 # colour strip
 for eta, c in zip(etas, colour):
     pass
-fig.savefig("../schmear/figs/populations.pdf")
+fig.savefig(str(FIGS / "populations.pdf"))
 for eta in [-4, -3, -2, -1, 0, 1, 2, 3, 4]:
     k = np.argmin(abs(etas - eta))
     print(f"eta {eta:+d}: D {Dc[k]:.4g}  SB {sb[k]:.3g}  D^4 {Dc[k]**4:.3g}  young {share['young population'][k]:.3f} bulge {share['bulge and nucleus'][k]:.3f} disc {share['old disc'][k]:.3f}  rgb {np.round(255*srgb_encode(colour[k]))}")

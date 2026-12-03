@@ -1,5 +1,7 @@
 import numpy as np, matplotlib.pyplot as plt
 from figstyle import *
+from pathlib import Path
+FIGS = Path(__file__).resolve().parents[2] / "writeups/aberration-method/figs"
 from relgal_core import rapidity_to
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.1), gridspec_kw={"wspace": 0.32})
@@ -27,5 +29,5 @@ b.axhline(1, color=MUTED, lw=0.6, ls=":")
 b.set_xlabel(r"apparent angle $\psi'$ (deg)")
 b.set_ylabel(r"Doppler factor $D$")
 b.set_title("(b) Doppler factor across the sky", loc="left")
-fig.savefig("../schmear/figs/aberration.pdf")
+fig.savefig(str(FIGS / "aberration.pdf"))
 print("ok")
