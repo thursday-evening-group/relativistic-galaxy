@@ -16,37 +16,40 @@ from scene04 import switches
 
 A = gcore.A
 PARAS = [
-    "Now let's turn Lorentz contraction off and turn on latency, or light-travel delay.",
-    "The first surprise is where the galaxy is. At this moment, it's truly passing right beside us. But that's not "
-    "where we see it. The light reaching us now set out one point two million years ago, when the galaxy was far back "
-    "along its path. So we see it there, off in the direction it's coming from. We won't see it beside us for another "
-    "three hundred thousand years.",
-    "The second surprise is its shape. Let's compare the shapes at the moment the galaxy appears beside us. The ball is "
-    "now wider than it is tall, and lopsided. The galaxy facing us hasn't changed. But the galaxy we saw side-on has "
-    "opened out until we're looking at it almost face-on.",
-    "Here's why. Light from the far side of the disc has farther to travel to reach us, so it must have set out "
-    "earlier, when that part of the galaxy was further back along its path. So in our picture the far side appears "
-    "shifted back. Every photograph of a moving object is assembled from light that set out at different times: it's "
-    "a photograph made of many moments. Depth gets turned into width, and a disc we should see edge-on swings round to "
-    "face us.",
-    "This is called the Rømer view. It is named after the Danish astronomer who first measured the speed of light, by "
-    "timing the moons of Jupiter. It's what a camera would show if light took time to travel but there were no "
-    "relativity.",
-    "The simulation can also step outside the camera and show us where every star was when its light was emitted: its "
-    "apparent position in three dimensions. This is the galaxy the camera is really looking at. On its way in, it's "
-    "stretched out along our line of sight, far behind where the galaxy really is. The orange lines are rays of light, "
-    "all arriving at our camera at the same moment, each one from a different time.",
+    "Now let's try a different experiment. Let's turn Lorentz contraction off and turn on latency, or light-travel "
+    "delay.",
+    "The first surprise is where the galaxy is. At this moment, its true position is right beside us. But that's not "
+    "where we see it. The light reaching us now set out more than one million years ago, when the galaxy was far back"
+    " along its path. So we see it there, off in the direction it's coming from. We won't see it beside us for "
+    "another three hundred thousand years.",
+    "The second surprise is its shape. To compare like with like, let's wait those three hundred thousand years, "
+    "until we see the galaxy beside us, just where we saw it in the first two pictures. The ball is now wider than it"
+    " is tall, and lopsided. The galaxy facing us hasn't changed. But the galaxy we saw side-on has opened out until "
+    "we're looking at it almost face-on.",
+    "The reason is latency. Light from the far side of the disc has to travel further to reach us, so it must have "
+    "set out earlier, when that part of the galaxy was further back along its path. So in our picture the far side "
+    "appears shifted back. Every photograph of a moving object is assembled from light that set out at different "
+    "times: it's a photograph made of many moments. Depth gets turned into width, and a disc we should see edge-on "
+    "swings round to face us.",
+    "We call this the Rømer view. It is named after the Danish astronomer who first showed that light takes finite "
+    "time to travel, by timing the moons of Jupiter. This is what a camera would show if light took time to travel "
+    "but there were no relativity.",
+    "The simulation can also step outside the camera and show us where every star was when its light was emitted: its"
+    " apparent position in three dimensions. This is what the camera would actually photograph in this hypothetical "
+    "case. On its way in, this cloud of stars is stretched out along our line of sight, far behind where the galaxy "
+    "really is. The orange lines are rays of light, all arriving at our camera at the same moment, each one from a "
+    "different time.",
 ]
 NARR = V.Narration("5", PARAS)
 C = NARR.cue
 T = dict(
-    turn=C("Now let's turn"), surprise=C("The first surprise"), truly=C("At this moment"), notwhere=C("But that's not"),
+    turn=C("Let's turn Lorentz"), surprise=C("The first surprise"), truly=C("At this moment"), notwhere=C("But that's not"),
     setout=C("The light reaching us"), soweseeit=C("So we see it"), wont=C("We won't see"), second=C("The second surprise"),
-    compare=C("Let's compare"), ball=C("The ball is now"), facing=C("The galaxy facing us"), sideon=C("But the galaxy we"),
-    why=C("Here's why"), far=C("Light from the far"), earlier=C("so it must have"), shifted=C("So in our picture"),
-    every=C("Every photograph"), depth=C("Depth gets turned"), romer=C("This is called"), named=C("It is named"),
-    relativity=C("It's what a camera"), step=C("The simulation can"), apparent=C("apparent position in"),
-    really=C("This is the galaxy"), onitsway=C("On its way in"), orange=C("The orange lines"), end=NARR.duration,
+    compare=C("To compare like"), ball=C("The ball is now"), facing=C("The galaxy facing us"), sideon=C("But the galaxy we"),
+    why=C("The reason is"), far=C("Light from the far"), earlier=C("so it must have"), shifted=C("So in our picture"),
+    every=C("Every photograph"), depth=C("Depth gets turned"), romer=C("We call this"), named=C("It is named"),
+    relativity=C("This is what a camera"), step=C("The simulation can"), apparent=C("apparent position in"),
+    really=C("This is what the camera"), onitsway=C("On its way in"), orange=C("The orange lines"), end=NARR.duration,
 )
 ETA = G.ETA
 BETA, GAMMA = float(np.tanh(ETA)), float(np.cosh(ETA))
@@ -229,7 +232,7 @@ def frame(t):
     caption(ov, t, T["relativity"], T["step"] - 0.1, "What a camera would show if light took time to travel, but there were no relativity", y=cy, size=34)
     caption(ov, t, T["orange"], T["end"] + 1, "Rays of light arriving at our camera together, each from a different time", y=cy)
     V.compact_card(ov, t, T["romer"] + 0.3, T["relativity"] - 0.2, "Rømer view",
-                   "named after Ole Rømer, who first measured the speed of light (1676)")
+                   "named after Ole Rømer, who first showed that light takes time to travel (1676)")
     V.term_card(ov, t, T["apparent"] + 0.8, "Apparent position", "Where a star was when the light we now see set out.",
                 dur=T["onitsway"] - T["apparent"] - 0.6, y0=H - 220)
     return ov.apply(img)

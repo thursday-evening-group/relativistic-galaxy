@@ -14,39 +14,42 @@ from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, 
 
 A = gcore.A
 PARAS = [
-    "Now let's look at the pass as a whole, as it unfolds on our clock. The marks along the top of the timeline show "
-    "where we see the galaxy. Notice how they're crowded together at the start. The whole approach, from far away to "
-    "beside us, is over almost before it begins. Getting from ten degrees to ninety takes about three hundred and "
-    "seventy thousand years. Getting from ninety degrees to a hundred and seventy takes three and a half million years.",
-    "Once again, the reason is the latency. As the galaxy approaches, it's chasing its own light. Light from each new "
-    "position has a little less far to travel than the light before it, so it arrives bunched together, and the "
-    "approach plays back in fast forward. As the galaxy recedes, the opposite happens, and the departure plays out in "
-    "slow motion.",
-    "In fact, on the way in, the galaxy's image races across our sky at an apparent speed that is more than three and "
-    "a half times the speed of light. Nothing is really moving that fast. It's an illusion, made by the same bunching "
-    "of the light. Astronomers see exactly this effect in the jets of M87, the galaxy we met in our last video: blobs "
-    "of gas that appear to be moving several times faster than light.",
-    "One last picture, from the far end of our speed range: ninety-nine point nine nine percent of the speed of light, "
-    "passing just fifty thousand light-years away. The galaxy is now so strongly redshifted that a star like our Sun "
-    "would appear to have a temperature of only about eighty kelvin. Only the very hottest stars still glow at all, a "
-    "deep red, and the disc is turned almost edge-on, so it appears as a thin line. But the line is bent into an arc.",
-    "That bend is the latency, the finite speed of light, at work once more. The ends of the disc are farther from us "
-    "than its middle, so their light was emitted earlier, when the galaxy was further back along its path. So the ends "
-    "trail behind. Turn off the light delay, and the arc disappears, replaced by a straight line. And because the ends "
-    "are seen a little closer to the direction the galaxy is coming from, they're blueshifted a bit more, which makes "
-    "them noticeably brighter: the net result is a crescent with glowing horns.",
+    "Now let's look at our galactic fly-by as a whole, as it unfolds according to the observer's clock. The marks "
+    "along the top of the timeline show where we see the galaxy. At the start, they're crowded together very closely."
+    " The entire approach, from far away to beside us, occurs very quickly, in astronomical terms. Going from ten "
+    "degrees to ninety takes less than four hundred thousand years. On the other hand, going from ninety degrees to a"
+    " hundred and seventy takes about three and a half million years.",
+    "Once again, the reason is latency. As the galaxy approaches, it's chasing its own light. Light from each new "
+    "position has slightly less distance to travel than the light that was emitted before, so it arrives bunched "
+    "together, and the approach seems to operate in fast forward. As the galaxy recedes, the opposite happens, and "
+    "the departure plays out in slow motion.",
+    "There is another interesting consequence of latency. On the way in, the galaxy's image races across our sky at "
+    "an apparent speed that is more than three times the speed of light. Nothing is really moving that fast. It's an "
+    "illusion, made by this same bunching of the light. Astronomers observe this effect in the jets of M87, the "
+    "galaxy we met in our last video: blobs of gas that appear to be moving several times faster than light.",
+    "One last picture, from the far end of our speed range: ninety-nine point nine nine percent of the speed of "
+    "light, passing just fifty thousand light-years away. The galaxy is now so strongly redshifted that a star like "
+    "our Sun would appear to have a temperature of only about eighty degrees kelvin. Even the hottest stars would now"
+    " appear to be only a few hundred kelvin, far too cool to glow visibly. We can see them only by turning our "
+    "camera's exposure up about a trillion trillion times, and even then they show as a deep red. The disc is turned almost "
+    "edge-on, so it appears as a thin line. But the line is now bent into an arc.",
+    "That arc is another effect of latency, the finite speed of light. The ends of the disc are farther from us than "
+    "its middle, so their light was emitted earlier, when the galaxy was further back along its path. So the ends "
+    "trail behind. If we turn off the latency, the arc turns into a straight line. And because the ends are seen a "
+    "little closer to the direction the galaxy is coming from, they're blueshifted a bit more, which makes them "
+    "noticeably brighter: the net result is a crescent with glowing horns.",
 ]
 NARR = V.Narration("8", PARAS)
 C = NARR.cue
 T = dict(
-    whole=C("Now let's look"), marks=C("The marks along"), crowded=C("Notice how they're"), over=C("The whole approach"),
-    ten=C("Getting from ten"), ninety=C("Getting from ninety"),
+    whole=C("Now let's look"), marks=C("The marks along"), crowded=C("At the start, they're"), over=C("The entire approach"),
+    ten=C("Going from ten"), ninety=C("going from ninety"),
     reason=C("Once again, the"), chasing=C("As the galaxy approaches"), bunched=C("so it arrives bunched"),
-    ff=C("and the approach plays"), recedes=C("As the galaxy recedes"), slow=C("in slow motion"),
-    infact=C("In fact, on"), nothing=C("Nothing is really"), illusion=C("It's an illusion"), m87=C("Astronomers see"),
-    last=C("One last picture"), passing=C("passing just fifty"), red=C("The galaxy is now"), hottest=C("Only the very"),
-    arc=C("But the line"), bend=C("That bend is"), ends=C("The ends of the"), trail=C("So the ends"),
-    off=C("Turn off the"), because=C("And because the"), brighter=C("which makes them"), horns=C("the net result"),
+    ff=C("and the approach seems"), recedes=C("As the galaxy recedes"), slow=C("in slow motion"),
+    another=C("There is another"), infact=C("On the way in"), nothing=C("Nothing is really"), illusion=C("It's an illusion"), m87=C("Astronomers observe"),
+    last=C("One last picture"), passing=C("passing just fifty"), red=C("The galaxy is now"), hottest=C("Even the hottest"),
+    arc=C("But the line"), bend=C("That arc is"), ends=C("The ends of the"), trail=C("So the ends"),
+    off=C("If we turn"), because=C("And because the"), brighter=C("which makes them"), horns=C("the net result"),
     end=NARR.duration,
 )
 ETA, B = 2.0, 100 * gcore.KPC
@@ -292,21 +295,21 @@ def frame(t):
     img = V.blank()
     ov = Overlay()
     a1 = window(t, T["whole"] - 0.4, T["reason"] - 0.2, 0.6)
-    a2 = window(t, T["reason"] + 0.3, T["infact"] - 0.2, 0.6)
-    a3 = window(t, T["infact"] + 0.3, T["last"] - 0.2, 0.6)
+    a2 = window(t, T["reason"] + 0.3, T["another"] - 0.2, 0.6)
+    a3 = window(t, T["another"] + 0.3, T["last"] - 0.2, 0.6)
     a4 = ramp(t, T["last"] + 0.3, T["last"] + 0.9)
     part1(img, ov, t, a1)
     part2(img, ov, t, a2)
     part3(img, ov, t, a3)
     part4(img, ov, t, a4)
     cy = H - 38
-    caption(ov, t, T["over"], T["ten"] - 0.2, "The whole approach is over almost before it begins", y=110)
-    caption(ov, t, T["reason"] + 0.5, T["chasing"] - 0.1, "The reason: the latency", y=cy)
+    caption(ov, t, T["over"], T["ten"] - 0.2, "The entire approach is over very quickly", y=110)
+    caption(ov, t, T["reason"] + 0.5, T["chasing"] - 0.1, "The reason: latency", y=cy)
     caption(ov, t, T["chasing"] + 0.3, T["recedes"] - 0.1, "Approaching, the galaxy chases its own light", y=cy)
-    caption(ov, t, T["recedes"] + 0.3, T["infact"] - 0.2, "Receding, the light is stretched out", y=cy)
+    caption(ov, t, T["recedes"] + 0.3, T["another"] - 0.2, "Receding, the light is stretched out", y=cy)
     caption(ov, t, T["nothing"], T["m87"] - 0.1, "Nothing moves that fast: an illusion of the bunched light", y=cy)
     caption(ov, t, T["m87"] + 0.3, T["last"] - 0.2, "Seen in the jet of M87: blobs that appear to move several times faster than light", y=cy, size=34)
-    caption(ov, t, T["hottest"], T["arc"] - 0.1, "Only the hottest stars still glow, a deep red", y=cy)
+    caption(ov, t, T["hottest"], T["arc"] - 0.1, "Far too cool to glow: seen only with the exposure turned up 10²⁴ times", y=cy)
     caption(ov, t, T["arc"], T["bend"] - 0.1, "A thin line, bent into an arc", y=cy, color=ACCENT)
     caption(ov, t, T["off"] + 0.6, T["because"] - 0.2, "Light delay off: a straight line", y=cy)
     caption(ov, t, T["horns"], T["end"] + 1, "A crescent with glowing horns", y=cy, color=ACCENT)

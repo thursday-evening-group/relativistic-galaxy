@@ -104,7 +104,7 @@ The reason is latency. Light from the far side of the disc has to travel further
 
 We call this the Rømer view. It is named after the Danish astronomer who first showed that light takes finite time to travel, by timing the moons of Jupiter. This is what a camera would show if light took time to travel but there were no relativity.
 
-The simulation can also step outside the camera and show us where every star was when its light was emitted: its apparent position in three dimensions. This is what the camera would actually photographs in this hypothetical case. On its way in, this cloud of stars is stretched out along our line of sight, far behind where the galaxy really is. The orange lines are rays of light, all arriving at our camera at the same moment, each one from a different time.
+The simulation can also step outside the camera and show us where every star was when its light was emitted: its apparent position in three dimensions. This is what the camera would actually photograph in this hypothetical case. On its way in, this cloud of stars is stretched out along our line of sight, far behind where the galaxy really is. The orange lines are rays of light, all arriving at our camera at the same moment, each one from a different time.
 
 ## 6. Both together: turned, not squashed (about 2 minutes 15 seconds)
 

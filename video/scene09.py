@@ -1,6 +1,7 @@
-"""Scene 9, From the ship: the Aberration Method. The galaxy held still and the ship flying past; the aberration
-sketch (the sky crowding forward as the speed rises); the Passing by preset (truly at 90 deg, seen 15.4 deg from
-straight ahead); Approaching, At rest and Receding (eta = 2); the dive through the disc, ahead, then behind."""
+"""Scene 9, From the ship: the Aberration Method. The galaxy held still and the ship flying past (calculating in
+the galaxy's frame instead of the observer's); the aberration sketch (the sky crowding forward as the speed rises);
+the Passing by preset (truly at 90 deg, seen 15.4 deg from straight ahead); Approaching beside At rest (eta = 2);
+the dive through the disc, ahead, then behind; then Receding (eta = 2) beside the other two."""
 from functools import lru_cache
 
 import numpy as np
@@ -14,33 +15,41 @@ from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, 
 
 A = gcore.A
 PARAS = [
-    "So far we've stayed still and let the galaxy fly past. But motion is relative. We could just as well hold the "
-    "galaxy still and fly past it in a spaceship. Our second simulation does exactly that.",
-    "In this simulation, we work in the galaxy's rest frame, where its stars stand still, until the last step, where we "
-    "transform to the camera's rest frame. What changes is the light. Starlight arriving at a moving ship "
-    "is tipped toward the direction the ship is travelling, just as falling rain seems to come at you from ahead when "
-    "you run. Astronomers call this aberration. At ninety-six percent of the speed of light, the whole sky crowds "
-    "forward. Here the galaxy is directly beside the ship, at ninety degrees to its motion. But the camera sees it "
-    "just fifteen degrees from straight ahead.",
-    "Now fly straight at the galaxy, from where Earth is. It shrinks to a seventh of its size, and turns the same "
-    "pale blue all over, bulge and arms alike. Fly straight away, and it grows seven times larger. The old stars "
-    "vanish completely, and only the ring and the spiral arms remain, glowing orange: the same sorting we saw in the "
-    "fly-by, even more extreme.",
-    "And because the ship can go anywhere, we can dive straight into the galaxy. Watch the centre rush toward us as "
-    "we plunge in. Then look back: the sky behind us is stretched out, dim and red, and almost everything we can see "
-    "is crowded into the view ahead.",
+    "In the computer simulation that we have been using up to now, all calculations are performed in the observer's "
+    "frame of reference, the frame in which the observer is at rest. This seems only natural, since measurements are "
+    "always carried out in the rest frame of the instrument doing the measuring.",
+    "But there is actually another way to do the analysis. We can equally well carry out the calculations within the "
+    "galaxy's frame of reference, provided that, at the very end, we transform our results into the observer's frame."
+    " We will now switch to a new simulation, which operates along these lines.",
+    "In this alternative approach, the operative physical effects are different. Instead of Lorentz contraction and "
+    "latency, we work in terms of an effect known as stellar aberration. (The Doppler shift remains operative in both"
+    " cases.) According to the aberration picture, starlight arriving at the moving ship is tipped toward the "
+    "direction the ship is travelling, just as falling rain seems to come at you from ahead when you run. At "
+    "ninety-six percent of the speed of light, aberration crowds the whole sky forward. The display shows that, in "
+    "reality, the galaxy is directly beside the ship, at ninety degrees to its motion. But because of aberration, the"
+    " camera sees the galaxy in front of us, just fifteen degrees from straight ahead.",
+    "Now let's try another experiment. In this case we will change our direction of motion, and fly directly at the "
+    "galaxy. What we find is that the galaxy shrinks to one seventh of its size, and assumes a pale blue shade.",
+    "As we continue on our collision course, our ship plunges into the galaxy's interior, and we see its centre rush "
+    "toward us. Looking to the rear, the sky is stretched out, dim and red. Almost everything that is visible to our "
+    "sensor is crowded into the front-facing view.",
+    "As a final experiment with this alternative simulation, what if we go back to Earth and fly straight away from "
+    "the galaxy? Now it grows seven times larger. The old stars become invisible to our sensor, and only the ring and"
+    " the spiral arms remain, glowing orange. This is the same sorting we saw before, in the fly-by, but even more "
+    "extreme.",
 ]
 NARR = V.Narration("9", PARAS)
 C = NARR.cue
 T = dict(
-    sofar=C("So far we've"), relative=C("But motion is"), hold=C("We could just"), second=C("Our second simulation"),
-    stars=C("In this simulation"), light=C("What changes is"), tipped=C("Starlight arriving"), rain=C("just as falling"),
-    aberr=C("Astronomers call this"), crowds=C("At ninety-six percent"), beside=C("Here the galaxy"),
-    camera=C("But the camera"),
-    at=C("Now fly straight at"), shrinks=C("It shrinks to"), blue=C("and turns the same"), away=C("Fly straight away"),
-    old=C("The old stars"), sorting=C("the same sorting"),
-    anywhere=C("And because the"), dive=C("we can dive"), watch=C("Watch the centre"), back=C("Then look back"),
-    crowded=C("and almost everything"), end=NARR.duration,
+    sofar=C("In the computer simulation"), natural=C("This seems only"), another=C("But there is"),
+    hold=C("We can equally"), second=C("We will now switch"),
+    stars=C("In this alternative approach"), aberr=C("an effect known"), dopp=C("The Doppler shift remains"),
+    tipped=C("starlight arriving at"), rain=C("just as falling"), crowds=C("At ninety-six percent"),
+    beside=C("The display shows"), camera=C("But because of"),
+    at=C("Now let's try another"), shrinks=C("the galaxy shrinks"), blue=C("and assumes a"),
+    dive=C("As we continue"), watch=C("we see its"), back=C("Looking to the rear"), crowded=C("Almost everything that"),
+    final=C("As a final experiment"), away=C("Now it grows"), old=C("The old stars"), sorting=C("the same sorting"),
+    end=NARR.duration,
 )
 ETA = 2.0
 BETA, GAMMA = float(np.tanh(ETA)), float(np.cosh(ETA))
@@ -65,11 +74,8 @@ def part1(img, ov, t, a):
     yg, yp = 380, 760
     swap = ramp(t, T["hold"], T["hold"] + 1.2)
     # before: the galaxy moves right past Earth; after: the galaxy stays, the ship moves left
-    tt = t - T["sofar"]
-    gx = 300 + 140 * tt if swap < 1 else None
-    gstop = 300 + 140 * (T["hold"] - T["sofar"])
-    gx = gstop if swap > 0 else gx
-    gx = min(gx, W - 300)
+    prog = np.clip((t - T["sofar"]) / max(1.0, T["hold"] - T["sofar"]), 0, 1)
+    gx = 300 + (W // 2 - 300) * prog              # the galaxy drifts to the centre, where it stops when held still
     icon = P.galaxy_icon(240)
     P.dashed(ov, (80, yg), (W - 80, yg), (142, 151, 169), a * (1 - swap))
     P.put_icon(ov, icon, gx, yg, a)
@@ -79,8 +85,8 @@ def part1(img, ov, t, a):
         ov.text((W // 2, yp + 56), "us, still", 28, "Medium", FG, a * (1 - swap), anchor="mm")
         ov.text((gx, yg - 150), "the galaxy, moving at 96% of light", 28, "Medium", VEL, a * (1 - swap), anchor="mm")
     if swap > 0:
-        ts = max(0.0, t - T["hold"])
-        sx = W - 200 - 150 * ts
+        ts = np.clip((t - T["hold"]) / max(1.0, T["stars"] - T["hold"]), 0, 1)
+        sx = W - 200 - (W - 400) * ts
         P.dashed(ov, (80, yp), (W - 80, yp), (142, 151, 169), a * swap)
         ship(ov, sx, yp, 44, a * swap, direction=-1)
         G.arrow(ov, sx - 60, yp, -110, VEL, a * swap, width=4, head=20)
@@ -254,7 +260,7 @@ def dive_view(img, ov, t, a):
     if a <= 0:
         return
     left = round(dive_left(t), 2)
-    a_back = window(t, T["back"], T["end"] + 5, 0.5)
+    a_back = window(t, T["back"], T["final"], 0.5)
     a_split = ramp(t, T["crowded"], T["crowded"] + 0.6)
     if a_split < 1:
         aa = a * (1 - a_split)
@@ -291,27 +297,29 @@ def frame(t):
     a1 = window(t, T["sofar"] - 0.4, T["stars"] - 0.3, 0.6)
     a2 = window(t, T["stars"] + 0.2, T["beside"] + 2.2, 0.6)
     a2b = window(t, T["beside"] + 2.6, T["at"] - 0.2, 0.6)
-    a3 = window(t, T["at"] + 0.1, T["anywhere"] - 0.2, 0.6)
-    a4 = ramp(t, T["anywhere"] + 0.1, T["anywhere"] + 0.7)
+    a3 = window(t, T["at"] + 0.1, T["dive"] - 0.2, 0.6) + ramp(t, T["final"] + 0.1, T["final"] + 0.7)
+    a4 = window(t, T["dive"] + 0.1, T["final"] - 0.1, 0.6)
     part1(img, ov, t, a1)
     sketch(ov, t, a2)
     passing_view(img, ov, t, a2b)
-    three_view(img, ov, t, a3)
+    three_view(img, ov, t, min(1.0, a3))
     dive_view(img, ov, t, a4)
     cy = H - 38
-    caption(ov, t, T["relative"] + 0.2, T["hold"] - 0.1, "Motion is relative", y=cy)
-    caption(ov, t, T["stars"] + 0.6, T["tipped"] - 0.1, "In the galaxy's rest frame the stars stand still; the last step transforms to the camera's", y=cy, size=34)
-    caption(ov, t, T["rain"], T["aberr"] - 0.1, "like rain that seems to come from ahead when you run", y=cy)
+    caption(ov, t, T["sofar"] + 0.5, T["hold"] - 0.1, "So far: every calculation in the observer's rest frame", y=cy)
+    caption(ov, t, T["hold"] + 0.3, T["second"] - 0.1, "Or: calculate in the galaxy's rest frame, then transform to the observer's", y=cy, size=34)
+    caption(ov, t, T["stars"] + 0.6, T["dopp"] - 0.1, "Instead of contraction and latency: stellar aberration", y=cy)
+    caption(ov, t, T["dopp"], T["tipped"] - 0.1, "The Doppler shift applies in both methods", y=cy)
+    caption(ov, t, T["rain"], T["crowds"] - 0.1, "like rain that seems to come from ahead when you run", y=cy)
     caption(ov, t, T["crowds"] + 0.4, T["beside"] - 0.1, "At 96% of light the whole sky crowds forward", y=cy, color=ACCENT)
-    caption(ov, t, T["blue"], T["away"] - 0.1, "pale blue all over, bulge and arms alike", y=cy)
-    caption(ov, t, T["old"], T["sorting"] - 0.1, "Only the ring and the arms remain, glowing orange", y=cy)
-    caption(ov, t, T["sorting"], T["anywhere"] - 0.2, "The same sorting as in the fly-by, even more extreme", y=cy, color=ACCENT)
+    caption(ov, t, T["blue"], T["dive"] - 0.2, "a seventh of the size, and pale blue all over", y=cy)
     caption(ov, t, T["watch"], T["back"] - 0.1, "The centre rushes toward us", y=cy)
     caption(ov, t, T["back"] + 0.5, T["crowded"] - 0.1, "Behind: stretched out, dim and red", y=cy)
-    caption(ov, t, T["crowded"] + 0.6, T["end"] + 1, "Almost everything we can see is crowded into the view ahead", y=cy, color=ACCENT)
+    caption(ov, t, T["crowded"] + 0.6, T["final"] - 0.2, "Almost everything we can see is crowded into the view ahead", y=cy, color=ACCENT)
+    caption(ov, t, T["old"], T["sorting"] - 0.1, "Only the ring and the arms remain, glowing orange", y=cy)
+    caption(ov, t, T["sorting"], T["end"] + 1, "The same sorting as in the fly-by, even more extreme", y=cy, color=ACCENT)
     V.term_card(ov, t, T["aberr"] + 0.3, "Aberration",
                 "The change in the direction of light when it is transformed from one reference frame to another: a moving observer sees everything shifted toward the direction of travel.",
-                dur=T["beside"] - T["aberr"] - 0.2, y0=H - 220)
+                dur=T["dopp"] - T["aberr"] - 0.4, y0=H - 220)
     return ov.apply(img)
 
 

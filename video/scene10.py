@@ -20,40 +20,42 @@ from scene09 import ship
 A = gcore.A
 KPC = gcore.KPC
 PARAS = [
-    "We've now worked out the same view in two completely different ways. In the first simulation we stayed still. "
-    "In other words, our calculations were carried out within the rest frame of the observer. The galaxy itself was "
-    "transformed into our frame, where it is Lorentz contracted, and we followed every star's light from the moment "
-    "it set out. In this approach, the physical effects that govern what we observe are Lorentz contraction, latency "
-    "(finite speed of light), and the Doppler effect. In the second, we worked in the rest frame of the galaxy, and "
-    "then transformed the light into the rest frame of the camera. That transformation is stellar aberration, which "
-    "tips the light's direction, together with the Doppler shift, which changes its colour and brightness. "
-    "Contraction and light delay never enter into that calculation at all. They're built into aberration. Either "
-    "way, what we finally see is the view in the camera's own rest frame. The first method transforms the galaxy into "
-    "that frame; the second transforms the light.",
-    "And so we have an important question: do the two agree? Let's take a look. Here's the moment of closest "
-    "approach, computed both ways. Both show the galaxy fifteen degrees from the direction it's coming from, with the "
-    "same shape and the same colours. Across all million stars, the two pictures match pixel for pixel. And not just "
-    "at this one moment: even diving straight through the galaxy, looking ahead or looking back, the two simulations "
-    "draw the same picture. That isn't a coincidence. It's relativity holding together: two observers, two "
-    "descriptions, one view. One can do the calculation different ways, but the answer must always be the same. This "
-    "is a beautiful fact about mathematics and science in general, and about relativity in particular.",
+    "We've now simulated the same system in two completely different ways. In the first simulation we operated almost"
+    " entirely within the rest frame of the observer. At the very beginning, the galaxy itself was transformed into "
+    "the observer's frame, where it was Lorentz contracted. Then we followed every star's light from the instant it "
+    "was emitted. In this approach, the physical effects that govern what our camera records are Lorentz contraction,"
+    " latency, and the Doppler effect.",
+    "In the second, we worked in the rest frame of the galaxy until the very last step, where we transformed the "
+    "light into the rest frame of the camera. That transformation is stellar aberration, which governs the light's "
+    "apparent direction. Once again we used the Doppler shift to calculate changes in its colour and brightness. "
+    "Contraction and light delay never explicitly enter into this calculation at all. Instead, they're built into "
+    "aberration. Either way, what we finally see is the image collected in the camera's own rest frame. The first "
+    "method transforms the galaxy into that frame; the second transforms the light.",
+    "And so we have an important question: do the two simulations agree? Let's take a look. Here's the moment of "
+    "closest approach, computed both ways. Both show the galaxy fifteen degrees from the direction it's coming from, "
+    "with the same shape and the same colours. Across all million stars, the two pictures match pixel for pixel. And "
+    "not just at this one moment: even diving straight through the galaxy, looking ahead or looking back, the two "
+    "simulations draw the same picture. That isn't a coincidence. It's relativity holding together: two frames of "
+    "reference, two descriptions, one measurement. One can do the calculation different ways, but the answer must "
+    "always be the same. This is a beautiful fact about mathematics and science in general, and about relativity in "
+    "particular.",
     "Everything you've seen in this video comes from these two interactive demonstrations, and you can try them "
-    "yourself. The links are in the description. Fly past a galaxy, switch each effect on and off, or take a ship "
-    "and dive straight through it. And if you'd like the full story, with the mathematics, there's a free write-up "
-    "for each one.",
+    "yourself. The links are in the description. Fly past a galaxy, switch each effect on and off, or take a ship and"
+    " dive straight through it. And if you'd like the full story, with the mathematics, there's a free write-up for "
+    "each one.",
     "Thanks for watching.",
 ]
 NARR = V.Narration("10", PARAS)
 C = NARR.cue
 T = dict(
-    same=C("We've now worked"), first=C("In the first"), words=C("In other words"), contracted=C("The galaxy itself"),
-    effects=C("In this approach"), lorentz=C("are Lorentz contraction"), latency=C("latency finite speed"),
+    same=C("We've now simulated"), first=C("In the first"), words=C("we operated almost"), contracted=C("The galaxy itself"),
+    effects=C("In this approach"), lorentz=C("are Lorentz contraction"), latency=C("latency, and the Doppler"),
     doppler1=C("and the Doppler effect"), second=C("In the second"), aberr=C("stellar aberration"),
-    doppler2=C("together with the"), never=C("Contraction and light"), built=C("They're built into"), either=C("Either way, what"), firstm=C("The first method"),
+    doppler2=C("Once again we used"), never=C("Contraction and light"), built=C("They're built into"), either=C("Either way, what"), firstm=C("The first method"),
     secondm=C("the second transforms"),
     question=C("And so we"), look=C("Let's take a"), closest=C("Here's the moment"), both=C("Both show the"),
     pixel=C("Across all million"), dive=C("And not just"), diving=C("even diving straight"), back=C("or looking back"),
-    draw=C("draw the same"), coinc=C("That isn't a"), observers=C("two observers, two"), calc=C("One can do"),
+    draw=C("draw the same"), coinc=C("That isn't a"), observers=C("two frames of reference"), calc=C("One can do"),
     beautiful=C("This is a"),
     everything=C("Everything you've seen"), links=C("The links are"), fly=C("Fly past a"), story=C("And if you'd"),
     thanks=C("Thanks for watching"), end=NARR.duration,
@@ -90,7 +92,7 @@ def method_card(ov, x, a, title, frame_line, items, t, t_hl):
 def part1(img, ov, t, a):
     if a <= 0:
         return
-    ov.text((W // 2, 80), "The same view, worked out in two completely different ways", 36, "SemiBold", FG, a, anchor="mm")
+    ov.text((W // 2, 80), "The same system, simulated in two completely different ways", 36, "SemiBold", FG, a, anchor="mm")
     # left: the galaxy moves past us
     al = a * ramp(t, T["first"], T["first"] + 0.6)
     pl = method_card(ov, CX_[0], al, "Relativistic Galaxy: Latency Method", "in the observer's rest frame (the camera's)",
@@ -103,7 +105,7 @@ def part1(img, ov, t, a):
         P.put_icon(ov, P.galaxy_icon(120, squeeze=0.27 if t > T["contracted"] else 1.0), gx, yl, al)
         G.arrow(ov, gx + 50, yl, 70, VEL, al, width=3, head=16)
         P.put_icon(ov, P.earth(44), CX_[0] + CW_ // 2, CY_ + 350, al)
-        ov.text((CX_[0] + CW_ // 2, CY_ + 392), "we stay still; the galaxy moves", 24, "Regular", MUTED, al, anchor="mm")
+        ov.text((CX_[0] + CW_ // 2, CY_ + 392), "the observer's rest frame; the galaxy moves", 24, "Regular", MUTED, al, anchor="mm")
     # right: the ship moves past the galaxy
     ar = a * ramp(t, T["second"], T["second"] + 0.6)
     pr = method_card(ov, CX_[1], ar, "Relativistic Galaxy: Aberration Method", "in the galaxy's rest frame, then transformed to the camera's",
@@ -209,7 +211,7 @@ def part2(img, ov, t, a):
     if oa > 0:
         imA, iA, imB, iB, _ = closest(MW, MH)
         V.paste(img, imA, MX, MY, oa * 0.55)
-        ov.text((W // 2, H // 2 - 40), "Two observers, two descriptions, one view", 56, "SemiBold", FG, oa * ramp(t, T["observers"], T["observers"] + 0.6), anchor="mm")
+        ov.text((W // 2, H // 2 - 40), "Two frames of reference, two descriptions, one measurement", 50, "SemiBold", FG, oa * ramp(t, T["observers"], T["observers"] + 0.6), anchor="mm")
         ov.text((W // 2, H // 2 + 40), "the answer must always be the same", 36, "Medium", ACCENT, oa * ramp(t, T["calc"] + 1.5, T["calc"] + 2.1), anchor="mm")
 
 
@@ -281,8 +283,8 @@ def frame(t):
     part3(img, ov, t, 1.0 if T["everything"] - 0.5 < t < T["thanks"] + 0.5 else 0.0)
     end_card(ov, t, ramp(t, T["thanks"] - 0.2, T["thanks"] + 0.5))
     cy = H - 38
-    caption(ov, t, T["first"] + 0.3, T["second"] - 0.2, "First: we stayed still", y=cy)
-    caption(ov, t, T["second"] + 0.3, T["never"] - 0.2, "Second: the galaxy stayed still, and the light was transformed", y=cy)
+    caption(ov, t, T["first"] + 0.3, T["second"] - 0.2, "First: almost entirely in the observer's rest frame", y=cy)
+    caption(ov, t, T["second"] + 0.3, T["never"] - 0.2, "Second: the galaxy's rest frame, with the light transformed at the last step", y=cy)
     caption(ov, t, T["both"] + 0.4, T["pixel"] + 0.4, "the same shape and the same colours", y=cy)
     caption(ov, t, T["pixel"] + 0.8, T["dive"] - 0.2, "pixel for pixel", y=cy, color=ACCENT)
     caption(ov, t, T["draw"], T["coinc"] + 0.1, "the same picture", y=cy, color=ACCENT)

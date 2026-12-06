@@ -1,7 +1,7 @@
 """Scene 2, How fast is fast?: the star video's speed scale with Andromeda (110 km/s) and our galaxy (96 %); the 1 g
 trip to Andromeda with the ship's and Earth's clocks; the two kinds of motion (a galaxy moving across a fixed grid
 beside two galaxies at rest on a stretching grid); the cosmic microwave background as a standard of rest (at rest,
-the Sun's dipole, and at 96 % of light); colliding clusters at about 1 %."""
+the Sun's dipole, and at 96 % of light); the fastest galaxies we know of, still slow."""
 from functools import lru_cache
 
 import numpy as np
@@ -18,51 +18,49 @@ from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, 
 from scene09 import ship
 
 PARAS = [
-    "First, how fast is ninety-six percent of the speed of light, for a galaxy? In reality, Andromeda is moving toward "
-    "us, at about a hundred and ten kilometres per second. This sounds very fast, and in comparison with, say, the "
-    "speed of a muscle car or airplane, it is indeed fast. But when we compare it to the speed of light, it is "
-    "incredibly small: Andromeda's speed is actually about 2,700 times smaller than the speed of light. At that "
+    "First, how fast is ninety-six percent of the speed of light, for a galaxy? In reality, Andromeda is moving "
+    "toward us, at more than a hundred kilometres per second. This sounds very fast, and in comparison with, say, the"
+    " speed of a muscle car or airplane, it is indeed fast. But when we compare it to the speed of light, it is "
+    "incredibly small: Andromeda's speed is actually nearly 3,000 times smaller than the speed of light. At that "
     "speed, relativistic changes in its appearance are too small to see with the naked eye.",
-    "It doesn't matter whether the galaxy flies past us or we fly past it. Only the relative motion counts. So imagine "
-    "a spaceship that accelerates at one g, the pull we feel on Earth, for half the way to Andromeda, then turns round "
-    "and brakes for the other half. The crew would arrive after just under twenty-nine years on board. Back on Earth, "
-    "two and a half million years would have passed. At the halfway point the ship would be moving so fast that its "
-    "clocks run more than a million times slower than ours.",
+    "It doesn't matter whether the galaxy flies past us or we fly past it. Only the relative motion counts. So "
+    "imagine a spaceship that accelerates at one g, the pull we feel on Earth, for half the way to Andromeda, then "
+    "turns round and brakes for the other half. The crew would arrive after just under twenty-nine years on board. "
+    "Back on Earth, two and a half million years would have passed. At the halfway point the ship would be moving so "
+    "fast that its clocks run more than a million times slower than ours.",
     "And how fast do real galaxies move? Here we need to be careful, because galaxies move in two quite different "
     "ways. They can move through space, the way Andromeda is falling toward us. This motion is the type we are all "
-    "familiar with. But there is also an unfamiliar type, which is detectable only at cosmological distances: this is "
-    "the literal expansion of space itself. It is the root cause of the cosmological redshift we met in the last "
+    "familiar with. But there is also an unfamiliar type, which is detectable only at cosmological distances: this is"
+    " the literal expansion of space itself. It is the root cause of the cosmological redshift we met in the last "
     "video. This second, cosmological type of motion can be enormous. Galaxies more than about fourteen billion "
     "light-years away are actually receding from us faster than light. This doesn't break any rule of relativity, "
     "because they aren't moving through space that fast. It is space itself that is expanding.",
     "How can we tell these two types of motion apart? The cosmic microwave background, which is the afterglow of the "
     "Big Bang, gives us a point of reference. Anything moving through space finds that this background is slightly "
     "warmer in the direction of motion, and slightly cooler behind. This method tells us that our Sun is moving "
-    "through space at about three hundred and seventy kilometres per second. This makes the microwave background "
-    "about three thousandths of a kelvin warmer in front of us, while behind us it is cooler by the same amount. "
-    "Allowing for the Sun's own motion within our galaxy, our galaxy and its neighbours together are moving at about "
-    "six hundred kilometres per second. In relativistic terms, we are moving through space quite slowly. If we were "
-    "moving much faster, say ninety-six percent of the speed of light, the microwave background would be about twenty "
-    "kelvin straight ahead, and less than half a kelvin straight behind. It is an interesting fact of nature that even "
-    "the fastest galaxies we know of, in clusters of galaxies colliding with each other, move through space at only "
-    "about one percent of the speed of light.",
-    "That is the kind of motion this video is about: a galaxy moving through space at ninety-six percent of the speed "
-    "of light. No galaxy that we know of comes anywhere close. So, just as with the relativistic star, this is a "
-    "thought experiment, worked out exactly by a computer.",
+    "through space at nearly four hundred kilometres per second. This makes the microwave background about three "
+    "thousandths of a degree kelvin warmer in front of us, while behind us it is cooler by the same amount. In "
+    "relativistic terms, our speed is tiny. If we were moving much faster, say ninety-six percent of the speed of "
+    "light, the microwave background would be about twenty kelvin straight ahead, and less than half a kelvin "
+    "straight behind. Even the fastest galaxies we know of move very slowly compared with light speed.",
+    "What this video is about is a galaxy moving through space at truly relativistic speed: ninety-six percent of the"
+    " speed of light. This high speed breaks no physical law, and yet no one has ever observed such a rapidly moving "
+    "galaxy. So, just as with the relativistic star, this is a thought experiment, worked out exactly by rigorous "
+    "computation.",
 ]
 NARR = V.Narration("2", PARAS)
 C = NARR.cue
 T = dict(
     first=C("First, how fast"), reality=C("In reality, Andromeda"), sounds=C("This sounds very"), compare=C("But when we"),
-    times=C("is actually about"), naked=C("At that speed"),
+    times=C("is actually nearly"), naked=C("At that speed"),
     matter=C("It doesn't matter"), imagine=C("So imagine a"), half=C("for half the"), brakes=C("then turns round"),
     crew=C("The crew would"), earth=C("Back on Earth"), halfway=C("At the halfway"),
     real=C("And how fast"), careful=C("Here we need"), through=C("They can move"), unfamiliar=C("But there is"),
     expansion=C("the literal expansion"), root=C("It is the root"), enormous=C("This second, cosmological"),
     fourteen=C("Galaxies more than"), rule=C("This doesn't break"), space=C("It is space"),
     apart=C("How can we"), cmb=C("The cosmic microwave"), warmer=C("Anything moving through"), sun=C("This method tells"),
-    mk=C("This makes the"), group=C("Allowing for the"), slowly=C("In relativistic terms"), faster=C("If we were"),
-    clusters=C("It is an"), kind=C("That is the"), none=C("No galaxy that"), thought=C("So, just as"),
+    mk=C("This makes the"), slowly=C("In relativistic terms"), faster=C("If we were"),
+    clusters=C("Even the fastest"), kind=C("What this video"), none=C("and yet no"), thought=C("So, just as"),
     end=NARR.duration,
 )
 C_KMS = S.C_KMS
@@ -80,7 +78,6 @@ def scale(ov, t, a):
         (T["first"] - 1.0, 7650 / C_KMS, (255, 214, 140), "S2, near the black\nhole at its centre", "about 3%", -150, dim),
         (T["first"] + 0.8, 0.964, ACCENT, "our imaginary galaxy", "96%", -260, 1.0),
         (T["reality"] + 1.0, 110 / C_KMS, (150, 190, 255), "Andromeda, falling\ntoward us", "110 km/s", -400, 1.0),
-        (T["clusters"] + 2.0, 0.01, (150, 190, 255), "colliding clusters\nof galaxies", "about 1%", -400, 1.0),
     ]
     S.draw(ov, t, a, SCALE_Y, markers)
     ov.text((W // 2, 120), "How fast is fast?", 60, "SemiBold", FG, a, anchor="mm")
@@ -270,8 +267,6 @@ def cmb(img, ov, t, a):
         ov.text((cx, cy + 46), "+3.4 mK straight ahead", 26, "SemiBold", (255, 255, 255), ma, anchor="mm")
         ov.text((x + 60, cy), "−3.4 mK\nbehind", 26, "SemiBold", (255, 255, 255), ma, anchor="lm", spacing=4)
         ov.text((x + MW_ - 60, cy), "−3.4 mK\nbehind", 26, "SemiBold", (255, 255, 255), ma, anchor="rm", spacing=4)
-        ga = a_sun * ramp(t, T["group"] + 2.0, T["group"] + 2.6)
-        ov.text((cx, y + MH_ - 60), "our galaxy and its neighbours: about 620 km/s", 26, "SemiBold", (20, 22, 30), ga, anchor="mm")
         ov.text((W // 2, y + MH_ + 50), "the direction of motion at the centre · colours: ±3.4 thousandths of a kelvin", 28, "Medium", FG, a_sun, anchor="mm")
     if a_fast > 0:
         ov.text((cx, cy), "20.1 K\nstraight ahead", 30, "SemiBold", (255, 255, 255), a_fast, anchor="mm", spacing=4)
@@ -293,9 +288,9 @@ def frame(t):
     caption(ov, t, T["matter"] + 0.3, T["imagine"] - 0.1, "Only the relative motion counts", y=cy)
     caption(ov, t, T["crew"], T["halfway"] - 0.1, "28.6 years on board; 2.5 million years on Earth", y=cy, color=ACCENT)
     caption(ov, t, T["fourteen"], T["space"] + 3.0, "Beyond about 14 billion light-years, galaxies recede faster than light: space itself is expanding", y=cy, size=32)
-    caption(ov, t, T["slowly"], T["faster"] - 0.1, "In relativistic terms, we move through space quite slowly", y=cy)
-    caption(ov, t, T["kind"] + 0.3, T["thought"] - 0.1, "No galaxy we know of comes anywhere close", y=cy)
-    caption(ov, t, T["thought"], T["end"] + 1, "A thought experiment, worked out exactly by a computer", y=cy, color=ACCENT)
+    caption(ov, t, T["slowly"], T["faster"] - 0.1, "In relativistic terms, our speed is tiny", y=cy)
+    caption(ov, t, T["none"], T["thought"] - 0.1, "No one has ever observed a galaxy moving this fast", y=cy)
+    caption(ov, t, T["thought"], T["end"] + 1, "A thought experiment, worked out exactly by rigorous computation", y=cy, color=ACCENT)
     V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion through space, measured against the cosmic microwave background.",
                 dur=T["unfamiliar"] - T["through"] - 3.2, y0=H - 220)
     V.term_card(ov, t, T["expansion"] + 1.5, "Cosmic expansion", "Galaxies carried apart as space itself stretches.",

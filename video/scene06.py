@@ -15,33 +15,34 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, PANEL, VEL, MATCH
 
 PARAS = [
-    "Now let's turn both effects on together. This is what a camera would really record.",
-    "Look at the ball. It's round again, not squashed and not stretched. But its grid has turned: we can see part of "
-    "its far side, the side facing away from us. This is the prediction from our last video. In 1959, Roger Penrose "
-    "and James Terrell showed that a fast-moving ball still looks round, but rotated. Here it is.",
-    "The two effects fit together perfectly. Contraction squeezes the ball, the light delay shifts its far side back, "
-    "and together they make exactly a rotation: at this speed, by about seventy-five degrees. And the circular "
-    "outline of the ball is maintained.",
+    "Now let us turn on both Lorentz contraction and latency, to see how they act in combination.",
+    "Look at the ball. It is round again. It is no longer squashed or stretched. But its grid has rotated: we can see"
+    " part of the far side of the ball, the side facing away from us. This is the prediction from our previous video."
+    " In 1959, Roger Penrose and James Terrell showed that a fast-moving ball still looks round, but rotated. Here it"
+    " is.",
+    "The two effects play together in an interesting way. Lorentz contraction squeezes the ball, while latency acts "
+    "to elongate it. The net result is that the ball retains its circular outline, but is rotated: by about "
+    "seventy-five degrees at this speed.",
     "Now look at the two galaxies, because they can fool you. The galaxy facing us looks just as it did in the "
     "contraction-only picture, squeezed to a quarter of its width. You might think contraction alone was the answer. "
     "And the side-on galaxy looks just as it did in the Rømer view, swung round to face us. You might think light "
     "delay alone was the answer. But both galaxies have simply been turned by the same seventy-five degrees as the "
     "ball. A flat disc turned toward edge-on looks exactly like a squashed disc, and a disc turned from edge-on to "
     "face-on just looks opened out.",
-    "Watch the rotation grow with speed. At rest, the side-on galaxy is a thin line. As it speeds up, it swings round "
-    "until, at ninety-nine and a half percent of the speed of light, we're looking at it almost face-on.",
+    "Watch the rotation grow with speed. At rest, the side-on galaxy is a thin line. As it speeds up, it swings round"
+    " until, at ninety-nine and a half percent of the speed of light, we're looking at it almost face-on.",
     "And the rotation isn't always largest when the galaxy is beside us. Remember the angle of about forty degrees, "
-    "where in our last video the moving star looked exactly like the Sun at rest? At that angle, the galaxy is turned "
-    "the most: ninety-nine degrees. To make that visible, we've given each part of the disc its own fixed colour, "
-    "like a colour wheel. Compared with the galaxy at rest, the colours now run the other way round. We're seeing "
-    "the galaxy from behind.",
+    "where in our last video the moving star looked exactly like the Sun at rest? At that angle, the galaxy is turned"
+    " the most: ninety-nine degrees. To make that visible, we've given each part of the disc its own fixed colour, "
+    "like a colour wheel. Compared with the galaxy at rest, the colours now run the other way round. We're seeing the"
+    " galaxy from behind.",
 ]
 NARR = V.Narration("6", PARAS)
 C = NARR.cue
 T = dict(
-    both=C("Now let's turn both"), camera=C("This is what a camera"), ball=C("Look at the ball"),
-    turned=C("But its grid has turned"), farside=C("far side, the side"), y1959=C("In 1959"), here=C("Here it is"),
-    fit=C("The two effects fit"), rotation=C("exactly a rotation"), outline=C("And the circular outline"),
+    both=C("Now let us turn"), camera=C("to see how"), ball=C("Look at the ball"),
+    turned=C("But its grid has rotated"), farside=C("far side of the"), y1959=C("In 1959"), here=C("Here it is"),
+    fit=C("The two effects play"), rotation=C("The net result is"), outline=C("its circular outline"),
     galaxies=C("Now look at the two"), facing=C("The galaxy facing us"), contr=C("You might think contraction"),
     sideon=C("And the side-on galaxy"), delay=C("You might think light"), simply=C("But both galaxies"),
     flat=C("A flat disc"), watch=C("Watch the rotation"), atrest=C("At rest, the side-on"),
@@ -241,8 +242,8 @@ def frame(t):
 
     # captions (bottom) and term cards (bottom left, compact)
     caption(ov, t, T["turned"], T["y1959"] - 0.2, "Round again, but turned: we see part of its far side", color=ACCENT)
-    caption(ov, t, T["fit"], T["outline"] - 0.2, f"Contraction + light delay = a rotation, by {ROT:.0f}°")
-    caption(ov, t, T["outline"], T["galaxies"] - 0.2, "And the outline is still a circle", color=ACCENT)
+    caption(ov, t, T["fit"] + 0.8, T["rotation"] - 0.2, "Contraction squeezes the ball; latency elongates it")
+    caption(ov, t, T["rotation"], T["galaxies"] - 0.2, f"The net result: still a circle, but rotated by {ROT:.0f}°", color=ACCENT)
     caption(ov, t, T["simply"], T["watch"] - 0.2, f"Both galaxies are simply turned by the same {ROT:.0f}° as the ball", color=ACCENT)
     caption(ov, t, T["atrest"] - 0.3, T["notalways"] - 0.2, "The rotation grows with speed: at η = 3, 99.5% of light, it is 84°")
     caption(ov, t, T["otherway"], T["end"], "The colours run the other way round: we are seeing it from behind", color=ACCENT)

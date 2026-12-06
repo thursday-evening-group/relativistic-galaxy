@@ -10,23 +10,23 @@ import planview as P
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, VEL
 
 PARAS = [
-    "Let us now do an experiment. We remain stationary, here on Earth, and the galaxy flies past us in a straight line "
-    "at ninety-six percent of the speed of light. At its closest, it passes about three hundred thousand light-years "
-    "away. Our clock reads zero at that moment of closest approach.",
+    "Let us now do an experiment. We remain stationary, here on Earth, and the galaxy flies past us in a straight "
+    "line at ninety-six percent of the speed of light. At its closest, it passes about three hundred thousand "
+    "light-years away. Our clock reads zero at that moment of closest approach.",
     "Three effects govern what our camera records, and the simulation lets us switch each one on and off.",
     "The first is Lorentz contraction. Measured by us, a moving object is shorter along its direction of motion. At "
-    "this speed, the galaxy is shortened to about a quarter of its length.",
+    "this speed, the galaxy is nearly four times shorter than it is at rest.",
     "The second is latency, or light-travel delay. Light takes time to reach us, so we see things as they were when "
-    "their light was emitted. We must bear in mind also that our camera creates an image at an instant of time, while "
-    "its shutter is open. What the camera records is a set of rays that all arrive at the same instant of time. For a "
-    "galaxy that's more than a hundred thousand light-years across, light from the far side sets out long before "
-    "light from the near side, if it is to arrive at the camera at the same time.",
-    "The third is the Doppler shift, the effect we met in the star video. It changes the colour and brightness of "
-    "every star.",
-    "Let's switch all three off. This is the image you would see if light arrived instantly and relativity didn't "
-    "exist: the galaxy exactly as it is, at this moment. To make shapes easy to read, we'll watch three objects: the "
-    "gridded ball from our last video, the galaxy with its disc facing us, and the galaxy turned side-on. Now let's "
-    "turn the effects on, one at a time.",
+    "their light was emitted. We must bear in mind also that our camera collects an image at an instant of time, "
+    "while its shutter is open. What the camera records is a set of rays that all arrive at the same instant of time."
+    " For a galaxy that's more than a hundred thousand light-years across, light from the far side sets out long "
+    "before light from the near side, if it is to arrive at the camera at the same instant.",
+    "The third is the Doppler shift, the effect we met in the star video. It changes both the colour and brightness "
+    "of every star.",
+    "Let's switch all three effects off. This is the image you would see if light arrived instantly and relativity "
+    "didn't exist: the galaxy exactly as it is, at this moment. To make shapes easy to read, we'll watch three "
+    "objects: the gridded ball from our last video, the galaxy with its disc facing us, and the galaxy turned "
+    "side-on. Now let's turn the effects on, one at a time.",
 ]
 NARR = V.Narration("3", PARAS)
 C = NARR.cue
@@ -35,7 +35,7 @@ T = dict(
     clock=C("Our clock reads"), approach=C("moment of closest approach"), three=C("Three effects govern"),
     onoff=C("switch each one"), first=C("The first is"), measured=C("Measured by us"), quarter=C("At this speed, the"),
     second=C("The second is"), light=C("Light takes time"), shutter=C("We must bear"), rays=C("What the camera records"),
-    galaxy=C("For a galaxy"), third=C("The third is"), colour=C("It changes the"), off=C("Let's switch all"),
+    galaxy=C("For a galaxy"), third=C("The third is"), colour=C("It changes both"), off=C("Let's switch all"),
     image=C("This is the image"), shapes=C("To make shapes"), ball=C("the gridded ball"), facing=C("the galaxy with its"),
     sideon=C("the galaxy turned"), oneatatime=C("Now let's turn"), end=NARR.duration,
 )

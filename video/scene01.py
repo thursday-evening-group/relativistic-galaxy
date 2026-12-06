@@ -14,45 +14,37 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE
 
 PARAS = [
-    "Hello, and welcome to another installment of the Thursday Evening Group. The title of this video is "
-    "Relativistic Galaxy, and we should define what this actually means. A relativistic galaxy is a galaxy that moves "
-    "through space at speeds which are a substantial fraction of the speed of light. We could equally well define it "
-    "as a galaxy that we race past at such speeds: what we see depends only on the relative motion of the galaxy and "
-    "the observer. Ironically, it turns out that the universe actually does have a natural standard of rest, even "
-    "though, as Einstein taught us, the laws of physics give no way to detect motion through empty space itself. The "
-    "idea is simple. We can measure speed relative to the local cosmic microwave background, the afterglow of the Big "
-    "Bang that fills all of space, much as a sailor measures a ship's speed through the water. We will have more to "
-    "say about this later on. Also, we will model the physics with two different methods, and show that the results "
-    "are entirely consistent.",
+    "Hello, and welcome to another installment of the Thursday Evening Group. The title of this video is Relativistic"
+    " Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large fraction of "
+    "the speed of light relative to an observer.",
     "What you are looking at is the Andromeda Galaxy, our nearest large neighbour: a great spiral of hundreds of "
-    "billions of stars, about two and a half million light-years from Earth. The light reaching us at this moment set "
-    "out long before our own species existed.",
-    "In our last video, we asked what a single star would look like if it were moving at ninety-six percent of the "
-    "speed of light. We found that its colour and brightness change, sometimes dramatically, and that a single number, "
-    "the Doppler factor, determined by the speed and the direction of motion, explains it all.",
-    "Today we're going to ask the same question about an entire galaxy. What would Andromeda look like if it flew past "
-    "us at ninety-six percent of the speed of light?",
+    "billions of stars, about two and a half million light-years from Earth. The light reaching us at this moment set"
+    " out long before our own species existed.",
+    "In our previous video, we asked what a single star would look like if it were moving at ninety-six percent of "
+    "the speed of light. We found that its colour and brightness change, sometimes dramatically, and that a single "
+    "number, the Doppler factor, determined by the speed and the direction of motion, explains it all.",
+    "Today we're going to ask the same question about an entire galaxy. What would Andromeda look like if it flew "
+    "past us at ninety-six percent of the speed of light?",
     "Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and "
     "brightness exactly as our single star did. But as soon as the number of stars increases beyond just one, two "
     "more effects of relativity become visible.",
     "These effects were already there in the star video, but were invisible. The star was shortened along its "
-    "direction of motion, and we saw it where it was in the past, when its light was emitted, not where it was at the "
-    "moment of detection. These effects are called Lorentz contraction, and latency. But because a distant star is "
-    "just a point of light, neither effect could be seen. In this video, we will be looking at a galaxy with a great "
-    "many stars, and the effects of Lorentz contraction and latency will be seen quite clearly.",
+    "direction of motion, and we saw it where it was in the past, when its light was emitted, not where it was at the"
+    " moment of detection. These effects are called Lorentz contraction and latency, the delay while light travels to"
+    " us. But because a distant star is just a point of light, neither effect could be seen. In this video, we will "
+    "be looking at a galaxy with a great many stars, and the effects of Lorentz contraction and latency will be seen "
+    "quite clearly.",
     "We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears to "
-    "have rotated. Today we will observe this directly, and see exactly how three effects work together to create the "
-    "image a camera would actually record. Once again, we are doing a computational thought experiment: every image "
+    "have rotated. Today we will observe this directly, and see exactly how three effects work together to create the"
+    " image a camera would actually record. Once again, we are doing a computational thought experiment: every image "
     "and every number comes from a rigorous calculation.",
 ]
 NARR = V.Narration("1", PARAS)
 C = NARR.cue
 T = dict(
     hello=C("Hello, and welcome"), title=C("The title of"), define=C("A relativistic galaxy is"),
-    equally=C("We could equally"), ironic=C("Ironically, it turns"), measure=C("We can measure"),
-    sailor=C("much as a"), later=C("We will have"), methods=C("Also, we will"),
     looking=C("What you are"), light=C("The light reaching"),
-    last=C("In our last"), found=C("We found that"), number=C("the Doppler factor"),
+    last=C("In our previous"), found=C("We found that"), number=C("the Doppler factor"),
     today=C("Today we're going"), what=C("What would Andromeda"),
     million=C("Our simulated Andromeda"), but=C("But as soon"),
     already=C("These effects were"), shortened=C("The star was"), called=C("These effects are"),
@@ -199,10 +191,7 @@ def frame(t):
     if ta > 0 or ta2 > 0:
         title_card(ov, max(ta, ta2), max(ta2, ramp(t, T["title"] + 1.5, T["title"] + 2.2)))
     cy = H - 38
-    caption(ov, t, T["define"] + 2.6, T["equally"] - 0.1, "A relativistic galaxy: one moving at a substantial fraction of the speed of light", y=cy, size=34)
-    caption(ov, t, T["equally"], T["ironic"] - 0.1, "What we see depends only on the relative motion of galaxy and observer", y=cy, size=34)
-    caption(ov, t, T["measure"], T["later"] - 0.1, "A natural standard of rest: the cosmic microwave background", y=cy, color=ACCENT)
-    caption(ov, t, T["methods"], T["looking"] - 0.2, "Two methods, entirely consistent", y=cy)
+    caption(ov, t, T["define"] + 1.2, T["looking"] - 0.2, "A relativistic galaxy: one moving at a large fraction of the speed of light, relative to an observer", y=cy, size=32)
     caption(ov, t, T["light"], T["last"] - 0.4, "The light we see set out long before our species existed", y=cy)
     caption(ov, t, T["number"], T["today"] - 0.3, "One number explains it all: the Doppler factor, set by the speed and the direction", y=cy, size=34, color=ACCENT)
     caption(ov, t, T["what"], T["million"] - 0.2, "What would Andromeda look like, flying past us at 96% of the speed of light?", y=cy, size=36, color=ACCENT)
