@@ -31,12 +31,9 @@ PARAS = [
     "Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and "
     "brightness exactly as our single star did. But as soon as the number of stars increases beyond just one, two "
     "more effects of relativity become visible.",
-    "These effects were already there in the star video, but were invisible. The star was shortened along its "
-    "direction of motion, and we saw it where it was in the past, when its light was emitted, not where it was at the"
-    " moment of detection. These effects are called Lorentz contraction and latency, the delay while light travels to"
-    " us. But because a distant star is just a point of light, neither effect could be seen. In this video, we will "
-    "be looking at a galaxy with a great many stars, and the effects of Lorentz contraction and latency will be seen "
-    "quite clearly.",
+    "These two effects, Lorentz contraction and latency due to the finite speed of light, are not visible for a "
+    "single star. To see these effects clearly, we need an object that is larger than a point of light, with a shape "
+    "or markings that we can follow. A galaxy such as Andromeda will do nicely.",
     "We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears to "
     "have rotated. Today we will observe this directly, and see exactly how three effects work together to create the"
     " image a camera would actually record. Once again, we are doing a computational thought experiment: every image "
@@ -51,8 +48,8 @@ T = dict(
     last=C("In our previous"), found=C("We found that"), number=C("the Doppler factor"),
     today=C("Today we're going"), what=C("What would Andromeda"),
     million=C("Our simulated Andromeda"), but=C("But as soon"),
-    already=C("These effects were"), shortened=C("The star was"), called=C("These effects are"),
-    point=C("But because a"), many=C("In this video"),
+    already=C("These two effects"), called=C("contraction and latency due"),
+    point=C("are not visible"), many=C("To see these"), andromeda=C("A galaxy such as"),
     prediction=C("We ended the"), rotated=C("In fact, it"), observe=C("Today we will"), thought=C("Once again, we"),
     end=NARR.duration,
 )
@@ -203,7 +200,8 @@ def frame(t):
     caption(ov, t, T["what"], T["million"] - 0.2, "What would Andromeda look like, flying past us at 96% of the speed of light?", y=cy, size=36, color=ACCENT)
     caption(ov, t, T["but"], T["already"] - 0.2, "With more than one star, two more effects of relativity become visible", y=cy, size=34)
     caption(ov, t, T["called"], T["point"] - 0.1, "Lorentz contraction and latency", y=cy, color=ACCENT)
-    caption(ov, t, T["many"] + 1.0, T["prediction"] - 0.4, "With a galaxy, both can be seen quite clearly", y=cy)
+    caption(ov, t, T["many"] + 0.5, T["andromeda"] - 0.2, "We need more than a point of light: a shape, or markings we can follow", y=cy, size=34)
+    caption(ov, t, T["andromeda"] + 0.2, T["prediction"] - 0.4, "A galaxy will do nicely", y=cy, color=ACCENT)
     caption(ov, t, T["observe"], T["thought"] - 0.1, "Three effects together: the image a camera would actually record", y=cy)
     return ov.apply(img)
 

@@ -32,7 +32,7 @@ Today we're going to ask the same question about an entire galaxy. What would An
 
 Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and brightness exactly as our single star did. But as soon as the number of stars increases beyond just one, two more effects of relativity become visible.
 
-These effects were already there in the star video, but were invisible. The star was shortened along its direction of motion, and we saw it where it was in the past, when its light was emitted, not where it was at the moment of detection. These effects are called Lorentz contraction and latency, the delay while light travels to us. But because a distant star is just a point of light, neither effect could be seen. In this video, we will be looking at a galaxy with a great many stars, and the effects of Lorentz contraction and latency will be seen quite clearly.
+These two effects, Lorentz contraction and latency due to the finite speed of light, are not visible for a single star. To see these effects clearly, we need an object that is larger than a point of light, with a shape or markings that we can follow. A galaxy such as Andromeda will do nicely.
 
 We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears to have rotated. Today we will observe this directly, and see exactly how three effects work together to create the image a camera would actually record. Once again, we are doing a computational thought experiment: every image and every number comes from a rigorous calculation.
 
