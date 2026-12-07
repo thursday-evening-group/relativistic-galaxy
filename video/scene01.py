@@ -14,9 +14,12 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE
 
 PARAS = [
-    "Hello, and welcome to another installment of the Thursday Evening Group. The title of this video is Relativistic"
-    " Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large fraction of "
-    "the speed of light relative to an observer.",
+    "Hello everyone, and welcome to another installment of the Thursday Evening Group podcast. Today's topic is the "
+    "Relativistic Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large "
+    "fraction of the speed of light relative to an observer. I should also point out that no such galaxy has ever "
+    "been observed. Nothing in physics forbids it, but there simply is no mechanism in nature powerful enough to "
+    "bring a galaxy to such high speed. Nevertheless, we do wonder what such a galaxy would look like. This is where "
+    "our concept of a computational thought experiment comes into play.",
     "What you are looking at is the Andromeda Galaxy, our nearest large neighbour: a great spiral of hundreds of "
     "billions of stars, about two and a half million light-years from Earth. The light reaching us at this moment set"
     " out long before our own species existed.",
@@ -42,7 +45,8 @@ PARAS = [
 NARR = V.Narration("1", PARAS)
 C = NARR.cue
 T = dict(
-    hello=C("Hello, and welcome"), title=C("The title of"), define=C("A relativistic galaxy is"),
+    hello=C("Hello everyone, and"), title=C("Today's topic is"), define=C("A relativistic galaxy is"),
+    never=C("I should also"), nevertheless=C("Nevertheless, we do"),
     looking=C("What you are"), light=C("The light reaching"),
     last=C("In our previous"), found=C("We found that"), number=C("the Doppler factor"),
     today=C("Today we're going"), what=C("What would Andromeda"),
@@ -191,7 +195,9 @@ def frame(t):
     if ta > 0 or ta2 > 0:
         title_card(ov, max(ta, ta2), max(ta2, ramp(t, T["title"] + 1.5, T["title"] + 2.2)))
     cy = H - 38
-    caption(ov, t, T["define"] + 1.2, T["looking"] - 0.2, "A relativistic galaxy: one moving at a large fraction of the speed of light, relative to an observer", y=cy, size=32)
+    caption(ov, t, T["never"] + 0.3, T["nevertheless"] - 0.2, "No such galaxy has ever been observed: nothing in nature can bring a galaxy to such speed", y=cy, size=30)
+    caption(ov, t, T["nevertheless"] + 0.3, T["looking"] - 0.2, "What would such a galaxy look like? A computational thought experiment", y=cy, color=ACCENT)
+    caption(ov, t, T["define"] + 1.2, T["never"] - 0.2, "A relativistic galaxy: one moving at a large fraction of the speed of light, relative to an observer", y=cy, size=32)
     caption(ov, t, T["light"], T["last"] - 0.4, "The light we see set out long before our species existed", y=cy)
     caption(ov, t, T["number"], T["today"] - 0.3, "One number explains it all: the Doppler factor, set by the speed and the direction", y=cy, size=34, color=ACCENT)
     caption(ov, t, T["what"], T["million"] - 0.2, "What would Andromeda look like, flying past us at 96% of the speed of light?", y=cy, size=36, color=ACCENT)

@@ -44,9 +44,7 @@ PARAS = [
     "light, the microwave background would be about twenty kelvin straight ahead, and less than half a kelvin "
     "straight behind. Even the fastest galaxies we know of move very slowly compared with light speed.",
     "What this video is about is a galaxy moving through space at truly relativistic speed: ninety-six percent of the"
-    " speed of light. This high speed breaks no physical law, and yet no one has ever observed such a rapidly moving "
-    "galaxy. So, just as with the relativistic star, this is a thought experiment, worked out exactly by rigorous "
-    "computation.",
+    " speed of light.",
 ]
 NARR = V.Narration("2", PARAS)
 C = NARR.cue
@@ -60,7 +58,7 @@ T = dict(
     fourteen=C("Galaxies more than"), rule=C("This doesn't break"), space=C("It is space"),
     apart=C("How can we"), cmb=C("The cosmic microwave"), warmer=C("Anything moving through"), sun=C("This method tells"),
     mk=C("This makes the"), slowly=C("In relativistic terms"), faster=C("If we were"),
-    clusters=C("Even the fastest"), kind=C("What this video"), none=C("and yet no"), thought=C("So, just as"),
+    clusters=C("Even the fastest"), kind=C("What this video"),
     end=NARR.duration,
 )
 C_KMS = S.C_KMS
@@ -289,8 +287,6 @@ def frame(t):
     caption(ov, t, T["crew"], T["halfway"] - 0.1, "28.6 years on board; 2.5 million years on Earth", y=cy, color=ACCENT)
     caption(ov, t, T["fourteen"], T["space"] + 3.0, "Beyond about 14 billion light-years, galaxies recede faster than light: space itself is expanding", y=cy, size=32)
     caption(ov, t, T["slowly"], T["faster"] - 0.1, "In relativistic terms, our speed is tiny", y=cy)
-    caption(ov, t, T["none"], T["thought"] - 0.1, "No one has ever observed a galaxy moving this fast", y=cy)
-    caption(ov, t, T["thought"], T["end"] + 1, "A thought experiment, worked out exactly by rigorous computation", y=cy, color=ACCENT)
     V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion through space, measured against the cosmic microwave background.",
                 dur=T["unfamiliar"] - T["through"] - 3.2, y0=H - 220)
     V.term_card(ov, t, T["expansion"] + 1.5, "Cosmic expansion", "Galaxies carried apart as space itself stretches.",

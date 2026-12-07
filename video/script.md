@@ -22,7 +22,7 @@ Two demonstrations supply the pictures. The **Relativistic Galaxy: Latency Metho
 
 **Narration:**
 
-Hello, and welcome to another installment of the Thursday Evening Group. The title of this video is Relativistic Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large fraction of the speed of light relative to an observer.
+Hello everyone, and welcome to another installment of the Thursday Evening Group podcast. Today's topic is the Relativistic Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large fraction of the speed of light relative to an observer. I should also point out that no such galaxy has ever been observed. Nothing in physics forbids it, but there simply is no mechanism in nature powerful enough to bring a galaxy to such high speed. Nevertheless, we do wonder what such a galaxy would look like. This is where our concept of a computational thought experiment comes into play.
 
 What you are looking at is the Andromeda Galaxy, our nearest large neighbour: a great spiral of hundreds of billions of stars, about two and a half million light-years from Earth. The light reaching us at this moment set out long before our own species existed.
 
@@ -52,7 +52,7 @@ And how fast do real galaxies move? Here we need to be careful, because galaxies
 
 How can we tell these two types of motion apart? The cosmic microwave background, which is the afterglow of the Big Bang, gives us a point of reference. Anything moving through space finds that this background is slightly warmer in the direction of motion, and slightly cooler behind. This method tells us that our Sun is moving through space at nearly four hundred kilometres per second. This makes the microwave background about three thousandths of a degree kelvin warmer in front of us, while behind us it is cooler by the same amount. In relativistic terms, our speed is tiny. If we were moving much faster, say ninety-six percent of the speed of light, the microwave background would be about twenty kelvin straight ahead, and less than half a kelvin straight behind. Even the fastest galaxies we know of move very slowly compared with light speed.
 
-What this video is about is a galaxy moving through space at truly relativistic speed: ninety-six percent of the speed of light. This high speed breaks no physical law, and yet no one has ever observed such a rapidly moving galaxy. So, just as with the relativistic star, this is a thought experiment, worked out exactly by rigorous computation.
+What this video is about is a galaxy moving through space at truly relativistic speed: ninety-six percent of the speed of light.
 
 ## 3. Three ingredients (about 2 minutes)
 
