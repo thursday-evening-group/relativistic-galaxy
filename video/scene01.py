@@ -14,7 +14,7 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE
 
 PARAS = [
-    "Hello everyone, and welcome to another installment of the Thursday Evening Group podcast. Today's topic is the "
+    "Hello everyone, and welcome to another edition of the Thursday Evening Group podcast. Today's topic is the "
     "Relativistic Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large "
     "fraction of the speed of light relative to an observer. I should also point out that no such galaxy has ever "
     "been observed. Nothing in physics forbids it, but there simply is no mechanism in nature powerful enough to "
@@ -29,15 +29,14 @@ PARAS = [
     "Today we're going to ask the same question about an entire galaxy. What would Andromeda look like if it flew "
     "past us at ninety-six percent of the speed of light?",
     "Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and "
-    "brightness exactly as our single star did. But as soon as the number of stars increases beyond just one, two "
-    "more effects of relativity become visible.",
+    "brightness exactly as our single star did. But now two additional effects of relativity become visible.",
     "These two effects, Lorentz contraction and latency due to the finite speed of light, are not visible for a "
-    "single star. To see these effects clearly, we need an object that is larger than a point of light, with a shape "
-    "or markings that we can follow. A galaxy such as Andromeda will do nicely.",
-    "We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears to "
-    "have rotated. Today we will observe this directly, and see exactly how three effects work together to create the"
-    " image a camera would actually record. Once again, we are doing a computational thought experiment: every image "
-    "and every number comes from a rigorous calculation.",
+    "single star. To see these effects clearly, we need an object made of many points of light, and a galaxy will do "
+    "nicely.",
+    "We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears "
+    "deformed and rotated. Today we will observe this directly, and see exactly how three effects work together to "
+    "create the image a camera would actually record. Once again, we are doing a computational thought experiment: "
+    "every image and every number comes from a rigorous calculation.",
 ]
 NARR = V.Narration("1", PARAS)
 C = NARR.cue
@@ -47,9 +46,9 @@ T = dict(
     looking=C("What you are"), light=C("The light reaching"),
     last=C("In our previous"), found=C("We found that"), number=C("the Doppler factor"),
     today=C("Today we're going"), what=C("What would Andromeda"),
-    million=C("Our simulated Andromeda"), but=C("But as soon"),
+    million=C("Our simulated Andromeda"), but=C("But now two"),
     already=C("These two effects"), called=C("contraction and latency due"),
-    point=C("are not visible"), many=C("To see these"), andromeda=C("A galaxy such as"),
+    point=C("are not visible"), many=C("To see these"), andromeda=C("will do nicely"),
     prediction=C("We ended the"), rotated=C("In fact, it"), observe=C("Today we will"), thought=C("Once again, we"),
     end=NARR.duration,
 )
@@ -198,10 +197,9 @@ def frame(t):
     caption(ov, t, T["light"], T["last"] - 0.4, "The light we see set out long before our species existed", y=cy)
     caption(ov, t, T["number"], T["today"] - 0.3, "One number explains it all: the Doppler factor, set by the speed and the direction", y=cy, size=34, color=ACCENT)
     caption(ov, t, T["what"], T["million"] - 0.2, "What would Andromeda look like, flying past us at 96% of the speed of light?", y=cy, size=36, color=ACCENT)
-    caption(ov, t, T["but"], T["already"] - 0.2, "With more than one star, two more effects of relativity become visible", y=cy, size=34)
+    caption(ov, t, T["but"], T["already"] - 0.2, "With many stars, two more effects of relativity become visible", y=cy, size=34)
     caption(ov, t, T["called"], T["point"] - 0.1, "Lorentz contraction and latency", y=cy, color=ACCENT)
-    caption(ov, t, T["many"] + 0.5, T["andromeda"] - 0.2, "We need more than a point of light: a shape, or markings we can follow", y=cy, size=34)
-    caption(ov, t, T["andromeda"] + 0.2, T["prediction"] - 0.4, "A galaxy will do nicely", y=cy, color=ACCENT)
+    caption(ov, t, T["many"] + 0.3, T["prediction"] - 0.4, "To see them, we need an object made of many points of light: a galaxy will do nicely", y=cy, size=32, color=ACCENT)
     caption(ov, t, T["observe"], T["thought"] - 0.1, "Three effects together: the image a camera would actually record", y=cy)
     return ov.apply(img)
 

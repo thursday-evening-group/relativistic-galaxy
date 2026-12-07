@@ -22,7 +22,7 @@ Two demonstrations supply the pictures. The **Relativistic Galaxy: Latency Metho
 
 **Narration:**
 
-Hello everyone, and welcome to another installment of the Thursday Evening Group podcast. Today's topic is the Relativistic Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large fraction of the speed of light relative to an observer. I should also point out that no such galaxy has ever been observed. Nothing in physics forbids it, but there simply is no mechanism in nature powerful enough to bring a galaxy to such high speed. Nevertheless, we do wonder what such a galaxy would look like. This is where our concept of a computational thought experiment comes into play.
+Hello everyone, and welcome to another edition of the Thursday Evening Group podcast. Today's topic is the Relativistic Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large fraction of the speed of light relative to an observer. I should also point out that no such galaxy has ever been observed. Nothing in physics forbids it, but there simply is no mechanism in nature powerful enough to bring a galaxy to such high speed. Nevertheless, we do wonder what such a galaxy would look like. This is where our concept of a computational thought experiment comes into play.
 
 What you are looking at is the Andromeda Galaxy, our nearest large neighbour: a great spiral of hundreds of billions of stars, about two and a half million light-years from Earth. The light reaching us at this moment set out long before our own species existed.
 
@@ -30,11 +30,11 @@ In our previous video, we asked what a single star would look like if it were mo
 
 Today we're going to ask the same question about an entire galaxy. What would Andromeda look like if it flew past us at ninety-six percent of the speed of light?
 
-Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and brightness exactly as our single star did. But as soon as the number of stars increases beyond just one, two more effects of relativity become visible.
+Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and brightness exactly as our single star did. But now two additional effects of relativity become visible.
 
-These two effects, Lorentz contraction and latency due to the finite speed of light, are not visible for a single star. To see these effects clearly, we need an object that is larger than a point of light, with a shape or markings that we can follow. A galaxy such as Andromeda will do nicely.
+These two effects, Lorentz contraction and latency due to the finite speed of light, are not visible for a single star. To see these effects clearly, we need an object made of many points of light, and a galaxy will do nicely.
 
-We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears to have rotated. Today we will observe this directly, and see exactly how three effects work together to create the image a camera would actually record. Once again, we are doing a computational thought experiment: every image and every number comes from a rigorous calculation.
+We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears deformed and rotated. Today we will observe this directly, and see exactly how three effects work together to create the image a camera would actually record. Once again, we are doing a computational thought experiment: every image and every number comes from a rigorous calculation.
 
 ## 2. How fast is fast? (about 3 minutes 30 seconds)
 
