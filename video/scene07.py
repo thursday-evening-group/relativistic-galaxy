@@ -168,7 +168,8 @@ def populations(img, ov, t, a):
     ov.box((cx - 292, cy + 212, cx - 0, cy + 312), fill=(14, 16, 24), alpha=ya * 0.75, radius=8)
     ov.text((cx - 280, cy + 262), "the arms: young stars,\nhot and blue", 26, "SemiBold", (150, 190, 255), ya, anchor="lm", spacing=6)
     ra = a * ramp(t, T["left"], T["left"] + 0.5)
-    ov.text((xr + w // 2, y + h + 50), "the cool stars have left visible light; the arms remain", 28, "SemiBold", ACCENT, ra, anchor="mm")
+    ov.text((xr + w // 2, y + h + 44), "the cool stars have moved out of the visible portion", 26, "SemiBold", ACCENT, ra, anchor="mm")
+    ov.text((xr + w // 2, y + h + 78), "of the electromagnetic spectrum; the arms remain", 26, "SemiBold", ACCENT, ra, anchor="mm")
 
 
 def recipe(img, ov, t, a):

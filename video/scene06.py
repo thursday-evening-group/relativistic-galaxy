@@ -26,9 +26,10 @@ PARAS = [
     "Now look at the two galaxies, because they can fool you. The galaxy facing us looks just as it did in the "
     "contraction-only picture, squeezed to a quarter of its width. You might think contraction alone was the answer. "
     "And the side-on galaxy looks just as it did in the Rømer view, swung round to face us. You might think light "
-    "delay alone was the answer. But both galaxies have simply been turned by the same seventy-five degrees as the "
-    "ball. A flat disc turned toward edge-on looks exactly like a squashed disc, and a disc turned from edge-on to "
-    "face-on just looks opened out.",
+    "delay alone was the answer. But in fact both galaxies look almost as if they had been turned through the same "
+    "seventy-five degrees as the ball. It isn't a true rotation, only an appearance, and because a galaxy spans a "
+    "wide patch of sky, its two ends are turned by slightly different amounts. A flat disc turned toward edge-on "
+    "looks exactly like a squashed disc, and a disc turned from edge-on to face-on just looks opened out.",
     "Watch the rotation grow with speed. At rest, the side-on galaxy is a thin line. As it speeds up, it swings round"
     " until, at ninety-nine and a half percent of the speed of light, we're looking at it almost face-on.",
     "And the rotation isn't always largest when the galaxy is beside us. Remember the angle of about forty degrees, "
@@ -44,7 +45,7 @@ T = dict(
     turned=C("But its grid has rotated"), farside=C("far side of the"), y1959=C("In 1959"), here=C("Here it is"),
     fit=C("The two effects play"), rotation=C("The net result is"), outline=C("its circular outline"),
     galaxies=C("Now look at the two"), facing=C("The galaxy facing us"), contr=C("You might think contraction"),
-    sideon=C("And the side-on galaxy"), delay=C("You might think light"), simply=C("But both galaxies"),
+    sideon=C("And the side-on galaxy"), delay=C("You might think light"), simply=C("But in fact both"),
     flat=C("A flat disc"), watch=C("Watch the rotation"), atrest=C("At rest, the side-on"),
     speeds=C("As it speeds up"), ninety9=C("ninety-nine and a half"), notalways=C("And the rotation isn't"),
     forty=C("Remember the angle"), most=C("the most: ninety-nine"), wheel=C("To make that visible"),
@@ -244,7 +245,7 @@ def frame(t):
     caption(ov, t, T["turned"], T["y1959"] - 0.2, "Round again, but turned: we see part of its far side", color=ACCENT)
     caption(ov, t, T["fit"] + 0.8, T["rotation"] - 0.2, "Contraction squeezes the ball; latency elongates it")
     caption(ov, t, T["rotation"], T["galaxies"] - 0.2, f"The net result: still a circle, but rotated by {ROT:.0f}°", color=ACCENT)
-    caption(ov, t, T["simply"], T["watch"] - 0.2, f"Both galaxies are simply turned by the same {ROT:.0f}° as the ball", color=ACCENT)
+    caption(ov, t, T["simply"], T["watch"] - 0.2, f"Both galaxies look almost as if turned by the same {ROT:.0f}° as the ball", color=ACCENT)
     caption(ov, t, T["atrest"] - 0.3, T["notalways"] - 0.2, "The rotation grows with speed: at η = 3, 99.5% of light, it is 84°")
     caption(ov, t, T["otherway"], T["end"], "The colours run the other way round: we are seeing it from behind", color=ACCENT)
     V.term_card(ov, t, T["camera"], "Camera view", "What a camera actually records: contraction and light delay together.",

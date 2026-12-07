@@ -31,8 +31,8 @@ PARAS = [
     "light, passing just fifty thousand light-years away. The galaxy is now so strongly redshifted that a star like "
     "our Sun would appear to have a temperature of only about eighty degrees kelvin. Even the hottest stars would now"
     " appear to be only a few hundred kelvin, far too cool to glow visibly. We can see them only by turning our "
-    "camera's exposure up about a trillion trillion times, and even then they show as a deep red. The disc is turned almost "
-    "edge-on, so it appears as a thin line. But the line is now bent into an arc.",
+    "camera's exposure up about a trillion trillion times, and even then they show as a deep red. The disc is turned "
+    "almost edge-on, so it appears as a thin line. But the line is now bent into an arc.",
     "That arc is another effect of latency, the finite speed of light. The ends of the disc are farther from us than "
     "its middle, so their light was emitted earlier, when the galaxy was further back along its path. So the ends "
     "trail behind. If we turn off the latency, the arc turns into a straight line. And because the ends are seen a "
