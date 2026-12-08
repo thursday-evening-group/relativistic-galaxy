@@ -5,6 +5,7 @@ the Sun's dipole, and at 96 % of light); the fastest galaxies we know of, still 
 from functools import lru_cache
 
 import numpy as np
+from pathlib import Path
 from PIL import Image
 import matplotlib
 matplotlib.use("Agg")
@@ -59,7 +60,6 @@ T = dict(
     apart=C("How can we"), cmb=C("The cosmic microwave"), warmer=C("When we move relative"), sun=C("This method tells"),
     mk=C("This makes the"), slowly=C("in relativistic terms"),
     clusters=C("Even the fastest"), kind=C("What this video"),
-    faster=NARR.duration + 100,         # the 96% view of the background is no longer narrated: never shown
     end=NARR.duration,
 )
 C_KMS = S.C_KMS
@@ -226,22 +226,59 @@ def sky_dirs():
     return cosang, inside
 
 
+def sky_vectors():
+    """Unit vectors for the Mollweide grid (x along the direction of motion), for the ripple field."""
+    yy, xx = np.mgrid[0:MH_, 0:MW_].astype(float)
+    X = (xx + 0.5 - MW_ / 2) / (MW_ / 2) * 2 * np.sqrt(2)
+    Y = -(yy + 0.5 - MH_ / 2) / (MH_ / 2) * np.sqrt(2)
+    th = np.arcsin(np.clip(Y / np.sqrt(2), -1, 1))
+    lat = np.arcsin(np.clip((2 * th + np.sin(2 * th)) / np.pi, -1, 1))
+    lon = np.pi * X / (2 * np.sqrt(2) * np.cos(th) + 1e-12)
+    return np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)
+
+
 @lru_cache(None)
-def cmb_map(kind):
+def ripples():
+    """A simulated sky of primordial ripples, unit rms: a sum of random plane waves on the sphere, with wavenumbers
+    spread over 8-90 (features of a degree to several degrees), weighted to give the mottled look of the familiar maps.
+    Not the real data: the video labels it as simulated. Cached on disk, since it takes a while."""
+    path = Path(__file__).resolve().parent / "assets/cmb_ripples.npy"
+    if path.exists():
+        return np.load(path)
+    rng = np.random.default_rng(1965)                       # the year the background was discovered
+    nx, ny, nz = sky_vectors()
+    field = np.zeros_like(nx)
+    n = 1500
+    k = np.exp(rng.uniform(np.log(8), np.log(90), n))
+    d = rng.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
+    ph = rng.uniform(0, 2 * np.pi, n)
+    amp = k ** -0.35
+    for i in range(n):
+        field += amp[i] * np.cos(k[i] * (d[i, 0] * nx + d[i, 1] * ny + d[i, 2] * nz) + ph[i])
+    field = (field / field.std()).astype(np.float32)
+    path.parent.mkdir(exist_ok=True)
+    np.save(path, field)
+    return field
+
+
+V_SUN = 369.82                                              # km/s
+RIPPLE_RMS = 70e-6                                          # kelvin: the real ripples' typical size
+SCALE = 0.0034                                              # colours run over +-3.4 mK
+EXAG0 = 15.0                                                # ripples shown 15x stronger while at rest
+
+
+def ramp_state(t):
+    """Speed (km/s) and ripple exaggeration at time t: at rest with the ripples exaggerated, then the speed rises
+    smoothly to the Sun's 370 km/s while the exaggeration falls to 1 (the ripples' true size)."""
+    u = ramp(t, T["warmer"] + 0.4, T["sun"] + 0.6)
+    return V_SUN * u, EXAG0 ** (1 - u)
+
+
+def cmb_rgb(v_kms, exag):
     cosang, inside = sky_dirs()
-    cmap = matplotlib.colormaps["RdBu_r"]
-    if kind == "rest":
-        v = np.full_like(cosang, 0.5)
-    elif kind == "sun":
-        beta = 369.82 / C_KMS
-        dT = T0 * beta * cosang                                   # kelvin, first order
-        v = 0.5 + 0.5 * dT / 0.0034
-    else:
-        beta, gamma = np.tanh(2.0), np.cosh(2.0)
-        Tm = T0 / (gamma * (1 - beta * cosang))
-        v = (np.log(Tm) - np.log(T0 * np.exp(-2.0))) / (4.0)       # log scale: e^-2 T0 .. e^2 T0
-    rgb = cmap(np.clip(v, 0, 1))[..., :3]
-    rgb[~inside] = V.BG if hasattr(V, "BG") else np.array([11, 14, 20]) / 255
+    dT = T0 * (v_kms / C_KMS) * cosang + exag * RIPPLE_RMS * ripples()
+    rgb = matplotlib.colormaps["RdBu_r"](np.clip(0.5 + 0.5 * dT / SCALE, 0, 1))[..., :3]
+    rgb[~inside] = np.array([11, 14, 20]) / 255
     return rgb
 
 
@@ -249,29 +286,29 @@ def cmb(img, ov, t, a):
     if a <= 0:
         return
     x, y = (W - MW_) // 2, 200
-    a_rest = a * (1 - ramp(t, T["warmer"] + 1.5, T["warmer"] + 2.3))
-    a_sun = a * ramp(t, T["warmer"] + 1.5, T["warmer"] + 2.3) * (1 - ramp(t, T["faster"] + 2.0, T["faster"] + 2.8))
-    a_fast = a * ramp(t, T["faster"] + 2.0, T["faster"] + 2.8)
-    for kind, al in (("rest", a_rest), ("sun", a_sun), ("fast", a_fast)):
-        if al > 0:
-            V.paste(img, cmb_map(kind), x, y, al)
-    ov.text((W // 2, 120), "the cosmic microwave background, over the whole sky", 34, "SemiBold", FG, a, anchor="mm")
+    v, exag = ramp_state(t)
+    V.paste(img, cmb_rgb(v, exag), x, y, a)
+    ov.text((W // 2, 112), "the cosmic microwave background, over the whole sky", 34, "SemiBold", FG, a, anchor="mm")
     cx, cy = W // 2, y + MH_ // 2
+    a_rest = a * (1 - ramp(t, T["warmer"] + 0.2, T["warmer"] + 0.8))
+    a_move = a * ramp(t, T["warmer"] + 0.2, T["warmer"] + 0.8)
     if a_rest > 0:
-        ov.text((W // 2, y + MH_ + 50), "seen at rest: 2.725 K in every direction", 30, "Medium", FG, a_rest, anchor="mm")
-    if a_sun > 0:
-        G.arrow(ov, cx - 70, cy, 140, (255, 255, 255), a_sun, width=5, head=22)
-        ov.text((cx, cy - 40), "the Sun: 370 km/s", 28, "SemiBold", (255, 255, 255), a_sun, anchor="mm")
-        ma = a_sun * ramp(t, T["mk"], T["mk"] + 0.5)
+        ov.text((W // 2, y + MH_ + 50), "seen at rest: 2.725 K in every direction, apart from tiny ripples left by the early universe",
+                26, "Medium", FG, a_rest, anchor="mm")
+        ov.text((W // 2, y + MH_ + 88), f"(a simulated sky; ripples shown {EXAG0:.0f} times stronger than they are)", 22, "Regular",
+                MUTED, a_rest, anchor="mm")
+    if a_move > 0:
+        ov.text((W // 2, 168), f"our speed through it: {v:,.0f} km/s".replace(",", " "), 30, "SemiBold", ACCENT, a_move, anchor="mm")
+        G.arrow(ov, cx - 70, cy, 140, (255, 255, 255), a_move * min(1.0, v / 60), width=5, head=22)
+        ma = a_move * ramp(t, T["mk"], T["mk"] + 0.5)
         ov.text((cx, cy + 46), "+3.4 mK straight ahead", 26, "SemiBold", (255, 255, 255), ma, anchor="mm")
         ov.text((x + 60, cy), "−3.4 mK\nbehind", 26, "SemiBold", (255, 255, 255), ma, anchor="lm", spacing=4)
         ov.text((x + MW_ - 60, cy), "−3.4 mK\nbehind", 26, "SemiBold", (255, 255, 255), ma, anchor="rm", spacing=4)
-        ov.text((W // 2, y + MH_ + 50), "the direction of motion at the centre · colours: ±3.4 thousandths of a kelvin", 28, "Medium", FG, a_sun, anchor="mm")
-    if a_fast > 0:
-        ov.text((cx, cy), "20.1 K\nstraight ahead", 30, "SemiBold", (255, 255, 255), a_fast, anchor="mm", spacing=4)
-        ov.text((x + 70, cy), "0.37 K\nbehind", 26, "SemiBold", (255, 255, 255), a_fast, anchor="lm", spacing=4)
-        ov.text((x + MW_ - 70, cy), "0.37 K\nbehind", 26, "SemiBold", (255, 255, 255), a_fast, anchor="rm", spacing=4)
-        ov.text((W // 2, y + MH_ + 50), "moving at 96% of light: from 20 K ahead to under half a kelvin behind", 30, "Medium", ACCENT, a_fast, anchor="mm")
+        ov.text((W // 2, y + MH_ + 50), "the direction of motion at the centre · colours: ±3.4 thousandths of a kelvin", 28, "Medium",
+                FG, a_move, anchor="mm")
+        ra = a_move * ramp(t, T["sun"] + 0.8, T["sun"] + 1.4)
+        ov.text((W // 2, y + MH_ + 88), "the ripples, now at their true size, are swamped by the effect of our motion", 22, "Regular",
+                MUTED, ra, anchor="mm")
 
 
 def frame(t):
