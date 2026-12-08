@@ -18,47 +18,48 @@ from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, 
 from scene09 import ship
 
 PARAS = [
-    "First, how fast is ninety-six percent of the speed of light, for a galaxy? In reality, Andromeda is moving "
-    "toward us, at more than a hundred kilometres per second. This sounds very fast, and in comparison with, say, the"
-    " speed of a muscle car or airplane, it is indeed fast. But when we compare it to the speed of light, it is "
-    "incredibly small: Andromeda's speed is actually nearly 3,000 times smaller than the speed of light. At that "
-    "speed, relativistic changes in its appearance are too small to see with the naked eye.",
-    "It doesn't matter whether the galaxy flies past us or we fly past it. Only the relative motion counts. So "
-    "imagine a spaceship that accelerates at one g, the pull we feel on Earth, for half the way to Andromeda, then "
-    "turns round and brakes for the other half. The crew would arrive after just under twenty-nine years on board. "
-    "Back on Earth, two and a half million years would have passed. At the halfway point the ship would be moving so "
-    "fast that its clocks run more than a million times slower than ours.",
-    "And how fast do real galaxies move? Here we need to be careful, because galaxies move in two quite different "
-    "ways. They can move through space, the way Andromeda is falling toward us. This motion is the type we are all "
-    "familiar with. But there is also an unfamiliar type, which is detectable only at cosmological distances: this is"
-    " the literal expansion of space itself. It is the root cause of the cosmological redshift we met in the last "
-    "video. This second, cosmological type of motion can be enormous. Galaxies more than about fourteen billion "
-    "light-years away are actually receding from us faster than light. This doesn't break any rule of relativity, "
-    "because they aren't moving through space that fast. It is space itself that is expanding.",
+    "And now let's try to gain some perspective on what it means to move at truly relativistic speed. At this moment,"
+    " Andromeda is moving toward us, at roughly one hundred kilometres per second. This sounds very fast, and in "
+    "comparison with any Earthbound object such as an airplane, it is very fast indeed. But when we compare it to the"
+    " speed of light, it is still tiny: Andromeda's speed is roughly 3,000 times smaller than the speed of light. At "
+    "this tiny speed, relativistic changes in its appearance are too subtle to discern with the naked eye.",
+    "Let us now do our first computational thought experiment. Imagine we have a spaceship traveling from Earth to "
+    "Andromeda. To make it comfortable for the crewmembers, let's assume it accelerates at exactly 1 g for the first "
+    "half of the journey, and then turns about and decelerates at 1 g for the second half. This has some interesting "
+    "consequences. According to the crew's clock, the journey takes, roughly, 29 years. But an Earthbound clock says "
+    "something rather different. According to its reading, the journey takes two and a half million years. At the "
+    "halfway point the ship would be moving so fast that its clocks run more than a million times slower than ours.",
+    "And how fast do real galaxies move? Here we need to be very careful, because galaxies can move in two quite "
+    "different ways. First there is the type of motion we are all familiar with in everyday life. Ironically, "
+    "astronomers call this type of motion \"peculiar motion\". Our simulations here are all about this type.",
+    "But there is another type, which is due to the expansion of space itself. This type of motion, called "
+    "\"cosmological motion\", becomes important only at extremely large distances, much larger than the distance to "
+    "Andromeda. It is the root cause of the cosmological redshift we met in the last video. Cosmological motion can "
+    "be enormous. Galaxies more than about fourteen billion light-years away are actually receding from us faster "
+    "than light. Because it is due to the expansion of space itself, it doesn't break any rule of relativity.",
     "How can we tell these two types of motion apart? The cosmic microwave background, which is the afterglow of the "
-    "Big Bang, gives us a point of reference. Anything moving through space finds that this background is slightly "
-    "warmer in the direction of motion, and slightly cooler behind. This method tells us that our Sun is moving "
-    "through space at nearly four hundred kilometres per second. This makes the microwave background about three "
-    "thousandths of a degree kelvin warmer in front of us, while behind us it is cooler by the same amount. In "
-    "relativistic terms, our speed is tiny. If we were moving much faster, say ninety-six percent of the speed of "
-    "light, the microwave background would be about twenty kelvin straight ahead, and less than half a kelvin "
-    "straight behind. Even the fastest galaxies we know of move very slowly compared with light speed.",
-    "What this video is about is a galaxy moving through space at truly relativistic speed: ninety-six percent of the"
-    " speed of light.",
+    "Big Bang, gives us a point of reference. Peculiar motion can be measured relative to the cosmic microwave "
+    "background. When we move relative to this background, it appears warmer in front of us, and cooler behind. This "
+    "method tells us that our Sun is moving through space at roughly four hundred kilometres per second. This makes "
+    "the microwave background about three thousandths of a degree kelvin warmer in front of us, while behind us it is"
+    " cooler by the same amount. Again, in relativistic terms, this speed is tiny. Even the fastest galaxies we know "
+    "of move very slowly compared with light speed.",
+    "What this video is all about is peculiar motion at relativistic speed.",
 ]
 NARR = V.Narration("2", PARAS)
 C = NARR.cue
 T = dict(
-    first=C("First, how fast"), reality=C("In reality, Andromeda"), sounds=C("This sounds very"), compare=C("But when we"),
-    times=C("is actually nearly"), naked=C("At that speed"),
-    matter=C("It doesn't matter"), imagine=C("So imagine a"), half=C("for half the"), brakes=C("then turns round"),
-    crew=C("The crew would"), earth=C("Back on Earth"), halfway=C("At the halfway"),
-    real=C("And how fast"), careful=C("Here we need"), through=C("They can move"), unfamiliar=C("But there is"),
-    expansion=C("the literal expansion"), root=C("It is the root"), enormous=C("This second, cosmological"),
-    fourteen=C("Galaxies more than"), rule=C("This doesn't break"), space=C("It is space"),
-    apart=C("How can we"), cmb=C("The cosmic microwave"), warmer=C("Anything moving through"), sun=C("This method tells"),
-    mk=C("This makes the"), slowly=C("In relativistic terms"), faster=C("If we were"),
+    first=C("And now let's try"), reality=C("At this moment, Andromeda"), sounds=C("This sounds very"), compare=C("But when we"),
+    times=C("Andromeda's speed is roughly"), naked=C("At this tiny speed"),
+    matter=C("Let us now do"), imagine=C("Imagine we have"), half=C("for the first half"), brakes=C("and then turns about"),
+    crew=C("According to the crew's"), earth=C("But an Earthbound clock"), halfway=C("At the halfway"),
+    real=C("And how fast"), careful=C("Here we need"), through=C("First there is the type"), unfamiliar=C("But there is"),
+    expansion=C("which is due to"), root=C("It is the root"), enormous=C("Cosmological motion can"),
+    fourteen=C("Galaxies more than"), rule=C("Because it is due"), space=C("Because it is due"),
+    apart=C("How can we"), cmb=C("The cosmic microwave"), warmer=C("When we move relative"), sun=C("This method tells"),
+    mk=C("This makes the"), slowly=C("in relativistic terms"),
     clusters=C("Even the fastest"), kind=C("What this video"),
+    faster=NARR.duration + 100,         # the 96% view of the background is no longer narrated: never shown
     end=NARR.duration,
 )
 C_KMS = S.C_KMS
@@ -199,7 +200,7 @@ def two_motions(ov, t, a):
     grid_panel(ov, ra, x0, x1, cy, 70 * sc, half_h)
     cx = (x0 + x1) / 2
     if ra > 0:
-        for gx2 in (cx - 2.5 * 70 * sc, cx + 2.5 * 70 * sc):
+        for gx2 in (cx - 1.5 * 70 * sc, cx + 1.5 * 70 * sc):
             if abs(gx2 - cx) <= (x1 - x0) / 2 - 30:
                 P.put_icon(ov, P.galaxy_icon(80), gx2, cy, ra)
     ov.text((cx, 250), "the expansion of space", 40, "SemiBold", FG, ra, anchor="mm")
@@ -282,11 +283,11 @@ def frame(t):
     two_motions(ov, t, window(t, T["real"] + 0.2, T["apart"] - 0.2, 0.6))
     cmb(img, ov, t, window(t, T["apart"] + 0.2, T["clusters"] - 0.1, 0.6))
     cy = H - 38
-    caption(ov, t, T["naked"], T["matter"] - 0.2, "At that speed, relativistic changes are far too small to see", y=cy)
-    caption(ov, t, T["matter"] + 0.3, T["imagine"] - 0.1, "Only the relative motion counts", y=cy)
+    caption(ov, t, T["naked"], T["matter"] - 0.2, "At this tiny speed, relativistic changes are far too subtle to see", y=cy)
+    caption(ov, t, T["matter"] + 0.3, T["imagine"] - 0.1, "Our first computational thought experiment", y=cy, color=ACCENT)
     caption(ov, t, T["crew"], T["halfway"] - 0.1, "28.6 years on board; 2.5 million years on Earth", y=cy, color=ACCENT)
     caption(ov, t, T["fourteen"], T["space"] + 3.0, "Beyond about 14 billion light-years, galaxies recede faster than light: space itself is expanding", y=cy, size=32)
-    caption(ov, t, T["slowly"], T["faster"] - 0.1, "In relativistic terms, our speed is tiny", y=cy)
+    caption(ov, t, T["slowly"], T["clusters"] - 0.1, "In relativistic terms, this speed is tiny", y=cy)
     V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion through space, measured against the cosmic microwave background.",
                 dur=T["unfamiliar"] - T["through"] - 3.2, y0=H - 220)
     V.term_card(ov, t, T["expansion"] + 1.5, "Cosmic expansion", "Galaxies carried apart as space itself stretches.",
