@@ -183,10 +183,10 @@ def two_motions(ov, t, a):
         return
     cy, half_h = 600, 240
     # left: motion through space
-    la = a * ramp(t, T["through"], T["through"] + 0.6)
+    la = a * ramp(t, T["real"] + 0.4, T["real"] + 1.0)
     x0, x1 = 80, W // 2 - 40
     grid_panel(ov, la, x0, x1, cy, 70, half_h)
-    gx = x0 + 120 + 70 * ((t - T["through"]) % 9.0)
+    gx = x0 + 120 + 70 * ((t - T["real"]) % 9.0)
     if la > 0:
         P.put_icon(ov, P.galaxy_icon(80), gx, cy, la)
         G.arrow(ov, gx + 46, cy, 70, VEL, la, width=3, head=16)
@@ -286,6 +286,7 @@ def frame(t):
     caption(ov, t, T["naked"], T["matter"] - 0.2, "At this tiny speed, relativistic changes are far too subtle to see", y=cy)
     caption(ov, t, T["matter"] + 0.3, T["imagine"] - 0.1, "Our first computational thought experiment", y=cy, color=ACCENT)
     caption(ov, t, T["crew"], T["halfway"] - 0.1, "28.6 years on board; 2.5 million years on Earth", y=cy, color=ACCENT)
+    caption(ov, t, T["real"] + 0.4, T["through"] - 0.1, "How fast do real galaxies move? There are two quite different kinds of motion", y=cy, size=34)
     caption(ov, t, T["fourteen"], T["space"] + 3.0, "Beyond about 14 billion light-years, galaxies recede faster than light: space itself is expanding", y=cy, size=32)
     caption(ov, t, T["slowly"], T["clusters"] - 0.1, "In relativistic terms, this speed is tiny", y=cy)
     V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion through space, measured against the cosmic microwave background.",
