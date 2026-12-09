@@ -22,7 +22,7 @@ TARGET_LUFS = -16.0             # spoken-word standard; leaves room for peaks wi
 PEAK = 10 ** (-1.5 / 20)        # limiter ceiling, -1.5 dBFS
 MAX_PAUSE = 0.6                 # pauses longer than this (s) are shortened to it
 NR = {}                          # galaxy video: none needed so far (noise floor about -59 dB)
-DECLIP = {"2"}                   # scene 2: one brief clip at 147 s
+DECLIP = set()                   # none needed for the current takes
 CUTS = {}                                       # no edits: the user edits in iMovie
 
 BASE = "highpass=f=75:poles=2,highpass=f=75:poles=2,equalizer=f=60:t=q:w=8:g=-18"

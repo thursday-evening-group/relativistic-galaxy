@@ -25,28 +25,32 @@ PARAS = [
     "comparison with any Earthbound object such as an airplane, it is very fast indeed. But when we compare it to the"
     " speed of light, it is still tiny: Andromeda's speed is roughly 3,000 times smaller than the speed of light. At "
     "this tiny speed, relativistic changes in its appearance are too subtle to discern with the naked eye.",
-    "Let us now do our first computational thought experiment. Imagine we have a spaceship traveling from Earth to "
-    "Andromeda. To make it comfortable for the crewmembers, let's assume it accelerates at exactly 1 g for the first "
-    "half of the journey, and then turns about and decelerates at 1 g for the second half. This has some interesting "
-    "consequences. According to the crew's clock, the journey takes, roughly, 29 years. But an Earthbound clock says "
-    "something rather different. According to its reading, the journey takes two and a half million years. At the "
-    "halfway point the ship would be moving so fast that its clocks run more than a million times slower than ours.",
-    "And how fast do real galaxies move? Here we need to be very careful, because galaxies can move in two quite "
-    "different ways. First there is the type of motion we are all familiar with in everyday life. Ironically, "
-    "astronomers call this type of motion \"peculiar motion\". Our simulations here are all about this type.",
-    "But there is another type, which is due to the expansion of space itself. This type of motion, called "
-    "\"cosmological motion\", becomes important only at extremely large distances, much larger than the distance to "
-    "Andromeda. It is the root cause of the cosmological redshift we met in the last video. Cosmological motion can "
-    "be enormous. Galaxies more than about fourteen billion light-years away are actually receding from us faster "
-    "than light. Because it is due to the expansion of space itself, it doesn't break any rule of relativity.",
-    "The question is, how can we distinguish two types of motion? It is actually quite simple. We can measure our "
-    "speed relative to the cosmic microwave background, which is the afterglow of the Big Bang. When we move relative"
-    " to this background, it appears measurably warmer in front of us, and cooler behind. This is how astronomers "
-    "define the so-called peculiar motion. Here on Earth, our own peculiar motion, roughly four hundred kilometres "
-    "per second, causes the microwave background to appear about three thousandths of a degree kelvin warmer in front"
-    " of us, and three thousandths of a kelvin cooler in back. In relativistic terms, this speed is minuscule. "
-    "Astronomers have found that even the fastest galaxies we know of move slowly compared with light speed.",
-    "In this video we explore the purely hypothetical case of relativistic peculiar motion.",
+    "Say we want to travel to Andromeda in a spaceship. To make it comfortable for the crewmembers, it is set to "
+    "accelerate at exactly 1 g for the first half of the journey, and then turns about and decelerates at 1 g for the"
+    " second half. This has some interesting consequences. According to the crew's clock, the journey takes about 29 "
+    "years. This does not seem all that unreasonable. But an Earthbound clock tells a different story. According to "
+    "its reading, the journey takes two and a half million years.",
+    "And how fast do real galaxies move? Here we need to be careful, because motion actually comes in two quite "
+    "different forms. First there is the form we are all familiar with in everyday life. This is what astronomers "
+    "call \"peculiar motion\".",
+    "But there is another type, which is not a factor in everyday life. It is due to the expansion of space itself. "
+    "It is called \"cosmological motion\", and it becomes important only at cosmological distances, much larger than "
+    "the distance to Andromeda. Cosmological motion can be enormous. Galaxies that are more than about fourteen "
+    "billion light-years away are actually moving away from us faster than the speed of light. But this doesn't break"
+    " any rule of relativity, because it results from the expansion of space.",
+    "So you may argue that relativistic galaxies are actually quite common. But there is a catch. This is not the "
+    "type of motion we are simulating today. We are just simulating the more boring, everyday type of motion, though "
+    "at quite un-boring speeds.",
+    "The question is, how do we distinguish between these two types of motion? It is actually quite simple. We can "
+    "measure our speed relative to the cosmic microwave background, which is the afterglow of the Big Bang. And we "
+    "can do so to high precision. When we move relative to this background radiation, it appears measurably warmer in"
+    " front of us, and cooler behind. This is how astronomers define peculiar motion. Here on Earth, our own peculiar"
+    " motion, roughly four hundred kilometres per second, causes the microwave background to appear about three "
+    "thousandths of a degree kelvin warmer in front of us, and three thousandths of a kelvin cooler in back. In "
+    "relativistic terms, this speed is minuscule. Astronomers have found that even the very fastest galaxies move "
+    "slowly in comparison with light speed.",
+    "Once again, what we will be simulating is the purely hypothetical case of relativistic peculiar motion, where "
+    "the expansion of space does not come into play.",
 ]
 # PART=b renders the re-recorded closing paragraphs ("The question is, how can we distinguish..." to the end) as a
 # clip of their own, scene02b, for Peter to splice over the first recording's version in iMovie.
@@ -68,14 +72,15 @@ def C(*phrases):
 T = dict(
     first=C("And now let's try"), reality=C("At this moment, Andromeda"), sounds=C("This sounds very"), compare=C("But when we"),
     times=C("Andromeda's speed is roughly"), naked=C("At this tiny speed"),
-    matter=C("Let us now do"), imagine=C("Imagine we have"), half=C("for the first half"), brakes=C("and then turns about"),
-    crew=C("According to the crew's"), earth=C("But an Earthbound clock"), halfway=C("At the halfway"),
-    real=C("And how fast"), careful=C("Here we need"), through=C("First there is the type"), unfamiliar=C("But there is"),
-    expansion=C("which is due to"), root=C("It is the root"), enormous=C("Cosmological motion can"),
-    fourteen=C("Galaxies more than"), rule=C("Because it is due"), space=C("Because it is due"),
+    matter=C("Say we want to"), imagine=C("To make it"), half=C("for the first half"), brakes=C("and then turns about"),
+    crew=C("According to the crew's"), earth=C("But an Earthbound clock"), halfway=C("According to its reading"),
+    real=C("And how fast"), careful=C("Here we need"), through=C("First there is the form"), unfamiliar=C("But there is"),
+    expansion=C("It is due to"), root=C("It is called"), enormous=C("Cosmological motion can"),
+    fourteen=C("Galaxies that are more"), rule=C("But this doesn't"), space=C("But this doesn't"),
+    catch=C("So you may argue"), boring=C("We are just simulating"),
     apart=C("The question is", "How can we"), cmb=C("We can measure", "The cosmic microwave"), warmer=C("When we move relative"), sun=C("Here on Earth", "This method tells"),
     mk=C("to appear about", "This makes the"), slowly=C("in relativistic terms"),
-    clusters=C("Even the fastest"), kind=C("In this video", "What this video"),
+    clusters=C("even the very fastest", "Even the fastest"), kind=C("Once again, what", "In this video", "What this video"),
     end=NARR.duration,
 )
 C_KMS = S.C_KMS
@@ -337,10 +342,12 @@ def frame(t):
     cmb(img, ov, t, window(t, T["apart"] + 0.2, T["clusters"] - 0.1, 0.6))
     cy = H - 38
     caption(ov, t, T["naked"], T["matter"] - 0.2, "At this tiny speed, relativistic changes are far too subtle to see", y=cy)
-    caption(ov, t, T["matter"] + 0.3, T["imagine"] - 0.1, "Our first computational thought experiment", y=cy, color=ACCENT)
-    caption(ov, t, T["crew"], T["halfway"] - 0.1, "28.6 years on board; 2.5 million years on Earth", y=cy, color=ACCENT)
+    caption(ov, t, T["matter"] + 0.3, T["imagine"] - 0.1, "A trip to Andromeda, at a steady 1 g", y=cy, color=ACCENT)
+    caption(ov, t, T["crew"], T["real"] - 0.3, "28.6 years on board; 2.5 million years on Earth", y=cy, color=ACCENT)
     caption(ov, t, T["real"] + 0.4, T["through"] - 0.1, "How fast do real galaxies move? There are two quite different kinds of motion", y=cy, size=34)
-    caption(ov, t, T["fourteen"], T["space"] + 3.0, "Beyond about 14 billion light-years, galaxies recede faster than light: space itself is expanding", y=cy, size=32)
+    caption(ov, t, T["fourteen"], T["catch"] - 0.2, "Beyond about 14 billion light-years, galaxies recede faster than light: space itself is expanding", y=cy, size=32)
+    caption(ov, t, T["catch"] + 0.3, T["boring"] - 0.2, "That is cosmological motion: not the kind we simulate", y=cy)
+    caption(ov, t, T["boring"], T["apart"] - 0.2, "We simulate the everyday kind, peculiar motion, at very un-everyday speeds", y=cy, color=ACCENT)
     caption(ov, t, T["slowly"], T["clusters"] - 0.1, "In relativistic terms, this speed is tiny", y=cy)
     V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion relative to the cosmic rest frame, in which the microwave background looks the same all round.",
                 dur=T["unfamiliar"] - T["through"] - 3.2, y0=H - 220)
