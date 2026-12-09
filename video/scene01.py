@@ -14,41 +14,45 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE
 
 PARAS = [
-    "Hello everyone, and welcome to another edition of the Thursday Evening Group podcast. Today's topic is the "
-    "Relativistic Galaxy, and we should explain the terminology. A relativistic galaxy is one that moves at a large "
-    "fraction of the speed of light relative to an observer. I should also point out that no such galaxy has ever "
-    "been observed. Nothing in physics forbids it, but there simply is no mechanism in nature powerful enough to "
-    "bring a galaxy to such high speed. Nevertheless, we do wonder what such a galaxy would look like. This is where "
-    "our concept of a computational thought experiment comes into play.",
-    "What you are looking at is the Andromeda Galaxy, our nearest large neighbour: a great spiral of hundreds of "
-    "billions of stars, about two and a half million light-years from Earth. The light reaching us at this moment set"
-    " out long before our own species existed.",
+    "Hello everyone, and welcome to another edition of the Thursday Evening Group podcast.",
+    "Today we are going to show you something that no one has ever seen, or ever will see. We call it the "
+    "relativistic galaxy.",
+    "What is a relativistic galaxy, exactly? It is a hypothetical galaxy that moves, relative to the observer, at a "
+    "substantial fraction of the speed of light.",
+    "The existence of such a galaxy would violate no known physical law. So why, then, do we never see it? The reason"
+    " is simple. There is no mechanism in nature powerful enough to bring an entire galaxy to such high speed. The "
+    "only way to observe it, is with a computational thought experiment. Along the way, we will find that all sorts "
+    "of interesting relativistic effects come into play.",
+    "What you are looking at is the Andromeda Galaxy, a nearby spiral galaxy with hundreds of billions of stars, "
+    "about two and a half million light-years from Earth. The light reaching us at this moment was emitted before our"
+    " own species existed.",
     "In our previous video, we asked what a single star would look like if it were moving at ninety-six percent of "
     "the speed of light. We found that its colour and brightness change, sometimes dramatically, and that a single "
     "number, the Doppler factor, determined by the speed and the direction of motion, explains it all.",
     "Today we're going to ask the same question about an entire galaxy. What would Andromeda look like if it flew "
     "past us at ninety-six percent of the speed of light?",
     "Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and "
-    "brightness exactly as our single star did. But now two additional effects of relativity become visible.",
-    "These two effects, Lorentz contraction and latency due to the finite speed of light, are not visible for a "
-    "single star. To see these effects clearly, we need an object made of many points of light, and a galaxy will do "
-    "nicely.",
+    "brightness according to the Doppler effect, exactly as our single star did. But now, certain additional effects "
+    "of relativity become important: Lorentz contraction, latency, and stellar aberration. To see these effects "
+    "clearly, it is helpful to have an object made of many points of light, and a galaxy fits the bill nicely. And we"
+    " will show that stellar aberration on the one hand, and latency plus contraction on the other, are just two "
+    "sides of the same coin.",
     "We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears "
-    "deformed and rotated. Today we will observe this directly, and see exactly how three effects work together to "
-    "create the image a camera would actually record. Once again, we are doing a computational thought experiment: "
-    "every image and every number comes from a rigorous calculation.",
+    "deformed and rotated. Today we will observe this directly, and see exactly how these effects work together with "
+    "the Doppler shift to create the image a camera would actually record. Once again, we are doing a computational "
+    "thought experiment: every image and every number comes from a rigorous calculation.",
 ]
 NARR = V.Narration("1", PARAS)
 C = NARR.cue
 T = dict(
-    hello=C("Hello everyone, and"), title=C("Today's topic is"), define=C("A relativistic galaxy is"),
-    never=C("I should also"), nevertheless=C("Nevertheless, we do"),
+    hello=C("Hello everyone, and"), title=C("Today we are going"), define=C("What is a relativistic"),
+    never=C("The existence of such"), nevertheless=C("The only way to"),
     looking=C("What you are"), light=C("The light reaching"),
     last=C("In our previous"), found=C("We found that"), number=C("the Doppler factor"),
     today=C("Today we're going"), what=C("What would Andromeda"),
-    million=C("Our simulated Andromeda"), but=C("But now two"),
-    already=C("These two effects"), called=C("contraction and latency due"),
-    point=C("are not visible"), many=C("To see these"), andromeda=C("will do nicely"),
+    million=C("Our simulated Andromeda"), but=C("But now, certain"),
+    already=C("But now, certain"), called=C("Lorentz contraction, latency, and"),
+    point=C("To see these"), many=C("To see these"), andromeda=C("fits the bill"), coin=C("And we will show"),
     prediction=C("We ended the"), rotated=C("In fact, it"), observe=C("Today we will"), thought=C("Once again, we"),
     end=NARR.duration,
 )
@@ -182,7 +186,7 @@ def frame(t):
             ov.d.ellipse((sx - r, sy - r, sx + r, sy + r), fill=(255, 244, 225, int(255 * pa * al)))
         ov.text((sx, sy + 60), "a star: a point of light", 30, "SemiBold", FG, pa * ramp(t, T["point"], T["point"] + 0.5), anchor="mm")
         cxs, cys = to_screen((cx, cy + rb + 40), t)
-        ov.text((cxs, min(cys + 70, H - 140)), "a galaxy: a shape", 30, "SemiBold", ACCENT, pa * ramp(t, T["many"], T["many"] + 0.5), anchor="mm")
+        ov.text((cxs, H - 128), "a galaxy: many points of light", 30, "SemiBold", ACCENT, pa * ramp(t, T["andromeda"], T["andromeda"] + 0.5), anchor="mm")
     star_clip(img, ov, t, window(t, T["last"], T["today"] - 0.3, 0.6))
     balls(img, ov, t, window(t, T["prediction"], T["thought"] + 0.2, 0.6))
     # the title, twice
@@ -191,15 +195,16 @@ def frame(t):
     if ta > 0 or ta2 > 0:
         title_card(ov, max(ta, ta2), max(ta2, ramp(t, T["title"] + 1.5, T["title"] + 2.2)))
     cy = H - 38
-    caption(ov, t, T["never"] + 0.3, T["nevertheless"] - 0.2, "No such galaxy has ever been observed: nothing in nature can bring a galaxy to such speed", y=cy, size=30)
-    caption(ov, t, T["nevertheless"] + 0.3, T["looking"] - 0.2, "What would such a galaxy look like? A computational thought experiment", y=cy, color=ACCENT)
-    caption(ov, t, T["define"] + 1.2, T["never"] - 0.2, "A relativistic galaxy: one moving at a large fraction of the speed of light, relative to an observer", y=cy, size=32)
+    caption(ov, t, T["never"] + 0.3, T["nevertheless"] - 0.2, "No law of physics forbids it, but nothing in nature can bring a galaxy to such speed", y=cy, size=32)
+    caption(ov, t, T["nevertheless"] + 0.3, T["looking"] - 0.2, "The only way to see one: a computational thought experiment", y=cy, color=ACCENT)
+    caption(ov, t, T["define"] + 1.2, T["never"] - 0.2, "A relativistic galaxy: one moving, relative to the observer, at a substantial fraction of the speed of light", y=cy, size=30)
     caption(ov, t, T["light"], T["last"] - 0.4, "The light we see set out long before our species existed", y=cy)
     caption(ov, t, T["number"], T["today"] - 0.3, "One number explains it all: the Doppler factor, set by the speed and the direction", y=cy, size=34, color=ACCENT)
     caption(ov, t, T["what"], T["million"] - 0.2, "What would Andromeda look like, flying past us at 96% of the speed of light?", y=cy, size=36, color=ACCENT)
-    caption(ov, t, T["but"], T["already"] - 0.2, "With many stars, two more effects of relativity become visible", y=cy, size=34)
-    caption(ov, t, T["called"], T["point"] - 0.1, "Lorentz contraction and latency", y=cy, color=ACCENT)
-    caption(ov, t, T["many"] + 0.3, T["prediction"] - 0.4, "To see them, we need an object made of many points of light: a galaxy will do nicely", y=cy, size=32, color=ACCENT)
+    caption(ov, t, T["but"] + 0.2, T["called"] - 0.1, "Now more effects of relativity become important", y=cy)
+    caption(ov, t, T["called"], T["many"] - 0.1, "Lorentz contraction, latency, and stellar aberration", y=cy, color=ACCENT)
+    caption(ov, t, T["many"] + 0.3, T["coin"] - 0.2, "To see them clearly: an object made of many points of light, such as a galaxy", y=cy, size=34)
+    caption(ov, t, T["coin"] + 0.3, T["prediction"] - 0.4, "Aberration, or latency plus contraction: two sides of the same coin", y=cy, color=ACCENT)
     caption(ov, t, T["observe"], T["thought"] - 0.1, "Three effects together: the image a camera would actually record", y=cy)
     return ov.apply(img)
 
