@@ -38,9 +38,9 @@ We ended the last video with a prediction: a fast-moving object doesn't appear s
 
 ## 2. How fast is fast? (about 3 minutes 30 seconds)
 
-**On screen:** the logarithmic speed scale from the star video, with a new marker for Andromeda's approach (110 km/s, 0.04%) beside the earlier ones, and our galaxy at 96%. Then a ship leaving Earth for Andromeda under constant 1 g, with two clocks side by side: the ship's reaching 28.6 years, Earth's reaching 2.5 million years. Then, for the two kinds of motion, the star video's split screen: a galaxy moving across a fixed grid, beside two galaxies sitting still on a grid that slowly stretches. Then a whole-sky map of the cosmic microwave background showing its dipole, warmer ahead and cooler behind, with an arrow labelled "Sun: 370 km/s".
+**On screen:** the logarithmic speed scale from the star video, with a new marker for Andromeda's approach (110 km/s, 0.04%) beside the earlier ones, and our galaxy at 96%. Then a ship leaving Earth for Andromeda under constant 1 g, with two clocks side by side: the ship's reaching 28.6 years, Earth's reaching 2.5 million years. Then, for the two kinds of motion, the star video's split screen: a galaxy moving across a fixed grid, beside two galaxies sitting still on a grid that slowly stretches. Then a whole-sky map of the cosmic microwave background: at rest, a simulated sky of tiny ripples from the early universe (labelled as simulated, contrast exaggerated); then our speed ramps smoothly up to the Sun's 370 km/s, and the warm-ahead, cool-behind pattern grows until it swamps the ripples, shown by then at their true size.
 
-**Term cards:** *Peculiar motion.* A galaxy's motion through space, measured against the cosmic microwave background. *Cosmic expansion.* Galaxies carried apart as space itself stretches.
+**Term cards:** *Peculiar motion.* A galaxy's motion relative to the cosmic rest frame, in which the microwave background looks the same all round. *Cosmic expansion.* Galaxies carried apart as space itself stretches.
 
 **Narration:**
 
@@ -52,9 +52,9 @@ And how fast do real galaxies move? Here we need to be very careful, because gal
 
 But there is another type, which is due to the expansion of space itself. This type of motion, called "cosmological motion", becomes important only at extremely large distances, much larger than the distance to Andromeda. It is the root cause of the cosmological redshift we met in the last video. Cosmological motion can be enormous. Galaxies more than about fourteen billion light-years away are actually receding from us faster than light. Because it is due to the expansion of space itself, it doesn't break any rule of relativity.
 
-How can we tell these two types of motion apart? The cosmic microwave background, which is the afterglow of the Big Bang, gives us a point of reference. Peculiar motion can be measured relative to the cosmic microwave background. When we move relative to this background, it appears warmer in front of us, and cooler behind. This method tells us that our Sun is moving through space at roughly four hundred kilometres per second. This makes the microwave background about three thousandths of a degree kelvin warmer in front of us, while behind us it is cooler by the same amount. Again, in relativistic terms, this speed is tiny. Even the fastest galaxies we know of move very slowly compared with light speed.
+The question is, how can we distinguish two types of motion? It is actually quite simple. We can measure our speed relative to the cosmic microwave background, which is the afterglow of the Big Bang. When we move relative to this background, it appears measurably warmer in front of us, and cooler behind. This is how astronomers define the so-called peculiar motion. Here on Earth, our own peculiar motion, roughly four hundred kilometres per second, causes the microwave background to appear about three thousandths of a degree kelvin warmer in front of us, and three thousandths of a kelvin cooler in back. In relativistic terms, this speed is minuscule. Astronomers have found that even the fastest galaxies we know of move slowly compared with light speed.
 
-What this video is all about is peculiar motion at relativistic speed.
+In this video we explore the purely hypothetical case of relativistic peculiar motion.
 
 ## 3. Three ingredients (about 2 minutes)
 

@@ -4,6 +4,7 @@ beside two galaxies at rest on a stretching grid); the cosmic microwave backgrou
 the Sun's dipole, and at 96 % of light); the fastest galaxies we know of, still slow."""
 from functools import lru_cache
 
+import os
 import numpy as np
 from pathlib import Path
 from PIL import Image
@@ -38,17 +39,32 @@ PARAS = [
     "Andromeda. It is the root cause of the cosmological redshift we met in the last video. Cosmological motion can "
     "be enormous. Galaxies more than about fourteen billion light-years away are actually receding from us faster "
     "than light. Because it is due to the expansion of space itself, it doesn't break any rule of relativity.",
-    "How can we tell these two types of motion apart? The cosmic microwave background, which is the afterglow of the "
-    "Big Bang, gives us a point of reference. Peculiar motion can be measured relative to the cosmic microwave "
-    "background. When we move relative to this background, it appears warmer in front of us, and cooler behind. This "
-    "method tells us that our Sun is moving through space at roughly four hundred kilometres per second. This makes "
-    "the microwave background about three thousandths of a degree kelvin warmer in front of us, while behind us it is"
-    " cooler by the same amount. Again, in relativistic terms, this speed is tiny. Even the fastest galaxies we know "
-    "of move very slowly compared with light speed.",
-    "What this video is all about is peculiar motion at relativistic speed.",
+    "The question is, how can we distinguish two types of motion? It is actually quite simple. We can measure our "
+    "speed relative to the cosmic microwave background, which is the afterglow of the Big Bang. When we move relative"
+    " to this background, it appears measurably warmer in front of us, and cooler behind. This is how astronomers "
+    "define the so-called peculiar motion. Here on Earth, our own peculiar motion, roughly four hundred kilometres "
+    "per second, causes the microwave background to appear about three thousandths of a degree kelvin warmer in front"
+    " of us, and three thousandths of a kelvin cooler in back. In relativistic terms, this speed is minuscule. "
+    "Astronomers have found that even the fastest galaxies we know of move slowly compared with light speed.",
+    "In this video we explore the purely hypothetical case of relativistic peculiar motion.",
 ]
-NARR = V.Narration("2", PARAS)
-C = NARR.cue
+# PART=b renders the re-recorded closing paragraphs ("The question is, how can we distinguish..." to the end) as a
+# clip of their own, scene02b, for Peter to splice over the first recording's version in iMovie.
+PART = os.environ.get("PART", "")
+NARR = V.Narration("2b", PARAS[-2:]) if PART == "b" else V.Narration("2", PARAS)
+
+
+def C(*phrases):
+    """The first of the phrases that occurs in the narration (the first recording used older wording). In the
+    closing-paragraphs clip, cues from earlier paragraphs fall before its start, so their visuals are long over."""
+    for p in phrases:
+        try:
+            return NARR.cue(p)
+        except KeyError:
+            pass
+    if PART == "b":
+        return -1000.0
+    raise KeyError(phrases)
 T = dict(
     first=C("And now let's try"), reality=C("At this moment, Andromeda"), sounds=C("This sounds very"), compare=C("But when we"),
     times=C("Andromeda's speed is roughly"), naked=C("At this tiny speed"),
@@ -57,9 +73,9 @@ T = dict(
     real=C("And how fast"), careful=C("Here we need"), through=C("First there is the type"), unfamiliar=C("But there is"),
     expansion=C("which is due to"), root=C("It is the root"), enormous=C("Cosmological motion can"),
     fourteen=C("Galaxies more than"), rule=C("Because it is due"), space=C("Because it is due"),
-    apart=C("How can we"), cmb=C("The cosmic microwave"), warmer=C("When we move relative"), sun=C("This method tells"),
-    mk=C("This makes the"), slowly=C("in relativistic terms"),
-    clusters=C("Even the fastest"), kind=C("What this video"),
+    apart=C("The question is", "How can we"), cmb=C("We can measure", "The cosmic microwave"), warmer=C("When we move relative"), sun=C("Here on Earth", "This method tells"),
+    mk=C("to appear about", "This makes the"), slowly=C("in relativistic terms"),
+    clusters=C("Even the fastest"), kind=C("In this video", "What this video"),
     end=NARR.duration,
 )
 C_KMS = S.C_KMS
@@ -182,7 +198,7 @@ def two_motions(ov, t, a):
     if a <= 0:
         return
     cy, half_h = 600, 240
-    # left: motion through space
+    # left: peculiar motion
     la = a * ramp(t, T["real"] + 0.4, T["real"] + 1.0)
     x0, x1 = 80, W // 2 - 40
     grid_panel(ov, la, x0, x1, cy, 70, half_h)
@@ -190,7 +206,7 @@ def two_motions(ov, t, a):
     if la > 0:
         P.put_icon(ov, P.galaxy_icon(80), gx, cy, la)
         G.arrow(ov, gx + 46, cy, 70, VEL, la, width=3, head=16)
-    ov.text(((x0 + x1) / 2, 250), "motion through space", 40, "SemiBold", FG, la, anchor="mm")
+    ov.text(((x0 + x1) / 2, 250), "peculiar motion", 40, "SemiBold", FG, la, anchor="mm")
     ov.text(((x0 + x1) / 2, 300), "the galaxy moves across a fixed grid", 28, "Regular", MUTED, la, anchor="mm")
     # right: the expansion of space
     ra = a * ramp(t, T["unfamiliar"] + 1.0, T["unfamiliar"] + 1.6)
@@ -326,7 +342,7 @@ def frame(t):
     caption(ov, t, T["real"] + 0.4, T["through"] - 0.1, "How fast do real galaxies move? There are two quite different kinds of motion", y=cy, size=34)
     caption(ov, t, T["fourteen"], T["space"] + 3.0, "Beyond about 14 billion light-years, galaxies recede faster than light: space itself is expanding", y=cy, size=32)
     caption(ov, t, T["slowly"], T["clusters"] - 0.1, "In relativistic terms, this speed is tiny", y=cy)
-    V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion through space, measured against the cosmic microwave background.",
+    V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion relative to the cosmic rest frame, in which the microwave background looks the same all round.",
                 dur=T["unfamiliar"] - T["through"] - 3.2, y0=H - 220)
     V.term_card(ov, t, T["expansion"] + 1.5, "Cosmic expansion", "Galaxies carried apart as space itself stretches.",
                 dur=T["fourteen"] - T["expansion"] - 1.7, y0=H - 220)
