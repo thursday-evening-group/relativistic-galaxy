@@ -199,33 +199,67 @@ def grid_panel(ov, a, x0, x1, cy, cell, half_h):
             ov.d.line((cx - half_w, y, cx + half_w, y), fill=tuple(LINE) + (int(255 * a),), width=2)
 
 
+def _run_time(t, spans, ease=0.6):
+    """Animation clock that runs only inside the given (start, end) spans, easing in and out."""
+    tot = 0.0
+    for a, b in spans:
+        if t <= a:
+            continue
+        ts = np.linspace(a, min(t, b + ease), 200)
+        sp = np.minimum(np.clip((ts - a) / ease, 0, 1), np.clip((b + ease - ts) / ease, 0, 1))
+        tot += float(np.trapezoid(sp, ts))
+    return tot
+
+
+def _focus(t, spans, dim=0.35):
+    """1 while the narration is about this panel, `dim` otherwise."""
+    on = max([window(t, a, b, 0.5) for a, b in spans] + [0.0])
+    return dim + (1 - dim) * on
+
+
+CYCLE = 9.0     # seconds per loop of each animation
+
+
+def _loop_fade(ph):
+    """Fade an animation out and back in around the moment its loop restarts."""
+    return min(1.0, ph / 0.5, (CYCLE - ph) / 0.5)
+
+
 def two_motions(ov, t, a):
     if a <= 0:
         return
     cy, half_h = 600, 240
+    # Each panel animates, at full brightness, only while the narration is about it; the other waits, dimmed.
+    left_spans = ((T["real"] + 0.4, T["unfamiliar"]), (T["boring"], T["apart"]))
+    right_spans = ((T["unfamiliar"] + 1.0, T["boring"]),)
     # left: peculiar motion
     la = a * ramp(t, T["real"] + 0.4, T["real"] + 1.0)
+    lf = _focus(t, left_spans)
     x0, x1 = 80, W // 2 - 40
-    grid_panel(ov, la, x0, x1, cy, 70, half_h)
-    gx = x0 + 120 + 70 * ((t - T["real"]) % 9.0)
+    grid_panel(ov, la * lf, x0, x1, cy, 70, half_h)
+    ph = _run_time(t, left_spans) % CYCLE
+    gx = x0 + 120 + 70 * ph
     if la > 0:
-        P.put_icon(ov, P.galaxy_icon(80), gx, cy, la)
-        G.arrow(ov, gx + 46, cy, 70, VEL, la, width=3, head=16)
-    ov.text(((x0 + x1) / 2, 250), "peculiar motion", 40, "SemiBold", FG, la, anchor="mm")
-    ov.text(((x0 + x1) / 2, 300), "the galaxy moves across a fixed grid", 28, "Regular", MUTED, la, anchor="mm")
-    # right: the expansion of space
+        ga = la * lf * _loop_fade(ph)
+        P.put_icon(ov, P.galaxy_icon(80), gx, cy, ga)
+        G.arrow(ov, gx + 46, cy, 70, VEL, ga, width=3, head=16)
+    ov.text(((x0 + x1) / 2, 250), "peculiar motion", 40, "SemiBold", FG, la * lf, anchor="mm")
+    ov.text(((x0 + x1) / 2, 300), "the galaxy moves across a fixed grid", 28, "Regular", MUTED, la * lf, anchor="mm")
+    # right: the expansion of space; the grid stretches exponentially, carrying the galaxies apart
     ra = a * ramp(t, T["unfamiliar"] + 1.0, T["unfamiliar"] + 1.6)
+    rf = _focus(t, right_spans)
     x0, x1 = W // 2 + 40, W - 80
-    u = ramp(t, T["expansion"], T["fourteen"] + 6.0)
-    sc = 1.0 + 1.3 * u
-    grid_panel(ov, ra, x0, x1, cy, 70 * sc, half_h)
+    ph = _run_time(t, right_spans) % CYCLE
+    sc = 3.4 ** (ph / CYCLE)
+    fade = _loop_fade(ph) if _run_time(t, right_spans) > 0.5 else 1.0
+    grid_panel(ov, ra * rf * fade, x0, x1, cy, 70 * sc, half_h)
     cx = (x0 + x1) / 2
     if ra > 0:
         for gx2 in (cx - 1.5 * 70 * sc, cx + 1.5 * 70 * sc):
             if abs(gx2 - cx) <= (x1 - x0) / 2 - 30:
-                P.put_icon(ov, P.galaxy_icon(80), gx2, cy, ra)
-    ov.text((cx, 250), "the expansion of space", 40, "SemiBold", FG, ra, anchor="mm")
-    ov.text((cx, 300), "two galaxies at rest on a grid that stretches", 28, "Regular", MUTED, ra, anchor="mm")
+                P.put_icon(ov, P.galaxy_icon(80), gx2, cy, ra * rf * fade)
+    ov.text((cx, 250), "the expansion of space", 40, "SemiBold", FG, ra * rf, anchor="mm")
+    ov.text((cx, 300), "two galaxies at rest on a grid that stretches", 28, "Regular", MUTED, ra * rf, anchor="mm")
 
 
 # ---------------------------------------------------------------- the cosmic microwave background
@@ -351,8 +385,8 @@ def frame(t):
     caption(ov, t, T["slowly"], T["clusters"] - 0.1, "In relativistic terms, this speed is tiny", y=cy)
     V.term_card(ov, t, T["through"] + 3.0, "Peculiar motion", "A galaxy's motion relative to the cosmic rest frame, in which the microwave background looks the same all round.",
                 dur=T["unfamiliar"] - T["through"] - 3.2, y0=H - 220)
-    V.term_card(ov, t, T["expansion"] + 1.5, "Cosmic expansion", "Galaxies carried apart as space itself stretches.",
-                dur=T["fourteen"] - T["expansion"] - 1.7, y0=H - 220)
+    V.term_card(ov, t, T["expansion"] + 1.5, "Cosmological motion", "Galaxies carried apart as space itself stretches.",
+                dur=T["fourteen"] - T["expansion"] - 1.7, x0=W // 2 + 80, y0=H - 220)
     return ov.apply(img)
 
 
