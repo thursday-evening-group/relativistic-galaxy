@@ -96,6 +96,7 @@ def draw(img, ov, a, title_a=(1, 1, 1, 1), slot_a=(1, 1, 1, 1), fill=None, row_a
     if header:
         ov.text((X0 - 28, 40), "96% of light,\nseen beside us", 22, "Regular", MUTED, a, anchor="ra", spacing=6)
         arrow(ov, X0 - 178, 112, 150, VEL, a, width=3)
+        ov.text((X0 - 28, 138), "Doppler shift off", 22, "Regular", MUTED, a, anchor="ra")
 
 
 def morph(t, t0, dur=2.5):

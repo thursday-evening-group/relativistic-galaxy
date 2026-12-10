@@ -170,6 +170,7 @@ def grid(img, ov, t, a):
     # speed and motion
     ov.text((X0 - 28, 40), "96% of light,\nseen beside us", 22, "Regular", MUTED, a, anchor="ra", spacing=6)
     arrow(ov, X0 - 178, 112, 150, VEL, a, width=3)
+    ov.text((X0 - 28, 138), "Doppler shift off", 22, "Regular", MUTED, a, anchor="ra")
 
 
 def sweep(img, ov, t, a):

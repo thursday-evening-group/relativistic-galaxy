@@ -29,10 +29,10 @@ SWITCH_X, SWITCH_Y = 1180, 968
 
 
 def switches(ov, a, con=1.0, dl=0.0):
-    """A compact strip of the two geometric switches, under the grid."""
+    """A compact strip of the switches under the grid: the two geometric ones, and the Doppler shift, off until scene 7."""
     if a <= 0:
         return
-    for k, (name, on) in enumerate((("Lorentz contraction", con), ("light-travel delay (latency)", dl))):
+    for k, (name, on) in enumerate((("Lorentz contraction", con), ("light-travel delay (latency)", dl), ("Doppler shift", 0.0))):
         x = 560 + 520 * k
         ov.box((x, SWITCH_Y - 20, x + 34, SWITCH_Y + 14), fill=None, outline=(150, 158, 175), alpha=a, radius=6, width=3)
         if on > 0:
