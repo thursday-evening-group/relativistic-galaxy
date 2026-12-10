@@ -22,7 +22,8 @@ TARGET_LUFS = -16.0             # spoken-word standard; leaves room for peaks wi
 PEAK = 10 ** (-1.5 / 20)        # limiter ceiling, -1.5 dBFS
 MAX_PAUSE = 0.6                 # pauses longer than this (s) are shortened to it
 NR = {}                          # galaxy video: none needed so far (noise floor about -59 dB)
-DECLIP = set()                   # none needed for the current takes
+DECLIP = set()                   # none needed: the clipped spots in scene 2 (10 Dec) are coughs, silenced below
+MUTE = {"2": [(44.0, 46.6), (47.65, 48.10), (66.55, 67.10), (109.20, 109.78)]}  # coughs in pauses, -60 dB, timing kept
 CUTS = {}                                       # no edits: the user edits in iMovie
 
 BASE = "highpass=f=75:poles=2,highpass=f=75:poles=2,equalizer=f=60:t=q:w=8:g=-18"
@@ -107,6 +108,17 @@ def limiter(x, ceiling=PEAK, release=0.050, lookahead=0.005):
 def process(i):
     src = f"{RAW}/scene{i}.aifc"
     chain = ",".join((["adeclip"] if i in DECLIP else []) + [BASE] + ([NR[i]] if i in NR else []) + [DEESS, COMP])
+    if i in MUTE:                     # attenuate coughs in the raw take before the compressor sees them
+        y = ffmpeg_to_array(src, "anull")
+        fx = int(0.03 * FS); g = np.ones(len(y), np.float32)
+        for a, b in MUTE[i]:
+            ia, ib = int(a * FS), int(b * FS)
+            g[ia:ib] = np.minimum(g[ia:ib], 0.001)
+            g[ia - fx:ia] = np.minimum(g[ia - fx:ia], np.linspace(1, 0.001, fx))
+            g[ib:ib + fx] = np.minimum(g[ib:ib + fx], np.linspace(0.001, 1, fx))
+        src = f"/tmp/scene{i}_muted.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(FS), "-ac", "1", "-i", "-",
+                        "-c:a", "pcm_f32le", src], input=(y * g).astype(np.float32).tobytes(), check=True)
     x = ffmpeg_to_array(src, chain)
     for a, b in sorted(CUTS.get(i, []), reverse=True):
         x = crossfade_cut(x, a, b)
