@@ -8,11 +8,10 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE
 
 PARAS = [
-    "Now let's turn on just Lorentz contraction for now. Latency remains off. Also the Doppler effect is switched "
-    "off, so there is no change in colours or brightness. What we see is that the ball is squeezed to roughly one "
-    "quarter of its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its"
-    " disc, which is already thin along its direction of motion, gets even thinner. The more prominent effect is that"
-    " its central bulge is visibly squeezed.",
+    "OK, we will now switch on just one effect, the Lorentz contraction. We will leave latency off. We will also "
+    "leave the Doppler effect switched off, so there will be no change in colour or brightness. What we see is that "
+    "the ball is squeezed to roughly one quarter of its rest length. The same is true for the galaxy facing us. The "
+    "galaxy seen side-on changes the least: its disc is already quite thin, and gets thinner.",
     "The contraction is real, but there is a hitch: no camera can take a picture of this type. A camera doesn't "
     "register where things are at one instant. What it registers is the light that arrives at its position at one "
     "instant, when the shutter is open.",
@@ -20,12 +19,12 @@ PARAS = [
 NARR = V.Narration("4", PARAS)
 C = NARR.cue
 T = dict(
-    first=C("Now let's turn on just"), ball=C("the ball is squeezed"), facing=C("The same is true"),
-    sideon=C("The galaxy seen side-on"), bulge=C("The more prominent effect"), real=C("The contraction is real"),
+    first=C("OK, we will now"), ball=C("the ball is squeezed"), facing=C("The same is true"),
+    sideon=C("The galaxy seen side-on"), real=C("The contraction is real"),
     nocamera=C("no camera can"), register=C("A camera doesn't"), records=C("What it registers"), brings=C("when the shutter is open"),
     end=NARR.duration,
 )
-# The 10 Dec take departs from the script's wording here and there, so these cues are read straight off the recording.
+# Read straight off the 10 Dec take, where the recogniser's matching lands a word or two early.
 T.update(sideon=30.4, register=48.3, records=52.6)
 GAMMA = float(np.cosh(G.ETA))
 SWITCH_X, SWITCH_Y = 1180, 968

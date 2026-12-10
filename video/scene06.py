@@ -15,7 +15,8 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, PANEL, VEL, MATCH
 
 PARAS = [
-    "Now let us turn on both Lorentz contraction and latency, to see how they act in combination.",
+    "Now let us turn on both Lorentz contraction and latency, to see how they act in combination. The Doppler effect "
+    "is still off: we will come to it shortly.",
     "Look at the ball. It is round again. It is no longer squashed or stretched. But its grid has rotated: we can see"
     " part of the far side of the ball, the side facing away from us. This is the prediction from our previous video."
     " In 1959, Roger Penrose and James Terrell showed that a fast-moving ball still looks round, but rotated. Here it"

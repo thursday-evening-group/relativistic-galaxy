@@ -94,7 +94,7 @@ The display shows three different objects: the gridded ball from our last video,
 
 **Narration:**
 
-Now let's turn on just Lorentz contraction for now. Latency remains off. Also the Doppler effect is switched off, so there is no change in colours or brightness. What we see is that the ball is squeezed to roughly one quarter of its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc, which is already thin along its direction of motion, gets even thinner. The more prominent effect is that its central bulge is visibly squeezed.
+OK, we will now switch on just one effect, the Lorentz contraction. We will leave latency off. We will also leave the Doppler effect switched off, so there will be no change in colour or brightness. What we see is that the ball is squeezed to roughly one quarter of its rest length. The same is true for the galaxy facing us. The galaxy seen side-on changes the least: its disc is already quite thin, and gets thinner.
 
 The contraction is real, but there is a hitch: no camera can take a picture of this type. A camera doesn't register where things are at one instant. What it registers is the light that arrives at its position at one instant, when the shutter is open.
 
@@ -126,7 +126,7 @@ The simulation can also step outside the camera and show us where every star was
 
 **Narration:**
 
-Now let us turn on both Lorentz contraction and latency, to see how they act in combination.
+Now let us turn on both Lorentz contraction and latency, to see how they act in combination. The Doppler effect is still off: we will come to it shortly.
 
 Look at the ball. It is round again. It is no longer squashed or stretched. But its grid has rotated: we can see part of the far side of the ball, the side facing away from us. This is the prediction from our previous video. In 1959, Roger Penrose and James Terrell showed that a fast-moving ball still looks round, but rotated. Here it is.
 
