@@ -66,21 +66,25 @@ Once again, what we will be simulating is the purely hypothetical case of relati
 
 **On screen:** a plan view of the scene, built up piece by piece: the observer (the small Earth) at rest, the galaxy's straight path passing 326 000 light-years away, an arrow for its velocity, and a clock that reads zero at closest approach. Then the Latency Method's Effects panel, with its three switches highlighted one at a time as each is named. Finally all three switched off, giving the first column of a grid that scenes 4 to 6 fill in, each column captioned by the switches that are on (nothing, contraction only, latency only, both): a gridded ball (the one from the star video), the galaxy with its disc facing us, and the galaxy with its disc side-on, each seen directly beside us.
 
-**Term cards:** *Light-travel delay.* We see each part of an object as it was when its light set out. *Lorentz contraction* and *Doppler shift* as in the star video.
+**Term cards:** *Latency (light-travel delay)**.* We see each part of an object as it was when its light set out. *Lorentz contraction* and *Doppler shift* as in the star video.
 
 **Narration:**
 
-Let us now do an experiment. We remain stationary, here on Earth, and the galaxy flies past us in a straight line at ninety-six percent of the speed of light. At its closest, it passes about three hundred thousand light-years away. Our clock reads zero at that moment of closest approach.
+Let us try a particular scenario with our simulation. We remain stationary, here on Earth, while the galaxy moves past us, in a straight line, at ninety-six percent of the speed of light. At its closest, it passes about three hundred thousand light-years away. Our clock reads zero at that moment of closest approach.
 
 Three effects govern what our camera records, and the simulation lets us switch each one on and off.
 
-The first is Lorentz contraction. Measured by us, a moving object is shorter along its direction of motion. At this speed, the galaxy is nearly four times shorter than it is at rest.
+The first is Lorentz contraction. Measured by us, a moving object is shorter along its direction of motion. At this speed, the galaxy is only about a quarter of its rest length.
 
-The second is latency, or light-travel delay. Light takes time to reach us, so we see things as they were when their light was emitted. We must bear in mind also that our camera collects an image at an instant of time, while its shutter is open. What the camera records is a set of rays that all arrive at the same instant of time. For a galaxy that's more than a hundred thousand light-years across, light from the far side sets out long before light from the near side, if it is to arrive at the camera at the same instant.
+The second is latency. Light takes time to reach us, so we see things as they were when their light was emitted. We must also bear in mind how a camera works. It records only those rays of light which arrive simultaneously, at the instant the camera's shutter is open. When the camera images a galaxy, it is recording rays that were emitted at very different times. A ray from the far side of the galaxy must be sent out thousands of years before a ray from the near side, if they are to reach our camera at the same instant of time. For a galaxy at rest, this makes no visible difference. But for a galaxy moving at nearly the speed of light, the difference is considerable.
 
-The third is the Doppler shift, the effect we met in the star video. It changes both the colour and brightness of every star.
+The third is the Doppler effect, which modifies both the colour and brightness of every star.
 
-Let's switch all three effects off. This is the image you would see if light arrived instantly and relativity didn't exist: the galaxy exactly as it is, at this moment. To make shapes easy to read, we'll watch three objects: the gridded ball from our last video, the galaxy with its disc facing us, and the galaxy turned side-on. Now let's turn the effects on, one at a time.
+But what about stellar aberration? It actually does not need its own switch in this simulation. So hold that thought, and we will explain in a bit.
+
+We begin with all three effects off. This is what the camera would image if light travelled with infinite speed, in which case none of these three effects would exist.
+
+The display shows three different objects: the gridded ball from our last video, the galaxy with its disc facing us, and the galaxy turned side-on. Now let's turn the effects on, one at a time.
 
 ## 4. Contraction alone: the picture nobody can take (about 45 seconds)
 

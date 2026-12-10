@@ -10,33 +10,36 @@ import planview as P
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, VEL
 
 PARAS = [
-    "Let us now do an experiment. We remain stationary, here on Earth, and the galaxy flies past us in a straight "
-    "line at ninety-six percent of the speed of light. At its closest, it passes about three hundred thousand "
-    "light-years away. Our clock reads zero at that moment of closest approach.",
+    "Let us try a particular scenario with our simulation. We remain stationary, here on Earth, while the galaxy "
+    "moves past us, in a straight line, at ninety-six percent of the speed of light. At its closest, it passes about "
+    "three hundred thousand light-years away. Our clock reads zero at that moment of closest approach.",
     "Three effects govern what our camera records, and the simulation lets us switch each one on and off.",
     "The first is Lorentz contraction. Measured by us, a moving object is shorter along its direction of motion. At "
-    "this speed, the galaxy is nearly four times shorter than it is at rest.",
-    "The second is latency, or light-travel delay. Light takes time to reach us, so we see things as they were when "
-    "their light was emitted. We must bear in mind also that our camera collects an image at an instant of time, "
-    "while its shutter is open. What the camera records is a set of rays that all arrive at the same instant of time."
-    " For a galaxy that's more than a hundred thousand light-years across, light from the far side sets out long "
-    "before light from the near side, if it is to arrive at the camera at the same instant.",
-    "The third is the Doppler shift, the effect we met in the star video. It changes both the colour and brightness "
-    "of every star.",
-    "Let's switch all three effects off. This is the image you would see if light arrived instantly and relativity "
-    "didn't exist: the galaxy exactly as it is, at this moment. To make shapes easy to read, we'll watch three "
-    "objects: the gridded ball from our last video, the galaxy with its disc facing us, and the galaxy turned "
-    "side-on. Now let's turn the effects on, one at a time.",
+    "this speed, the galaxy is only about a quarter of its rest length.",
+    "The second is latency. Light takes time to reach us, so we see things as they were when their light was emitted."
+    " We must also bear in mind how a camera works. It records only those rays of light which arrive simultaneously, "
+    "at the instant the camera's shutter is open. When the camera images a galaxy, it is recording rays that were "
+    "emitted at very different times. A ray from the far side of the galaxy must be sent out thousands of years "
+    "before a ray from the near side, if they are to reach our camera at the same instant of time. For a galaxy at "
+    "rest, this makes no visible difference. But for a galaxy moving at nearly the speed of light, the difference is "
+    "considerable.",
+    "The third is the Doppler effect, which modifies both the colour and brightness of every star.",
+    "But what about stellar aberration? It actually does not need its own switch in this simulation. So hold that "
+    "thought, and we will explain in a bit.",
+    "We begin with all three effects off. This is what the camera would image if light travelled with infinite speed,"
+    " in which case none of these three effects would exist.",
+    "The display shows three different objects: the gridded ball from our last video, the galaxy with its disc facing"
+    " us, and the galaxy turned side-on. Now let's turn the effects on, one at a time.",
 ]
 NARR = V.Narration("3", PARAS)
 C = NARR.cue
 T = dict(
-    exp=C("Let us now"), stationary=C("We remain stationary"), flies=C("and the galaxy flies"), closest=C("At its closest"),
+    exp=C("Let us try"), stationary=C("We remain stationary"), flies=C("while the galaxy moves"), closest=C("At its closest"),
     clock=C("Our clock reads"), approach=C("moment of closest approach"), three=C("Three effects govern"),
     onoff=C("switch each one"), first=C("The first is"), measured=C("Measured by us"), quarter=C("At this speed, the"),
-    second=C("The second is"), light=C("Light takes time"), shutter=C("We must bear"), rays=C("What the camera records"),
-    galaxy=C("For a galaxy"), third=C("The third is"), colour=C("It changes both"), off=C("Let's switch all"),
-    image=C("This is the image"), shapes=C("To make shapes"), ball=C("the gridded ball"), facing=C("the galaxy with its"),
+    second=C("The second is"), light=C("Light takes time"), shutter=C("We must also bear"), rays=C("It records only those"),
+    farside=C("A ray from the far"), galaxy=C("For a galaxy"), third=C("The third is"), colour=C("which modifies both"), aberr=C("But what about stellar"), off=C("We begin with all"),
+    image=C("This is what the camera"), shapes=C("The display shows"), ball=C("the gridded ball"), facing=C("the galaxy with its"),
     sideon=C("the galaxy turned"), oneatatime=C("Now let's turn"), end=NARR.duration,
 )
 BETA = float(np.tanh(G.ETA))
@@ -84,7 +87,7 @@ def frame(t):
     # the Effects panel
     a_fx = window(t, T["three"] + 0.1, T["image"] + 0.2, 0.5)
     hl = (window(t, T["first"], T["second"] - 0.1, 0.3), window(t, T["second"], T["third"] - 0.1, 0.3),
-          window(t, T["third"], T["off"] - 0.1, 0.3))
+          window(t, T["third"], T["aberr"] - 0.1, 0.3))
     chk = tuple(1 - ramp(t, T["off"] + 0.5 + 0.45 * k, T["off"] + 0.75 + 0.45 * k) for k in range(3))
     P.effects_panel(ov, 560, 260, a_fx, checked=chk, highlight=hl)
     # small illustrations beside the panel
@@ -102,13 +105,13 @@ def frame(t):
         ov.d.rectangle((cam[0] - 60, cam[1], cam[0] + 60, cam[1] + 14), fill=tuple(FG) + (int(255 * ra),))
         ov.text((cam[0], cam[1] + 44), "the camera, at one instant", 24, "Regular", MUTED, ra, anchor="mm")
         far, near = (1480, 300), (1720, 470)
-        late = ramp(t, T["galaxy"], T["galaxy"] + 1.0)
+        late = ramp(t, T["farside"] + 1.5, T["farside"] + 2.5)
         P.ray(ov, far, cam, ra, color=(255, 200, 150), width=3)
         P.ray(ov, near, cam, ra * late, width=3)
         ov.text((far[0] - 10, far[1] - 30), "far side:\nsets out first", 24, "Medium", (255, 200, 150), ra, anchor="mm", spacing=6)
         ov.text((near[0] + 20, near[1] - 40), "near side:\nsets out later", 24, "Medium", ACCENT, ra * late, anchor="mm", spacing=6)
     # the Doppler shift: one star's colour, then shifted
-    dpa = a_fx * window(t, T["colour"] - 0.3, T["off"] - 0.1, 0.4)
+    dpa = a_fx * window(t, T["colour"] - 0.3, T["aberr"] - 0.1, 0.4)
     if dpa > 0:
         for k, (rgb, s) in enumerate((((1.0, 0.93, 0.82), "at rest"), ((0.72, 0.82, 1.0), "approaching"), ((1.0, 0.6, 0.3), "receding"))):
             xx = 1480 + 120 * k
@@ -133,14 +136,15 @@ def frame(t):
     caption(ov, t, T["onoff"], T["first"] - 0.1, "Three effects, each with its own switch")
     caption(ov, t, T["light"], T["rays"] - 0.1, "We see things as they were when their light set out")
     caption(ov, t, T["rays"], T["third"] - 0.1, "A camera records rays that arrive together, not rays that set out together", size=36)
-    caption(ov, t, T["image"] + 0.4, T["shapes"] - 0.1, "Nothing switched on: the galaxy exactly as it is, at this moment")
+    caption(ov, t, T["aberr"] + 0.3, T["off"] - 0.2, "Stellar aberration? Hold that thought")
+    caption(ov, t, T["image"] + 0.4, T["shapes"] - 0.1, "All three off: what the camera would record if light travelled infinitely fast", size=36)
     V.term_card(ov, t, T["first"] + 0.4, "Lorentz contraction",
                 "A moving object is shorter along its direction of motion, more so the faster it goes.",
                 dur=T["second"] - T["first"] - 0.6, y0=H - 220)
-    V.term_card(ov, t, T["second"] + 0.6, "Light-travel delay", "We see each part of an object as it was when its light set out.",
+    V.term_card(ov, t, T["second"] + 0.6, "Latency (light-travel delay)", "We see each part of an object as it was when its light set out.",
                 dur=T["rays"] - T["second"] - 0.8, y0=H - 220)
     V.term_card(ov, t, T["third"] + 0.4, "Doppler shift", "A change in wavelength caused by motion.",
-                dur=T["off"] - T["third"] - 0.6, y0=H - 220)
+                dur=T["aberr"] - T["third"] - 0.6, y0=H - 220)
     return ov.apply(img)
 
 
