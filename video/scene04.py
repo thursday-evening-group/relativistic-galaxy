@@ -46,6 +46,15 @@ def switches(ov, a, con=1.0, dl=0.0):
 CAP_Y = H - 38
 
 
+def no_camera_tag(ov, col, a, text="no camera\ncan take this"):
+    """A red tag over a grid column whose picture no real camera could take (scenes 4 and 5)."""
+    if a <= 0:
+        return
+    x = G.cx(col) + G.PW // 2
+    ov.box((x - 150, G.Y0 - 100, x + 150, G.Y0 - 6), fill=V.PANEL, outline=(208, 69, 58), alpha=a, radius=12, width=3)
+    ov.text((x, G.Y0 - 53), text, 26, "SemiBold", (236, 122, 111), a, anchor="mm", spacing=4)
+
+
 def frame(t):
     img = V.blank()
     ov = Overlay()
@@ -61,11 +70,7 @@ def frame(t):
            accent=1 if t < T["brings"] else 2)
     switches(ov, a_grid * (1 - ramp(t, T["brings"] + 1.0, T["brings"] + 1.6)), con=ramp(t, T["first"], T["first"] + 0.5))
     # the "no camera" mark on the second column
-    na = a_grid * window(t, T["nocamera"], T["end"] + 1, 0.5)
-    if na > 0:
-        x = G.cx(1) + G.PW // 2
-        ov.box((x - 150, G.Y0 - 100, x + 150, G.Y0 - 6), fill=V.PANEL, outline=(208, 69, 58), alpha=na, radius=12, width=3)
-        ov.text((x, G.Y0 - 53), "no camera\ncan take this", 26, "SemiBold", (236, 122, 111), na, anchor="mm", spacing=4)
+    no_camera_tag(ov, 1, a_grid * window(t, T["nocamera"], T["end"] + 1, 0.5))
 
     caption(ov, t, T["ball"] + 0.6, T["sideon"] - 0.2, f"Squeezed to {1 / GAMMA:.2f} of the width", y=CAP_Y)
     caption(ov, t, T["sideon"] + 0.3, T["real"] - 0.2, "Side-on, the disc is already thin: it gets thinner still", y=CAP_Y)
