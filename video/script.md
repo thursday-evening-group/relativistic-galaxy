@@ -70,17 +70,17 @@ Once again, what we will be simulating is the purely hypothetical case of relati
 
 **Narration:**
 
-Let us try a particular scenario with our simulation. We remain stationary, here on Earth, while the galaxy moves past us, in a straight line, at ninety-six percent of the speed of light. At its closest, it passes about three hundred thousand light-years away. Our clock reads zero at that moment of closest approach.
+Now let us consider a particular scenario with our simulation. We remain stationary, here on Earth, while the galaxy moves past us, in a straight line, at ninety-six percent of the speed of light. At its closest, it is about three hundred thousand light-years away. Our clock is set to read zero at the moment of closest approach.
 
 Three effects govern what our camera records, and the simulation lets us switch each one on and off.
 
 The first is Lorentz contraction. Measured by us, a moving object is shorter along its direction of motion. At this speed, the galaxy is only about a quarter of its rest length.
 
-The second is latency. Light takes time to reach us, so we see things as they were when their light was emitted. We must also bear in mind how a camera works. It records only those rays of light which arrive simultaneously, at the instant the camera's shutter is open. When the camera images a galaxy, it is recording rays that were emitted at very different times. A ray from the far side of the galaxy must be sent out thousands of years before a ray from the near side, if they are to reach our camera at the same instant of time. For a galaxy at rest, this makes no visible difference. But for a galaxy moving at nearly the speed of light, the difference is considerable.
+The second is latency. Light takes time to reach us, so we see things as they were when their light was emitted. And remember how a camera works. It records only those rays of light which arrive simultaneously, at the instant the camera's shutter is open. When the camera images a galaxy, it is recording rays that were emitted at very different times. A ray from the far side of the galaxy must be sent out thousands of years before a ray from the near side, if they are to reach our camera at the same instant of time. For a galaxy at rest, this makes no visible difference. But for a galaxy moving at nearly the speed of light, the difference is considerable.
 
 The third is the Doppler effect, which modifies both the colour and brightness of every star.
 
-But what about stellar aberration? It actually does not need its own switch in this simulation. So hold that thought, and we will explain in a bit.
+But what about stellar aberration? It is a good question. The short answer is that it actually does not need its own switch in this simulation. So hold that thought, and we will explain it in detail further on.
 
 We begin with all three effects off. This is what the camera would image if light travelled with infinite speed, in which case none of these three effects would exist.
 

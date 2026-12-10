@@ -10,22 +10,22 @@ import planview as P
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, VEL
 
 PARAS = [
-    "Let us try a particular scenario with our simulation. We remain stationary, here on Earth, while the galaxy "
-    "moves past us, in a straight line, at ninety-six percent of the speed of light. At its closest, it passes about "
-    "three hundred thousand light-years away. Our clock reads zero at that moment of closest approach.",
+    "Now let us consider a particular scenario with our simulation. We remain stationary, here on Earth, while the "
+    "galaxy moves past us, in a straight line, at ninety-six percent of the speed of light. At its closest, it is "
+    "about three hundred thousand light-years away. Our clock is set to read zero at the moment of closest approach.",
     "Three effects govern what our camera records, and the simulation lets us switch each one on and off.",
     "The first is Lorentz contraction. Measured by us, a moving object is shorter along its direction of motion. At "
     "this speed, the galaxy is only about a quarter of its rest length.",
     "The second is latency. Light takes time to reach us, so we see things as they were when their light was emitted."
-    " We must also bear in mind how a camera works. It records only those rays of light which arrive simultaneously, "
-    "at the instant the camera's shutter is open. When the camera images a galaxy, it is recording rays that were "
-    "emitted at very different times. A ray from the far side of the galaxy must be sent out thousands of years "
-    "before a ray from the near side, if they are to reach our camera at the same instant of time. For a galaxy at "
-    "rest, this makes no visible difference. But for a galaxy moving at nearly the speed of light, the difference is "
+    " And remember how a camera works. It records only those rays of light which arrive simultaneously, at the "
+    "instant the camera's shutter is open. When the camera images a galaxy, it is recording rays that were emitted at"
+    " very different times. A ray from the far side of the galaxy must be sent out thousands of years before a ray "
+    "from the near side, if they are to reach our camera at the same instant of time. For a galaxy at rest, this "
+    "makes no visible difference. But for a galaxy moving at nearly the speed of light, the difference is "
     "considerable.",
     "The third is the Doppler effect, which modifies both the colour and brightness of every star.",
-    "But what about stellar aberration? It actually does not need its own switch in this simulation. So hold that "
-    "thought, and we will explain in a bit.",
+    "But what about stellar aberration? It is a good question. The short answer is that it actually does not need its"
+    " own switch in this simulation. So hold that thought, and we will explain it in detail further on.",
     "We begin with all three effects off. This is what the camera would image if light travelled with infinite speed,"
     " in which case none of these three effects would exist.",
     "The display shows three different objects: the gridded ball from our last video, the galaxy with its disc facing"
@@ -34,11 +34,11 @@ PARAS = [
 NARR = V.Narration("3", PARAS)
 C = NARR.cue
 T = dict(
-    exp=C("Let us try"), stationary=C("We remain stationary"), flies=C("while the galaxy moves"), closest=C("At its closest"),
-    clock=C("Our clock reads"), approach=C("moment of closest approach"), three=C("Three effects govern"),
+    exp=C("Now let us consider"), stationary=C("We remain stationary"), flies=C("while the galaxy moves"), closest=C("At its closest"),
+    clock=C("Our clock is set"), approach=C("moment of closest approach"), three=C("Three effects govern"),
     onoff=C("switch each one"), first=C("The first is"), measured=C("Measured by us"), quarter=C("At this speed, the"),
-    second=C("The second is"), light=C("Light takes time"), shutter=C("We must also bear"), rays=C("It records only those"),
-    farside=C("A ray from the far"), galaxy=C("For a galaxy"), third=C("The third is"), colour=C("which modifies both"), aberr=C("But what about stellar"), off=C("We begin with all"),
+    second=C("The second is"), light=C("Light takes time"), shutter=C("And remember how"), rays=C("It records only those"),
+    farside=C("A ray from the far"), nearside=C("before a ray from the near"), galaxy=C("For a galaxy"), third=C("The third is"), colour=C("which modifies both"), aberr=C("But what about stellar"), off=C("We begin with all"),
     image=C("This is what the camera"), shapes=C("The display shows"), ball=C("the gridded ball"), facing=C("the galaxy with its"),
     sideon=C("the galaxy turned"), oneatatime=C("Now let's turn"), end=NARR.duration,
 )
@@ -56,6 +56,9 @@ def galaxy_x(t):
 def plan(img, ov, t, a):
     if a <= 0:
         return
+    ta = a * ramp(t, T["exp"], T["exp"] + 0.8)
+    ov.text((W // 2, 80), "Our scenario", 48, "SemiBold", FG, ta, anchor="mm")
+    ov.text((W // 2, 132), "one galaxy, one straight path, one observer", 28, "Regular", MUTED, ta * ramp(t, T["exp"] + 1.2, T["exp"] + 2.0), anchor="mm")
     ea = a * ramp(t, T["stationary"], T["stationary"] + 0.6)
     P.put_icon(ov, P.earth(64), *PL.xy(0, 0), ea)
     ov.text((PL.xy(0, 0)[0], PL.xy(0, 0)[1] + 56), "us, at rest", 28, "Medium", FG, ea, anchor="mm")
@@ -105,7 +108,7 @@ def frame(t):
         ov.d.rectangle((cam[0] - 60, cam[1], cam[0] + 60, cam[1] + 14), fill=tuple(FG) + (int(255 * ra),))
         ov.text((cam[0], cam[1] + 44), "the camera, at one instant", 24, "Regular", MUTED, ra, anchor="mm")
         far, near = (1480, 300), (1720, 470)
-        late = ramp(t, T["farside"] + 1.5, T["farside"] + 2.5)
+        late = ramp(t, T["nearside"] + 0.6, T["nearside"] + 1.4)
         P.ray(ov, far, cam, ra, color=(255, 200, 150), width=3)
         P.ray(ov, near, cam, ra * late, width=3)
         ov.text((far[0] - 10, far[1] - 30), "far side:\nsets out first", 24, "Medium", (255, 200, 150), ra, anchor="mm", spacing=6)
