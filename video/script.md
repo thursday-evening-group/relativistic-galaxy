@@ -94,9 +94,9 @@ The display shows three different objects: the gridded ball from our last video,
 
 **Narration:**
 
-First, let's consider Lorentz contraction acting alone. What we see is that the ball is squeezed to about a quarter of its width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc is already thin along its direction of motion, so only its central bulge is visibly squeezed.
+Now let's turn on just Lorentz contraction. What we see is that the ball is squeezed to roughly one quarter of its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc, which is already thin along its direction of motion, gets even thinner. The more prominent effect is that its central bulge is visibly squeezed.
 
-The contraction is real: it's what any measurement of the galaxy's length at one instant would find. But, if we think about it carefully, we realize that no camera can take such a picture. A camera doesn't register where things are at one instant. What it registers is the light that arrives at the camera at one instant, when the shutter is open. Which brings us to the second effect.
+The contraction is real, but there is a hitch: no camera can take a picture of this type. A camera doesn't register where things are at one instant. What it registers is the light that arrives at its position at one instant, when the shutter is open.
 
 ## 5. Light delay: a photograph made of many moments (about 2 minutes 30 seconds)
 

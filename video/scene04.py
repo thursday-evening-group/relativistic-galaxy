@@ -8,20 +8,20 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE
 
 PARAS = [
-    "First, let's consider Lorentz contraction acting alone. What we see is that the ball is squeezed to about a "
-    "quarter of its width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc"
-    " is already thin along its direction of motion, so only its central bulge is visibly squeezed.",
-    "The contraction is real: it's what any measurement of the galaxy's length at one instant would find. But, if we "
-    "think about it carefully, we realize that no camera can take such a picture. A camera doesn't register where "
-    "things are at one instant. What it registers is the light that arrives at the camera at one instant, when the "
-    "shutter is open. Which brings us to the second effect.",
+    "Now let's turn on just Lorentz contraction. What we see is that the ball is squeezed to roughly one quarter of "
+    "its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc, "
+    "which is already thin along its direction of motion, gets even thinner. The more prominent effect is that its "
+    "central bulge is visibly squeezed.",
+    "The contraction is real, but there is a hitch: no camera can take a picture of this type. A camera doesn't "
+    "register where things are at one instant. What it registers is the light that arrives at its position at one "
+    "instant, when the shutter is open.",
 ]
 NARR = V.Narration("4", PARAS)
 C = NARR.cue
 T = dict(
-    first=C("First, let's consider"), ball=C("the ball is squeezed"), facing=C("The same is true"),
-    sideon=C("The galaxy seen side-on"), bulge=C("so only its"), real=C("The contraction is real"),
-    nocamera=C("no camera can"), register=C("A camera doesn't"), records=C("What it registers"), brings=C("Which brings us"),
+    first=C("Now let's turn on just"), ball=C("the ball is squeezed"), facing=C("The same is true"),
+    sideon=C("The galaxy seen side-on"), bulge=C("The more prominent effect"), real=C("The contraction is real"),
+    nocamera=C("no camera can"), register=C("A camera doesn't"), records=C("What it registers"), brings=C("when the shutter is open"),
     end=NARR.duration,
 )
 GAMMA = float(np.cosh(G.ETA))
@@ -66,8 +66,8 @@ def frame(t):
         ov.text((x, G.Y0 - 53), "no camera\ncan take this", 26, "SemiBold", (236, 122, 111), na, anchor="mm", spacing=4)
 
     caption(ov, t, T["ball"] + 0.6, T["sideon"] - 0.2, f"Squeezed to {1 / GAMMA:.2f} of the width", y=CAP_Y)
-    caption(ov, t, T["bulge"] - 0.6, T["real"] - 0.2, "Side-on, the disc is already thin: only the central bulge narrows", y=CAP_Y)
-    caption(ov, t, T["real"] + 0.2, T["nocamera"] - 0.4, "The contraction is real: it is what any measurement at one instant finds", y=CAP_Y, size=34)
+    caption(ov, t, T["sideon"] + 0.3, T["real"] - 0.2, "Side-on, the thin disc gets thinner still; the change shows most in the bulge", y=CAP_Y)
+    caption(ov, t, T["real"] + 0.2, T["nocamera"] - 0.4, "The contraction is real: it is what we would measure at one instant of our time", y=CAP_Y, size=34)
     caption(ov, t, T["register"], T["records"] - 0.2, "A camera doesn't register where things are at one instant", y=CAP_Y)
     caption(ov, t, T["records"], T["end"], "A camera records the light that arrives at one instant", color=ACCENT, y=CAP_Y)
     return ov.apply(img)
