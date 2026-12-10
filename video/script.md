@@ -94,7 +94,7 @@ The display shows three different objects: the gridded ball from our last video,
 
 **Narration:**
 
-Now let's turn on just Lorentz contraction. What we see is that the ball is squeezed to roughly one quarter of its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc, which is already thin along its direction of motion, gets even thinner. The more prominent effect is that its central bulge is visibly squeezed.
+Now let's turn on just Lorentz contraction for now. Latency remains off. Also the Doppler effect is switched off, so there is no change in colours or brightness. What we see is that the ball is squeezed to roughly one quarter of its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc, which is already thin along its direction of motion, gets even thinner. The more prominent effect is that its central bulge is visibly squeezed.
 
 The contraction is real, but there is a hitch: no camera can take a picture of this type. A camera doesn't register where things are at one instant. What it registers is the light that arrives at its position at one instant, when the shutter is open.
 
@@ -106,7 +106,7 @@ The contraction is real, but there is a hitch: no camera can take a picture of t
 
 **Narration:**
 
-Now let's try a different experiment. Let's turn Lorentz contraction off and turn on latency, or light-travel delay.
+Now let's try a different experiment. We will turn Lorentz contraction off and turn on latency, which is the light-travel delay.
 
 The first surprise is where the galaxy is. At this moment, its true position is right beside us. But that's not where we see it. The light reaching us now set out more than one million years ago, when the galaxy was far back along its path. So we see it there, off in the direction it's coming from. We won't see it beside us for another three hundred thousand years.
 

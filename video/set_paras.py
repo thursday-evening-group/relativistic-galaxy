@@ -2,6 +2,9 @@
 import re, sys, html, textwrap, json
 xmlf, vdir = sys.argv[1], sys.argv[2]
 x = open(xmlf).read()
+# PENDING-SAFE: the doc as it stands: drop proposed insertions (and whole proposed blocks), keep proposed deletions
+x = re.sub(r"<ins s='\d+'>.*?</ins>", "", x, flags=re.S)
+x = re.sub(r"<paragraph[^>]*suggest='ins'[^>]*>.*?</paragraph>", "", x, flags=re.S)
 paras = re.findall(r"<paragraph([^>]*)>(.*?)</paragraph>", x, re.S)
 cur = None; inN = False; narr = {}
 for a, b in paras:

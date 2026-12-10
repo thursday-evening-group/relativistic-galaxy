@@ -16,8 +16,8 @@ from scene04 import switches
 
 A = gcore.A
 PARAS = [
-    "Now let's try a different experiment. Let's turn Lorentz contraction off and turn on latency, or light-travel "
-    "delay.",
+    "Now let's try a different experiment. We will turn Lorentz contraction off and turn on latency, which is the "
+    "light-travel delay.",
     "The first surprise is where the galaxy is. At this moment, its true position is right beside us. But that's not "
     "where we see it. The light reaching us now set out more than one million years ago, when the galaxy was far back"
     " along its path. So we see it there, off in the direction it's coming from. We won't see it beside us for "
@@ -43,7 +43,7 @@ PARAS = [
 NARR = V.Narration("5", PARAS)
 C = NARR.cue
 T = dict(
-    turn=C("Let's turn Lorentz"), surprise=C("The first surprise"), truly=C("At this moment"), notwhere=C("But that's not"),
+    turn=C("We will turn Lorentz"), surprise=C("The first surprise"), truly=C("At this moment"), notwhere=C("But that's not"),
     setout=C("The light reaching us"), soweseeit=C("So we see it"), wont=C("We won't see"), second=C("The second surprise"),
     compare=C("To compare like"), ball=C("The ball is now"), facing=C("The galaxy facing us"), sideon=C("But the galaxy we"),
     why=C("The reason is"), far=C("Light from the far"), earlier=C("so it must have"), shifted=C("So in our picture"),

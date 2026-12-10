@@ -8,10 +8,11 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE
 
 PARAS = [
-    "Now let's turn on just Lorentz contraction. What we see is that the ball is squeezed to roughly one quarter of "
-    "its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its disc, "
-    "which is already thin along its direction of motion, gets even thinner. The more prominent effect is that its "
-    "central bulge is visibly squeezed.",
+    "Now let's turn on just Lorentz contraction for now. Latency remains off. Also the Doppler effect is switched "
+    "off, so there is no change in colours or brightness. What we see is that the ball is squeezed to roughly one "
+    "quarter of its rest width. The same is true for the galaxy facing us. The galaxy seen side-on changes least: its"
+    " disc, which is already thin along its direction of motion, gets even thinner. The more prominent effect is that"
+    " its central bulge is visibly squeezed.",
     "The contraction is real, but there is a hitch: no camera can take a picture of this type. A camera doesn't "
     "register where things are at one instant. What it registers is the light that arrives at its position at one "
     "instant, when the shutter is open.",
@@ -24,6 +25,8 @@ T = dict(
     nocamera=C("no camera can"), register=C("A camera doesn't"), records=C("What it registers"), brings=C("when the shutter is open"),
     end=NARR.duration,
 )
+# The 10 Dec take departs from the script's wording here and there, so these cues are read straight off the recording.
+T.update(sideon=30.4, register=48.3, records=52.6)
 GAMMA = float(np.cosh(G.ETA))
 SWITCH_X, SWITCH_Y = 1180, 968
 
@@ -66,7 +69,7 @@ def frame(t):
         ov.text((x, G.Y0 - 53), "no camera\ncan take this", 26, "SemiBold", (236, 122, 111), na, anchor="mm", spacing=4)
 
     caption(ov, t, T["ball"] + 0.6, T["sideon"] - 0.2, f"Squeezed to {1 / GAMMA:.2f} of the width", y=CAP_Y)
-    caption(ov, t, T["sideon"] + 0.3, T["real"] - 0.2, "Side-on, the thin disc gets thinner still; the change shows most in the bulge", y=CAP_Y)
+    caption(ov, t, T["sideon"] + 0.3, T["real"] - 0.2, "Side-on, the disc is already thin: it gets thinner still", y=CAP_Y)
     caption(ov, t, T["real"] + 0.2, T["nocamera"] - 0.4, "The contraction is real: it is what we would measure at one instant of our time", y=CAP_Y, size=34)
     caption(ov, t, T["register"], T["records"] - 0.2, "A camera doesn't register where things are at one instant", y=CAP_Y)
     caption(ov, t, T["records"], T["end"], "A camera records the light that arrives at one instant", color=ACCENT, y=CAP_Y)
