@@ -154,7 +154,8 @@ def view3d(eta, axis, mode, t_ly, w, h, b_kpc=100.0, az=0.0, el=10.0, zoom=1.0, 
     beta = float(np.tanh(eta))
     con, dl = MODES[mode]
     b = b_kpc * KPC
-    rho = (g.xyz_kpc @ A.disc_basis(*A.AXIS_PRESETS[axis])) * KPC
+    tt = A.AXIS_PRESETS[axis] if isinstance(axis, str) else tuple(axis)          # a preset name or (tilt, turn)
+    rho = (g.xyz_kpc @ A.disc_basis(*tt)) * KPC
     r_e, p = A.scene_positions(rho, t_ly, b, beta, con, dl)
     cam = cam3d(b, az, el, zoom, tx)
     lnc = tab(g.lnT)
