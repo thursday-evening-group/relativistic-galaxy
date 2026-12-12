@@ -100,28 +100,36 @@ def fmt_years(t):
 @lru_cache(maxsize=4)
 def strip3(th_q):
     """The whole path, held fixed with us: a wide strip across the top."""
-    return gcore.view3d(ETA, AXIS, MODE, obs_time(th_q), SW, SH, az=0.0, el=-50.0, zoom=3.5, ghost=0.22,
+    return gcore.view3d(ETA, AXIS, MODE, obs_time(th_q), SW, SH, az=STRIP_CAM["az"], el=STRIP_CAM["el"],
+                        zoom=STRIP_CAM["zoom"], ghost=0.22,
                         tx=0.0, ss=2)
+
+
+STRIP_CAM = dict(az=0.0, el=-50.0, zoom=3.5)
+MAG = 3.7                                       # the close-up enlarges the strip's own picture by this much
 
 
 @lru_cache(maxsize=4)
 def close3(th_q):
-    """A close-up that follows the galaxy as seen: the same view direction as the strip, aimed at the galaxy."""
-    orig = gcore.cam3d
-
-    def cam_on_path(b_ly, az=0.0, el=10.0, zoom=1.0, tx=0.0):
-        target = np.array([tx, 0.0, b_ly])
-        R = 2.2 * max(b_ly, 40 * gcore.KPC) * zoom
-        a, e = np.radians(az), np.radians(el)
-        pos = target + R * np.array([np.cos(e) * np.sin(a), -np.cos(e) * np.cos(a), np.sin(e)])
-        f, right, up = A.look_basis(target - pos, A.ZHAT)
-        return pos, f, right, up
-    gcore.cam3d = cam_on_path
+    """An exact magnifier on the strip: every star is projected as the strip projects it, then the picture is
+    enlarged MAG times about the galaxy's centre as seen. No ghost: the strip shows where it truly is."""
+    cam = gcore.cam3d(B, STRIP_CAM["az"], STRIP_CAM["el"], STRIP_CAM["zoom"], 0.0)
+    c_e = A.scene_positions(np.zeros((1, 3)), obs_time(th_q), B, BETA, CON, DL)[0][0]
+    ox, oy, _ = gcore.project3d(np.atleast_2d(c_e), cam, SW, SH)
+    mag = (float(ox[0]), float(oy[0]))
+    orig = gcore.project3d
+    gcore.project3d = lambda pts, cam_, w, h: magnified(orig, pts, cam_, w, h, mag)
     try:
-        return gcore.view3d(ETA, AXIS, MODE, obs_time(th_q), CW, CH, az=0.0, el=-50.0, zoom=0.6, ghost=0.22,
-                            tx=centre_x(th_q))
+        im, geo = gcore.view3d(ETA, AXIS, MODE, obs_time(th_q), CW, CH, az=STRIP_CAM["az"], el=STRIP_CAM["el"],
+                               zoom=STRIP_CAM["zoom"], ghost=0.0)
     finally:
-        gcore.cam3d = orig
+        gcore.project3d = orig
+    return im, dict(geo, mag=mag)
+
+
+def magnified(project, pts, cam, w, h, mag):
+    px, py, ok = project(pts, cam, SW, SH)
+    return w / 2 + MAG * (px - mag[0]), h / 2 + MAG * (py - mag[1]), ok
 
 
 SX, SY, SW, SH = 60, 128, 1800, 380            # the strip
@@ -135,7 +143,11 @@ def overlay3d(ov, geo, x1, y0, w, h, labels=True, rays=True):
     cam = geo["cam"]
 
     def P0(q):
-        px, py, ok = gcore.project3d(np.atleast_2d(np.asarray(q, float)), cam, w, h)
+        q = np.atleast_2d(np.asarray(q, float))
+        if "mag" in geo:                                # the close-up: the strip's projection, enlarged
+            px, py, ok = magnified(gcore.project3d, q, cam, w, h, geo["mag"])
+        else:
+            px, py, ok = gcore.project3d(q, cam, w, h)
         return x1 + px[0], y0 + py[0], bool(ok[0])
 
     a_, b_ = P0([-4.0e6, 0, B]), P0([4.0e6, 0, B])
