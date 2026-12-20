@@ -18,27 +18,23 @@ Two demonstrations supply the pictures. The **Relativistic Galaxy: Latency Metho
 
 ## 1. Opening (about 2 minutes 30 seconds)
 
-**On screen:** Andromeda as seen from Earth (the Aberration Method, "At rest": 2.5 million light-years, field 4.6°), with a slow push in. A short clip from the star video: the moving star changing colour as its direction swings. Then a single point of light beside the galaxy; the point stays a point while the galaxy's outline is traced. Title card: *The Relativistic Galaxy*, subtitle *a computational thought experiment*.
+**On screen:** Andromeda as seen from Earth (the Aberration Method, "At rest": 2.5 million light-years, field 4.6°), with a slow push in. A short clip from the star video: the moving star changing colour as its direction swings. Then a single point of light beside the galaxy; the point stays a point while the galaxy's outline is traced. Cold open, before the greeting: the Crescent view (the scene 8 preset), full screen, a slow push in, no captions; then the title card. Title card: *The Relativistic Galaxy*, subtitle *a computational thought experiment*.
 
 **Narration:**
 
-Hello everyone, and welcome to another edition of the Thursday Evening Group podcast.
+Hello everyone.
 
-Today we are going to show you something that no one has ever seen, or ever will see. We call it the relativistic galaxy.
+What you are looking at is something that no human being has ever seen before. Is it a fantasy? No. Does it violate any law of physics? No.
 
-What is a relativistic galaxy, exactly? It is a hypothetical galaxy that moves, relative to the observer, at a substantial fraction of the speed of light.
+What you are seeing is perfectly possible. It is just impractical. Very, very impractical.
 
-The existence of such a galaxy would violate no known physical law. So why, then, do we never see it? The reason is simple. There is no mechanism in nature powerful enough to bring an entire galaxy to such high speed. The only way to observe it, is with a computational thought experiment. Along the way, we will find that all sorts of interesting relativistic effects come into play.
+This is a galaxy, moving at nearly the speed of light. For some reason, no known galaxy moves this fast. And we do not know how to make a spaceship move this fast.
 
-What you are looking at is the Andromeda Galaxy, a nearby spiral galaxy with hundreds of billions of stars, about two and a half million light-years from Earth. The light reaching us at this moment was emitted before our own species existed.
+What we are doing here is to take known physics to the limit. What you will see comes from hard physics, not a fantasy. We call it a computational thought experiment. It is the natural extension of an idea that Einstein came up with back in the day.
 
-In our previous video, we asked what a single star would look like if it were moving at ninety-six percent of the speed of light. We found that its colour and brightness change, sometimes dramatically, and that a single number, the Doppler factor, determined by the speed and the direction of motion, explains it all.
+In our last video, we observed a single star moving at nearly the speed of light. We found that its colour and brightness both change. This change can be very large, even many orders of magnitude. We also learned why. Every object in the universe has a tendency to glow: to give off electromagnetic radiation, similar to what we see in a glowing fireplace or a toaster. Physicists call this “thermal radiation” or “blackbody radiation”. And then there is the Doppler effect: a siren moving towards us is louder, and has a higher pitch, than a siren at rest or moving away. The same is true for light: a moving star changes in colour and in brightness.
 
-Today we're going to ask the same question about an entire galaxy. What would Andromeda look like if it flew past us at ninety-six percent of the speed of light?
-
-Our simulated Andromeda galaxy is made of a million point sources of light, and each one changes colour and brightness according to the Doppler effect, exactly as our single star did. But now, certain additional effects of relativity become important: Lorentz contraction, latency, and stellar aberration. To see these effects clearly, it is helpful to have an object made of many points of light, and a galaxy fits the bill nicely. And we will show that stellar aberration on the one hand, and latency plus contraction on the other, are just two sides of the same coin.
-
-We ended the last video with a prediction: a fast-moving object doesn't appear squashed. In fact, it appears deformed and rotated. Today we will observe this directly, and see exactly how these effects work together with the Doppler shift to create the image a camera would actually record. Once again, we are doing a computational thought experiment: every image and every number comes from a rigorous calculation.
+This explains part of what you are seeing. But with a galaxy, which has many stars, new physical effects come into play. These new effects operate mainly on the apparent shape of the galaxy.
 
 ## 2. How fast is fast? (about 3 minutes 30 seconds)
 
@@ -122,17 +118,17 @@ The simulation can also step outside the camera and show us where every star was
 
 **On screen:** both switches on: the last column of the grid fills in. The ball is round again, its grid turned so that part of its far side (shaded orange) is in view. The face-on galaxy matches the contraction-only column; the side-on galaxy matches the Rømer column; brackets labelled "the same disc" link each match. Then the Penrose–Terrell preset: the side-on galaxy, seen beside us, as the rapidity slider is dragged from 0 to 3; the "apparent rotation" readout counts up from 0° to 84°. Then the "Most rotation" preset in identity colours (a colour wheel round the disc): the galaxy at 40°, turned by 99°, beside the same galaxy at rest, with the colours running the opposite way round.
 
-**Term cards:** *Camera view.* What a camera actually records: contraction and light delay together. *Penrose–Terrell rotation*, as in the star video. *Identity colours.* Each part of the disc keeps a fixed colour, so we can tell front from back.
+**Term cards:** *Camera view.* The shapes a camera actually records: contraction and light delay together. Colour and brightness come with the Doppler shift, in scene 7. *Penrose–Terrell rotation*, as in the star video. *Identity colours.* Each part of the disc keeps a fixed colour, so we can tell front from back.
 
 **Narration:**
 
-Now let us turn on both Lorentz contraction and latency, to see how they act in combination. The Doppler effect is still off: we will come to it shortly.
+Now let us turn on both Lorentz contraction and latency, to see how they act in combination. For now we will leave the Doppler effect in the off state. It changes only colour and brightness, not positions. So the shapes we are about to see are exactly the ones a real camera would record.
 
-Look at the ball. It is round again. It is no longer squashed or stretched. But its grid has rotated: we can see part of the far side of the ball, the side facing away from us. This is the prediction from our previous video. In 1959, Roger Penrose and James Terrell showed that a fast-moving ball still looks round, but rotated. Here it is.
+Look at the ball. It is round again, neither squashed nor stretched. But its grid has turned: we can now see part of its far side. This is the prediction from our previous video, first made in 1959 by Roger Penrose and James Terrell. Penrose showed that a sphere's outline always stays circular. Terrell showed that any object that is small on the sky, whatever its shape, looks rotated rather than squashed.
 
-The two effects play together in an interesting way. Lorentz contraction squeezes the ball, while latency acts to elongate it. The net result is that the ball retains its circular outline, but is rotated: by about seventy-five degrees at this speed.
+Here is how it happens. Contraction squeezes the ball along its motion, while latency stretches it, by bringing its far side into view. Together they amount to a rotation: the outline stays a circle, but turned, by about seventy-five degrees at this speed.
 
-Now look at the two galaxies, because they can fool you. The galaxy facing us looks just as it did in the contraction-only picture, squeezed to a quarter of its width. You might think contraction alone was the answer. And the side-on galaxy looks just as it did in the Rømer view, swung round to face us. You might think light delay alone was the answer. But in fact both galaxies look almost as if they had been turned through the same seventy-five degrees as the ball. It isn't a true rotation, only an appearance, and because a galaxy spans a wide patch of sky, its two ends are turned by slightly different amounts. A flat disc turned toward edge-on looks exactly like a squashed disc, and a disc turned from edge-on to face-on just looks opened out.
+Now the two galaxies, which can fool you. The one facing us looks just like the contraction-only picture, so you might think contraction alone explains it. The side-on one looks just like the Rømer view, so you might think latency alone explains it. In fact both look turned by about the same seventy-five degrees as the ball. A disc turned toward edge-on looks squashed; a disc turned from edge-on toward face-on looks opened out. And because a galaxy covers a wide patch of sky, it looks not only turned, but also somewhat distorted.
 
 Watch the rotation grow with speed. At rest, the side-on galaxy is a thin line. As it speeds up, it swings round until, at ninety-nine and a half percent of the speed of light, we're looking at it almost face-on.
 

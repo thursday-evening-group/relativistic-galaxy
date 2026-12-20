@@ -15,22 +15,21 @@ import gvtk as V
 from gvtk import W, H, ramp, window, Overlay, caption, FG, MUTED, ACCENT, LINE, PANEL, VEL, MATCH
 
 PARAS = [
-    "Now let us turn on both Lorentz contraction and latency, to see how they act in combination. The Doppler effect "
-    "is still off: we will come to it shortly.",
-    "Look at the ball. It is round again. It is no longer squashed or stretched. But its grid has rotated: we can see"
-    " part of the far side of the ball, the side facing away from us. This is the prediction from our previous video."
-    " In 1959, Roger Penrose and James Terrell showed that a fast-moving ball still looks round, but rotated. Here it"
-    " is.",
-    "The two effects play together in an interesting way. Lorentz contraction squeezes the ball, while latency acts "
-    "to elongate it. The net result is that the ball retains its circular outline, but is rotated: by about "
+    "Now let us turn on both Lorentz contraction and latency, to see how they act in combination. For now we will "
+    "leave the Doppler effect in the off state. It changes only colour and brightness, not positions. So the shapes "
+    "we are about to see are exactly the ones a real camera would record.",
+    "Look at the ball. It is round again, neither squashed nor stretched. But its grid has turned: we can now see "
+    "part of its far side. This is the prediction from our previous video, first made in 1959 by Roger Penrose and "
+    "James Terrell. Penrose showed that a sphere's outline always stays circular. Terrell showed that any object that"
+    " is small on the sky, whatever its shape, looks rotated rather than squashed.",
+    "Here is how it happens. Contraction squeezes the ball along its motion, while latency stretches it, by bringing "
+    "its far side into view. Together they amount to a rotation: the outline stays a circle, but turned, by about "
     "seventy-five degrees at this speed.",
-    "Now look at the two galaxies, because they can fool you. The galaxy facing us looks just as it did in the "
-    "contraction-only picture, squeezed to a quarter of its width. You might think contraction alone was the answer. "
-    "And the side-on galaxy looks just as it did in the Rømer view, swung round to face us. You might think light "
-    "delay alone was the answer. But in fact both galaxies look almost as if they had been turned through the same "
-    "seventy-five degrees as the ball. It isn't a true rotation, only an appearance, and because a galaxy spans a "
-    "wide patch of sky, its two ends are turned by slightly different amounts. A flat disc turned toward edge-on "
-    "looks exactly like a squashed disc, and a disc turned from edge-on to face-on just looks opened out.",
+    "Now the two galaxies, which can fool you. The one facing us looks just like the contraction-only picture, so you"
+    " might think contraction alone explains it. The side-on one looks just like the Rømer view, so you might think "
+    "latency alone explains it. In fact both look turned by about the same seventy-five degrees as the ball. A disc "
+    "turned toward edge-on looks squashed; a disc turned from edge-on toward face-on looks opened out. And because a "
+    "galaxy covers a wide patch of sky, it looks not only turned, but also somewhat distorted.",
     "Watch the rotation grow with speed. At rest, the side-on galaxy is a thin line. As it speeds up, it swings round"
     " until, at ninety-nine and a half percent of the speed of light, we're looking at it almost face-on.",
     "And the rotation isn't always largest when the galaxy is beside us. Remember the angle of about forty degrees, "
