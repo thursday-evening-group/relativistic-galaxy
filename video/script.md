@@ -18,7 +18,7 @@ Two demonstrations supply the pictures. The **Relativistic Galaxy: Latency Metho
 
 ## 1. Opening (about 2 minutes 30 seconds)
 
-**On screen:** Andromeda as seen from Earth (the Aberration Method, "At rest": 2.5 million light-years, field 4.6°), with a slow push in. A short clip from the star video: the moving star changing colour as its direction swings. Then a single point of light beside the galaxy; the point stays a point while the galaxy's outline is traced. Cold open, before the greeting: the Crescent view (the scene 8 preset), full screen, a slow push in, no captions; then the title card. Title card: *The Relativistic Galaxy*, subtitle *a computational thought experiment*.
+**On screen:** Cold open: the galaxy, tilted 45°, passing us at 96% of the speed of light, as a camera would record it, every effect on, Doppler included, full screen, at one fixed exposure (a blue glare on the way in, the spiral beside us at “This is a galaxy”, small and orange on the way out); a small label: “a simulated galaxy passing us at 96% of the speed of light · every star computed”. Title card: The Relativistic Galaxy, subtitle a computational thought experiment. The star video’s clip, at half speed and looped, with captions on blackbody glow and the Doppler effect. The galaxy beside us with its colours; then the same galaxy at rest and at 96% (colours left out: shape only), with the caption “New effects of relativity change the galaxy's apparent shape”.
 
 **Narration:**
 
@@ -34,7 +34,7 @@ What we are doing here is to take known physics to the limit. What you will see 
 
 In our last video, we observed a single star moving at nearly the speed of light. We found that its colour and brightness both change. This change can be very large, even many orders of magnitude. We also learned why. Every object in the universe has a tendency to glow: to give off electromagnetic radiation, similar to what we see in a glowing fireplace or a toaster. Physicists call this “thermal radiation” or “blackbody radiation”. And then there is the Doppler effect: a siren moving towards us is louder, and has a higher pitch, than a siren at rest or moving away. The same is true for light: a moving star changes in colour and in brightness.
 
-This explains part of what you are seeing. But with a galaxy, which has many stars, new physical effects come into play. These new effects operate mainly on the apparent shape of the galaxy.
+These two effects explain part of what you are seeing. But with a galaxy, which has many stars, other effects of relativity become visible. These additional effects operate mainly on the apparent shape of the galaxy.
 
 ## 2. How fast is fast? (about 3 minutes 30 seconds)
 

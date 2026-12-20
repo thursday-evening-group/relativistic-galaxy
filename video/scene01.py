@@ -33,8 +33,8 @@ PARAS = [
     " a glowing fireplace or a toaster. Physicists call this “thermal radiation” or “blackbody radiation”. And then "
     "there is the Doppler effect: a siren moving towards us is louder, and has a higher pitch, than a siren at rest "
     "or moving away. The same is true for light: a moving star changes in colour and in brightness.",
-    "This explains part of what you are seeing. But with a galaxy, which has many stars, new physical effects come "
-    "into play. These new effects operate mainly on the apparent shape of the galaxy.",
+    "These two effects explain part of what you are seeing. But with a galaxy, which has many stars, other effects of"
+    " relativity become visible. These additional effects operate mainly on the apparent shape of the galaxy.",
 ]
 NARR = V.Narration("1", PARAS)
 C = NARR.cue
@@ -43,7 +43,7 @@ T = dict(
     galaxy=C("This is a galaxy"), limit=C("What we are doing here"), thought=C("We call it a computational"),
     einstein=C("It is the natural"), last=C("In our last video"), glow=C("Every object in"),
     thermal=C("Physicists call this"), doppler=C("And then there is the Doppler"), light=C("The same is true for light"),
-    explains=C("This explains part"), newfx=C("But with a galaxy"), shape=C("These new effects operate"),
+    explains=C("These two effects explain"), newfx=C("But with a galaxy"), shape=C("These additional effects"),
     end=NARR.duration,
 )
 NARR.duration = NARR.duration + 3.0           # the last picture holds a moment
@@ -156,7 +156,7 @@ def frame(t):
     a_full = window(t, T["explains"], T["newfx"] - 0.2, 0.6)
     a_pair = ramp(t, T["newfx"] - 0.4, T["newfx"] + 0.4)
     shapes(img, ov, t, a_full, a_pair)
-    caption(ov, t, T["shape"] + 1.0, T["end"] + 1, "New effects of relativity change the galaxy's apparent shape",
+    caption(ov, t, T["shape"] + 1.0, T["end"] + 1, "Other effects of relativity change the galaxy's apparent shape",
             y=cy, color=ACCENT)
     return ov.apply(img)
 
