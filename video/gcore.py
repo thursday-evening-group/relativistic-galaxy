@@ -120,6 +120,72 @@ def ball_panel(v, mode, w, h, R_px, grid_deg=20.0, ss=3, bg=BG):
     return img                                             # display (sRGB-like) values, as the star video's
 
 
+def big_ball_panel(v, w, h, R_px, ang_diam_deg=40.0, grid_deg=20.0, ss=3, bg=BG):
+    """Exact picture of a ball seen from close by, so large on the sky (ang_diam_deg across as WE see it), moving
+    along +x at speed v (v = 0: at rest), its centre seen beside us. All effects on, Doppler left out. Method: the
+    ball at rest in its own frame, seen from the observer's position there, each direction then aberrated into the
+    observer's frame (the same picture contraction and latency give; see the aberration method). The outline stays
+    exactly round (Penrose); the grid is turned and, for a large ball, unevenly stretched. Same colours and grid as
+    ball_panel; the outline's radius on screen is R_px."""
+    g = 1 / np.sqrt(1 - v * v)
+    rho = np.radians(ang_diam_deg / 2)
+    kp = np.array([-v, 0.0, -np.sqrt(1 - v * v)])     # from the centre towards us, in the ball's frame: beside us
+
+    def to_obs(k):                                    # photon direction, ball's frame -> ours
+        k0 = g * (1 + v * k[..., 0])
+        return np.stack([g * (k[..., 0] + v), k[..., 1], k[..., 2]], -1) / k0[..., None]
+
+    def outline(D):                                   # the outline as we see it: (axis, angular radius)
+        a = np.arcsin(1 / D)
+        e2 = np.array([0.0, 1.0, 0.0])
+        e1 = np.cross(e2, kp)
+        ph = np.linspace(0, 2 * np.pi, 72, endpoint=False)[:, None]
+        d = -kp * np.cos(a) + np.sin(a) * (np.cos(ph) * e1 + np.sin(ph) * e2)   # edge rays, ball's frame
+        sv = -to_obs(-d)
+        sv /= np.linalg.norm(sv, axis=-1, keepdims=True)
+        c0 = sv.mean(0)                               # a circle on the sky lies in a plane: its normal is the axis
+        ax = np.linalg.svd(sv - c0)[2][-1]
+        ax = ax if ax @ c0 > 0 else -ax
+        return ax, float(np.arccos(np.clip(sv @ ax, -1, 1)).mean())
+    lo, hi = 1.0001, 1e6
+    for _ in range(90):
+        mid = np.sqrt(lo * hi)
+        lo, hi = (mid, hi) if outline(mid)[1] > rho else (lo, mid)
+    D = np.sqrt(lo * hi)
+    P = D * kp                                        # our position in the ball's frame (radius 1)
+    f, _ = outline(D)                                 # aim at the outline's centre: then it is a centred circle
+    right = np.cross(np.array([0.0, 1.0, 0.0]), f)
+    right /= np.linalg.norm(right)
+    up = np.cross(f, right)
+    W2, H2 = w * ss, h * ss
+    k_px = R_px * ss / np.tan(rho)                    # gnomonic: the round outline has radius R_px
+    yy, xx = np.mgrid[0:H2, 0:W2].astype(float)
+    X, Y = (xx + 0.5 - W2 / 2) / k_px, -(yy + 0.5 - H2 / 2) / k_px
+    s = f + X[..., None] * right + Y[..., None] * up
+    s /= np.linalg.norm(s, axis=-1, keepdims=True)
+    k = -s                                            # photon direction, our frame; back to the ball's frame:
+    k0 = g * (1 - v * k[..., 0])
+    kb = np.stack([g * (k[..., 0] - v), k[..., 1], k[..., 2]], -1) / k0[..., None]
+    sb = -kb / np.linalg.norm(kb, axis=-1, keepdims=True)
+    bq = (sb * P).sum(-1)
+    disc = bq * bq - ((P * P).sum() - 1.0)
+    inside = disc > 0
+    tt = -bq - np.sqrt(np.clip(disc, 0, None))
+    n = P + tt[..., None] * sb                        # the visible point (= its rest-frame normal)
+    lat = np.degrees(np.arcsin(np.clip(n[..., 1], -1, 1)))
+    lon = np.degrees(np.arctan2(n[..., 0], -n[..., 2]))   # 0 = facing us at rest
+    base = np.where((np.abs(lon) > 90)[..., None], BACK, FRONT)
+    half = grid_deg / 2
+    lw = 0.9 * grid_deg / 20
+    grid = (np.abs((lat + 90) % grid_deg - half) > half - lw) | (np.abs((lon + 180) % grid_deg - half) > half - lw)
+    shade = 0.45 + 0.55 * np.clip(-(n * sb).sum(-1), 0, 1)
+    col = base * shade[..., None] * np.where(grid[..., None], 0.55, 1.0)
+    img = np.where(inside[..., None], col, bg)
+    if ss > 1:
+        img = img.reshape(h, ss, w, ss, 3).mean(axis=(1, 3))
+    return img
+
+
 # ---------------------------------------------------------------- the 3D view (as the Latency Method's)
 TAN3D = np.tan(np.radians(32))
 

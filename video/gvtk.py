@@ -206,8 +206,9 @@ def render(mod, out, workers=2, frames=None):
     tmp = out[:-4] + ".tmp.mp4"
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst]
     if mod.NARR.recorded:
+        # the picture may run on after the voice (a held last picture, a fly-by): pad the sound with silence
         cmd += ["-i", f"{AUDIO_DIR}/scene{mod.NARR.scene}.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "256k", "-shortest"]
+                "-af", "apad", "-c:a", "aac", "-b:a", "256k", "-t", f"{n / FPS:.3f}"]
     else:
         cmd += ["-c:v", "copy"]
     subprocess.run(cmd + ["-movflags", "+faststart", tmp], check=True)
