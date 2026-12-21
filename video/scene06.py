@@ -16,14 +16,14 @@ import test_pass as FLY                      # noqa: E402
 
 PARAS = [
     "Now let’s see what happens with both contraction and latency. The two effects combine in such a way that the "
-    "ball once again has recovered its circular outline, but its grid has rotated and deformed. The grid is now "
-    "compressed on one side and stretched on the other.",
+    "ball has recovered its circular outline, but its grid has rotated and deformed. The grid is now compressed on "
+    "one side and stretched on the other.",
     "Similarly, our simulated galaxy also appears both rotated and deformed.",
 ]
 NARR = V.Narration("6", PARAS)
 C = NARR.cue
 T = dict(
-    both=C("see what happens with both"), combine=C("The two effects combine"), outline=C("once again has recovered"),
+    both=C("see what happens with both"), combine=C("The two effects combine"), outline=C("has recovered its circular"),
     deformed=C("but its grid has rotated"), compressed=C("The grid is now compressed"),
     galaxy=C("our simulated galaxy"),
 )

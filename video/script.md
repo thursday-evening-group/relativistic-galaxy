@@ -18,7 +18,7 @@ Two demonstrations supply the pictures. The **Relativistic Galaxy: Latency Metho
 
 ## 1. Opening (about 2 minutes 30 seconds)
 
-**On screen:** Cold open: the galaxy, tilted 45°, passing us at 96% of the speed of light, as a camera would record it, every effect on, Doppler included, full screen, at one fixed exposure (a blue glare on the way in, the spiral beside us at “This is a galaxy”, small and orange on the way out); a small label: “a simulated galaxy passing us at 96% of the speed of light · every star computed”. Title card: The Relativistic Galaxy, subtitle a computational thought experiment. The star video’s clip, at half speed and looped, with captions on blackbody glow and the Doppler effect. The galaxy beside us with its colours; then the same galaxy at rest and at 96% (colours left out: shape only), with the caption “New effects of relativity change the galaxy's apparent shape”.
+**On screen:** Cold open: the galaxy, tilted 45°, passing us at 96% of the speed of light, as a camera would record it, every effect on, Doppler included, full screen, at one fixed exposure (a blue glare on the way in, the spiral beside us at “This is a galaxy”, small and orange on the way out); a small label: “a simulated galaxy passing us at 96% of the speed of light · every star computed”. Title card: The Relativistic Galaxy, subtitle a computational thought experiment. The star video’s clip, at half speed and looped, with captions on blackbody glow and the Doppler effect. The galaxy beside us with its colours; then the same galaxy at rest and at 96% (colours left out: shape only), with the caption “Other effects of relativity change the galaxy's apparent shape”.
 
 **Narration:**
 
@@ -122,17 +122,9 @@ The simulation can also step outside the camera and show us where every star was
 
 **Narration:**
 
-Now let us turn on both Lorentz contraction and latency, to see how they act in combination. For now we will leave the Doppler effect in the off state. It changes only colour and brightness, not positions. So the shapes we are about to see are exactly the ones a real camera would record.
+Now let’s see what happens with both contraction and latency. The two effects combine in such a way that the ball has recovered its circular outline, but its grid has rotated and deformed. The grid is now compressed on one side and stretched on the other.
 
-Look at the ball. It is round again, neither squashed nor stretched. But its grid has turned: we can now see part of its far side. This is the prediction from our previous video, first made in 1959 by Roger Penrose and James Terrell. Penrose showed that a sphere's outline always stays circular. Terrell showed that any object that is small on the sky, whatever its shape, looks rotated rather than squashed.
-
-Here is how it happens. Contraction squeezes the ball along its motion, while latency stretches it, by bringing its far side into view. Together they amount to a rotation: the outline stays a circle, but turned, by about seventy-five degrees at this speed.
-
-Now the two galaxies, which can fool you. The one facing us looks just like the contraction-only picture, so you might think contraction alone explains it. The side-on one looks just like the Rømer view, so you might think latency alone explains it. In fact both look turned by about the same seventy-five degrees as the ball. A disc turned toward edge-on looks squashed; a disc turned from edge-on toward face-on looks opened out. And because a galaxy covers a wide patch of sky, it looks not only turned, but also somewhat distorted.
-
-Watch the rotation grow with speed. At rest, the side-on galaxy is a thin line. As it speeds up, it swings round until, at ninety-nine and a half percent of the speed of light, we're looking at it almost face-on.
-
-And the rotation isn't always largest when the galaxy is beside us. Remember the angle of about forty degrees, where in our last video the moving star looked exactly like the Sun at rest? At that angle, the galaxy is turned the most: ninety-nine degrees. To make that visible, we've given each part of the disc its own fixed colour, like a colour wheel. Compared with the galaxy at rest, the colours now run the other way round. We're seeing the galaxy from behind.
+Similarly, our simulated galaxy also appears both rotated and deformed.
 
 ## 7. Add the Doppler shift: the light (about 2 minutes 45 seconds)
 
