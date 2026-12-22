@@ -116,9 +116,9 @@ The simulation can also step outside the camera and show us where every star was
 
 ## 6. Both together: turned, not squashed (about 2 minutes 15 seconds)
 
-**On screen:** both switches on: the last column of the grid fills in. The ball is round again, its grid turned so that part of its far side (shaded orange) is in view. The face-on galaxy matches the contraction-only column; the side-on galaxy matches the Rømer column; brackets labelled "the same disc" link each match. Then the Penrose–Terrell preset: the side-on galaxy, seen beside us, as the rapidity slider is dragged from 0 to 3; the "apparent rotation" readout counts up from 0° to 84°. Then the "Most rotation" preset in identity colours (a colour wheel round the disc): the galaxy at 40°, turned by 99°, beside the same galaxy at rest, with the colours running the opposite way round.
+**On screen:** both switches on: the last column of the grid fills in, its ball seen from close by. Then the close-up: a ball seen from close by (40° across), at rest and with contraction and latency on; the moving one’s outline traced (still a perfect circle), a legend for its two sides, labels "crowded" and "stretched out", caption "Round outline; grid turned, and unevenly stretched". Then the fly-by of the tilted galaxy with both effects on, Doppler off (camera image, the whole path with Earth fixed, and a close-up), running on for about 12 seconds after the narration.
 
-**Term cards:** *Camera view.* The shapes a camera actually records: contraction and light delay together. Colour and brightness come with the Doppler shift, in scene 7. *Penrose–Terrell rotation*, as in the star video. *Identity colours.* Each part of the disc keeps a fixed colour, so we can tell front from back.
+**Term cards:** none.
 
 **Narration:**
 
@@ -134,19 +134,15 @@ Similarly, our simulated galaxy also appears both rotated and deformed.
 
 **Narration:**
 
-Up to now, the experiments that we have been doing have been unphysical. In each case, at least one physical effect was turned off. In an actual experiment, this would be impossible. Let us now see what happens when all the relevant physics effects are turned on and operating in combination. The scenario we will now consider violates no known physical law.
+Now add the final ingredient, which is the Doppler effect, and watch the whole fly-by. We are now simulating what a real, physical camera would actually register. It is the fly-by you saw at the very start of this video.
 
-The final ingredient is the Doppler effect. Each star in the galaxy changes colour and brightness by the same rule as the single star in our previous video, according to its speed relative to us, and its direction of motion relative to our line of sight.
+As the galaxy approaches it is very bright, with a blue-white color.
 
-Let us now watch the whole pass. Far away and approaching, the galaxy is blue-white. At this point, a star like our Sun, at nearly six thousand degrees kelvin, would appear to have a temperature of over twenty thousand kelvin. And its brightness peaks around the moment it's actually closest, though we still see it well back along its path.
+At about forty degrees, the galaxy appears cooler, and its color is the same as when it is at rest. At this point, what is happening is that the blue shift is cancelled by the time dilation. This is also the point where its apparent rotation peaks.
 
-At about forty degrees, the galaxy has its ordinary colours again, just like the star in our last video: the blueshift from approaching is exactly cancelled by the redshift from time dilation. This is also the point where its apparent rotation peaks.
+At the point of closest approach, the galaxy appears much cooler and is tens of thousands of times fainter than it was at the start. In fact, many of its stars seem to have disappeared. The old stars that fill the bulge, which are cool and yellow, now appear so cool that their light has shifted into the infrared, out of sight. The young stars along the spiral arms, which are hot and blue ordinarily, now shine with the colour of ordinary sunlight. The extreme motion has sorted the galaxy's stars by temperature.
 
-By the time we see it beside us, it's thousands of times fainter. In fact, most of it appears to have vanished. At this point, a star like our Sun would seem to have a temperature of only fifteen hundred degrees kelvin.
-
-In this scenario, our galaxy exhibits an effect that can't be seen with a single star. A galaxy is a mixture of stars. The old stars that fill the bulge are cool and yellow. The young stars along the spiral arms are hot and blue. When the light is redshifted, the cool stars slide out of the visible spectrum first, and become effectively invisible. What remains are the young stars. The hot young blue stars that lie in the spiral arms and the bright ring partway out in the disc, now shine with the colour of ordinary sunlight. In effect, the motion has sorted the galaxy's stars by temperature.
-
-And so we now have the whole recipe. Lorentz contraction and latency govern the shape: the galaxy appears mostly rotated rather than squashed. In turn, the temperature and Doppler shift of each star govern its colour and brightness. All these effects, working in combination, make the picture a camera would actually record.
+As the galaxy recedes into the distance, it grows redder and dimmer still. Even its hottest young stars end up looking orange-red, at a few thousand kelvin, and the galaxy slowly fades from view. In fact this happens extremely slowly, because the light it sends us as it leaves is spread out in time by latency.
 
 ## 8. The pass in time (about 3 minutes)
 
