@@ -1,6 +1,6 @@
-"""Scene 1, Opening. A cold open on the real thing: the tilted galaxy passing us at 96 % of the speed of light, as a
-camera would record it, with every effect on, Doppler included, at one fixed exposure (blazing on the way in, fading
-on the way out); the title; the star video's clip, slowed and looped, with captions on blackbody glow and the Doppler
+"""Scene 1, Opening. A cold open on the real thing: the tilted galaxy passing us at 99.5 % of the speed of light
+(faster than the 96 % of the later scenes: the colours run all the way from blue to red), as a camera would record it,
+with every effect on, Doppler included, the exposure following the galaxy; the title; the star video's clip, slowed and looped, with captions on blackbody glow and the Doppler
 effect; then the galaxy beside us with its colours, and the same galaxy at rest and at speed, shape only."""
 from functools import lru_cache
 from pathlib import Path
@@ -49,25 +49,36 @@ T = dict(
 NARR.duration = NARR.duration + 3.0           # the last picture holds a moment
 T["end"] = NARR.duration
 
-ETA = G.ETA
+ETA = 3.0                                     # 99.5 % of light, gamma = 10.07 (scenes 3 to 9: G.ETA = 2, 96 %)
 BETA = float(np.tanh(ETA))
 B = 100 * gcore.KPC
 AXIS = (45.0, 0.0)                            # the galaxy tilted 45 degrees, as in the fly-bys
 FOV = 50.0                                    # wide enough that the galaxy fits the frame when it is closest
-LOG_E = 3.8                                   # one fixed exposure: the longest good view (about 50 to 165 degrees)
+SPEED = "99.5% of the speed of light"
 
 # ---------------------------------------------------------------- the pass: direction seen, eased, beside us at "This is a galaxy"
 T_PASS_END = T["limit"] + 6.0
-_TH = PchipInterpolator([0.0, 4.0, T["galaxy"], T_PASS_END - 4.0, T_PASS_END], [17.0, 22.0, 90.0, 155.0, 158.0])
+_TH = PchipInterpolator([0.0, 5.0, 13.0, T["possible"], T["galaxy"], T["galaxy"] + 7.5, T["limit"], T_PASS_END],
+                        [5.0, 7.0, 16.0, 40.0, 85.0, 125.0, 154.0, 159.0])
 
 
 def theta_at(t):
     return float(_TH(np.clip(t, 0.0, T_PASS_END)))
 
 
+@lru_cache(None)
+def _exposure():
+    """log10 exposure against the angle seen: set from the picture itself at a few angles, smooth in between."""
+    ths = np.array([5, 7, 10, 13, 16, 20, 25, 31, 38, 47, 58, 72, 90, 110, 130, 145, 159], float)
+    le = [gcore.telescope_view(ETA, AXIS, gcore.t_seen(th, B, BETA, True), W, H, FOV, doppler=True,
+                               log_e="pixels")[1]["log_e"] for th in ths]
+    return PchipInterpolator(ths, le)
+
+
 @lru_cache(maxsize=4)
 def pass_img(th_q):
-    im, _ = gcore.telescope_view(ETA, AXIS, gcore.t_seen(th_q, B, BETA, True), W, H, FOV, doppler=True, log_e=LOG_E)
+    im, _ = gcore.telescope_view(ETA, AXIS, gcore.t_seen(th_q, B, BETA, True), W, H, FOV, doppler=True,
+                                 log_e=float(_exposure()(th_q)))
     return im
 
 
@@ -102,11 +113,16 @@ def star_clip(img, ov, t, a):
 PW_, PH_ = 860, 640
 
 
+TH_PAIR, MAG_PAIR = 20.0, 2.5                 # the crescent, on the way in, enlarged to compare its shape
+
+
 @lru_cache(None)
-def beside(mode, doppler, w=PW_, h=PH_):
+def shape_only(mode, w=PW_, h=PH_):
+    """The galaxy's shape without the Doppler effect: at rest beside us, or at speed as seen on the way in."""
     con, dl = gcore.MODES[mode]
-    im, _ = gcore.telescope_view(ETA, AXIS, gcore.t_seen(90.0, B, BETA, dl), w, h, FOV, contraction=con, delay=dl,
-                                 doppler=doppler, log_e=LOG_E if doppler else "pixels")
+    th, fov = (TH_PAIR, FOV / MAG_PAIR) if mode == "camera" else (90.0, FOV)
+    im, _ = gcore.telescope_view(ETA, AXIS, gcore.t_seen(th, B, BETA, dl), w, h, fov, contraction=con, delay=dl,
+                                 doppler=False, log_e="pixels")
     return im
 
 
@@ -116,11 +132,11 @@ def shapes(img, ov, t, a_full, a_pair):
     if a_pair <= 0:
         return
     for k, (mode, title, sub, t0) in enumerate((("nothing", "at rest", "", T["newfx"]),
-                                                ("camera", "at 96% of light, seen beside us", "colours left out: shape only",
+                                                ("camera", "at 99.5% of light, on its way in", "enlarged 2.5 times; Doppler shift left out",
                                                  T["shape"]))):
         x = 80 + k * (PW_ + 80)
         al = a_pair * ramp(t, t0, t0 + 0.8)
-        V.paste(img, beside(mode, False), x, 200, al)
+        V.paste(img, shape_only(mode), x, 200, al)
         ov.box((x - 1, 199, x + PW_ + 1, 200 + PH_ + 1), fill=None, outline=LINE, alpha=al, radius=8, width=2)
         ov.text((x + PW_ // 2, 160), title, 34, "SemiBold", FG, al, anchor="mm")
         if sub:
@@ -142,7 +158,7 @@ def frame(t):
     if a_pass > 0:
         V.paste(img, pass_img(round(theta_at(t), 2)), 0, 0, a_pass)
     la = window(t, T["galaxy"] + 0.3, T["limit"] - 0.3, 0.6)
-    ov.text((60, H - 50), "a simulated galaxy passing us at 96% of the speed of light · every star computed", 26,
+    ov.text((60, H - 50), f"a simulated galaxy passing us at {SPEED} · every star computed · exposure adjusted to keep it visible", 26,
             "Medium", MUTED, la, anchor="lm")
     title_card(ov, window(t, T["limit"] + 0.8, T["last"] - 0.5, 0.8), ramp(t, T["thought"], T["thought"] + 0.8))
     # the star video
