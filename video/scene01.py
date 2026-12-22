@@ -57,28 +57,38 @@ FOV = 50.0                                    # wide enough that the galaxy fits
 SPEED = "99.5% of the speed of light"
 
 # ---------------------------------------------------------------- the pass: direction seen, eased, beside us at "This is a galaxy"
-T_PASS_END = T["limit"] + 6.0
-_TH = PchipInterpolator([0.0, 5.0, 13.0, T["possible"], T["galaxy"], T["galaxy"] + 7.5, T["limit"], T_PASS_END],
-                        [5.0, 7.0, 16.0, 40.0, 85.0, 125.0, 154.0, 159.0])
+# The galaxy starts and ends as a point: 0.25 and 179.75 degrees, some 23 Mpc (75 million light-years) off. The easing
+# runs in s = ln tan(theta / 2), so that far away the picture grows, or shrinks, by equal factors in equal times.
+T_PASS_END = T["limit"] + 1.0                 # a point again as the title comes up
+
+
+def _s(th):
+    return np.log(np.tan(np.radians(th) / 2))
+
+
+_KNOTS = [(0.0, 0.25), (1.5, 0.32), (7.0, 5.0), (13.0, 15.5), (T["possible"], 40.0), (T["galaxy"], 86.0),
+          (T["galaxy"] + 6.0, 126.0), (T["galaxy"] + 9.5, 155.0), (T_PASS_END, 179.75)]
+_TH = PchipInterpolator([k[0] for k in _KNOTS], [_s(k[1]) for k in _KNOTS])
 
 
 def theta_at(t):
-    return float(_TH(np.clip(t, 0.0, T_PASS_END)))
+    return float(np.degrees(2 * np.arctan(np.exp(_TH(np.clip(t, 0.0, T_PASS_END))))))
 
 
 @lru_cache(None)
 def _exposure():
     """log10 exposure against the angle seen: set from the picture itself at a few angles, smooth in between."""
-    ths = np.array([5, 7, 10, 13, 16, 20, 25, 31, 38, 47, 58, 72, 90, 110, 130, 145, 159], float)
+    ths = np.array([0.25, 0.4, 0.7, 1.2, 2, 3.2, 5, 7, 10, 13, 16, 20, 25, 31, 38, 47, 58, 72, 90, 110, 130, 145, 159,
+                    168, 174, 177, 178.3, 179.2, 179.75], float)
     le = [gcore.telescope_view(ETA, AXIS, gcore.t_seen(th, B, BETA, True), W, H, FOV, doppler=True,
                                log_e="pixels")[1]["log_e"] for th in ths]
-    return PchipInterpolator(ths, le)
+    return PchipInterpolator(_s(ths), le)
 
 
 @lru_cache(maxsize=4)
 def pass_img(th_q):
     im, _ = gcore.telescope_view(ETA, AXIS, gcore.t_seen(th_q, B, BETA, True), W, H, FOV, doppler=True,
-                                 log_e=float(_exposure()(th_q)))
+                                 log_e=float(_exposure()(_s(th_q))))
     return im
 
 
@@ -153,10 +163,10 @@ def frame(t):
     img = V.blank()
     ov = Overlay()
     cy = H - 40
-    # the cold open: the pass, full screen, until the star clip takes over
-    a_pass = ramp(t, 0.0, 2.0) * (1 - ramp(t, T["last"] - 0.6, T["last"] + 0.2))
+    # the cold open: the pass, full screen, from a point to a point; the title takes over
+    a_pass = ramp(t, 0.0, 2.0) * (1 - ramp(t, T_PASS_END - 0.2, T_PASS_END + 0.8))
     if a_pass > 0:
-        V.paste(img, pass_img(round(theta_at(t), 2)), 0, 0, a_pass)
+        V.paste(img, pass_img(round(theta_at(t), 3)), 0, 0, a_pass)
     la = window(t, T["galaxy"] + 0.3, T["limit"] - 0.3, 0.6)
     ov.text((60, H - 50), f"a simulated galaxy passing us at {SPEED} · every star computed · exposure adjusted to keep it visible", 26,
             "Medium", MUTED, la, anchor="lm")
