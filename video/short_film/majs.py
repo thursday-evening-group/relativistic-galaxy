@@ -4,7 +4,7 @@ V='/home/claude/gh/relativistic-galaxy/video'; sys.path.insert(0,V); os.chdir(V)
 import numpy as np, cv2, gcore
 from pathlib import Path
 A=gcore.A; KPC=gcore.KPC; DEG=math.pi/180
-CACHE=Path('/home/claude/majesty/soft10.npz')
+CACHE=Path('/home/claude/majesty/soft10b.npz')
 
 def build(mult=10):
     src=open(V+'/../latency-method/galaxy_model.py').read()
@@ -28,7 +28,7 @@ def build(mult=10):
     arm=1+.28*np.cos(2*(phi-np.log(np.maximum(R,1)/4.5)/PITCH)); inner=np.where(R<2.5,.35+.65*R/2.5,1); ok=r.random(len(R))*1.28<arm*inner; R=R[ok][:n]; phi=phi[ok][:n]; n=len(R)
     z=r.laplace(size=n)*(.22+.025*R)+np.where(R>17,.7*np.minimum(R-17,11)/10*np.sin(phi+.6),0); g=r.random(n)<.03
     T=np.where(g,3600+500*r.random(n),4300+2200*r.random(n)**1.7+350*R/20); add('old disc',R*np.cos(phi),R*np.sin(phi),z,np.clip(T,3300,8000),ln(.4,n)*np.where(g,10,1))
-    n=cnt('young population'); c=cl[r.choice(len(cl),n,p=cl[:,3]/cl[:,3].sum())]; s=np.where(r.random(n)<.3,.7,c[:,2]); u=r.random(n)
+    n=cnt('young population'); c=cl[r.choice(len(cl),n,p=cl[:,3]/cl[:,3].sum())]; s=np.where(r.random(n)<.3,.7,c[:,2]*2.0*r.random(n)**1.3);  u=r.random(n)
     T=np.where(u<.66,9000*(28000/9000)**r.random(n),np.where(u<.92,6500+2500*r.random(n),3450+500*r.random(n))); L=np.minimum((1-r.random(n))**(-1/1.7),400)*np.where(u>=.92,3,1)
     add('young population',c[:,0]+s*r.normal(size=n),c[:,1]+s*r.normal(size=n),.06*r.normal(size=n),T,L)
     n=cnt('stellar halo'); R=2*(1-r.random(3*n))**-2.; R=R[r.random(len(R))<1/(1+(R/35)**4)][:n]; n=len(R); d=iso(n); add('stellar halo',R*d[0],R*d[1],.8*R*d[2],4700+900*r.random(n),ln(.5,n))
